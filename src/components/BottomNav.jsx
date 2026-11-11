@@ -12,7 +12,9 @@ const ITEMS = [
   { to: '/updates', icon: 'notes', label: 'Health diary', short: 'Diary', phone: true, also: '/health' },
   { to: '/health', icon: 'heartPulse', label: 'Health tracker' },
   { to: '/reports', icon: 'chart', label: 'Reports' },
-  { to: '/games', icon: 'brain', label: 'Games', group: 'end' },
+  // Games stays available from More on phones and tablets, keeping the
+  // primary navigation focused on health tasks.
+  { to: '/games', icon: 'brain', label: 'Games', group: 'end', tabletHide: true },
   { to: '/profile', icon: 'gear', label: 'Settings', end: true },
 ];
 // Pages that live under More on a phone: More stays lit while you are in one.
@@ -26,7 +28,7 @@ export function BottomNav() {
     <nav className="bottom-nav" aria-label="Main navigation">
       {ITEMS.map((it) => (
         <NavLink key={it.to} to={it.to} end={it.end}
-          className={({ isActive }) => `bottom-nav__item${it.phone ? '' : ' bottom-nav__item--wide'}${it.group === 'end' ? ' bottom-nav__item--split' : ''}${isActive ? ' is-active' : it.also === pathname ? ' is-active is-active--phone' : ''}`}>
+          className={({ isActive }) => `bottom-nav__item${it.phone ? '' : ' bottom-nav__item--wide'}${it.tabletHide ? ' bottom-nav__item--tablet-hide' : ''}${it.group === 'end' ? ' bottom-nav__item--split' : ''}${isActive ? ' is-active' : it.also === pathname ? ' is-active is-active--phone' : ''}`}>
           <span className="bottom-nav__ic" aria-hidden="true"><Icon name={it.icon} size={25} /></span>
           {it.short
             ? <span className="bottom-nav__label"><span className="bottom-nav__long">{it.label}</span><span className="bottom-nav__short">{it.short}</span></span>

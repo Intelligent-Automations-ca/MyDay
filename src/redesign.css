@@ -129,6 +129,12 @@ body { background: var(--bg); color: var(--ink); }
   .bottom-nav__item.is-active svg { animation: none; }
   .content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+/* Tablets have room for the daily health destinations, but not every
+   secondary destination. Games remains one tap away under More instead of
+   competing with Medicines and Appointments in the primary bar. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .bottom-nav__item--tablet-hide { display: none; }
+}
 @media (max-width: 359px) {
   .bottom-nav__item, .bottom-nav__more { font-size: 12px; letter-spacing: -0.02em; padding-left: 1px; padding-right: 1px; min-width: 0; }
   .bottom-nav { gap: 0; padding-left: 2px; padding-right: 2px; }
