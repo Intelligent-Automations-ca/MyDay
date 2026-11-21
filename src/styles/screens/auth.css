@@ -1,0 +1,321 @@
+/* =====================================================================
+   Public account screens: Sign in, Forgot / Reset password, Onboarding
+   (Get started), Guardian join (+ GuardianCodeEntry, GoogleButton).
+   Guardian.jsx's guest "Enter your code" page and App.jsx's reconnect
+   button reuse the same frame classes (.ob*, .mkt-btn*, .mkt-brand).
+
+   Layout: the grey grouped page, one centred column (max 440px), the app
+   mark, a large title, then a white card holding labelled 52px inputs and
+   a full-width 56px primary button. Buttons and inputs are the foundation
+   .btn / .input; nothing here redefines them.
+   ===================================================================== */
+
+/* ---------- page frame ---------- */
+.ob {
+  /* Guardian.jsx still writes style={{ color: 'var(--m-soft)' }} inline. */
+  --m-soft: var(--ink-soft);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+}
+.ob__top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  min-height: 64px; padding: calc(var(--sp-2) + env(safe-area-inset-top)) var(--sp-2) 0;
+}
+.ob__top > :last-child:empty { width: 48px; }
+.ob__body {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: var(--sp-2) var(--gutter) calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+.ob__col { width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+@media (min-height: 760px) and (min-width: 600px) {
+  .ob__body { justify-content: center; padding-bottom: 72px; }
+}
+
+/* Plain "‹ Back" control in the top bar: tertiary text button, 48px tall. */
+.ob-back,
+.mkt-btn--link {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: var(--tap); padding: 0 var(--sp-3) 0 var(--sp-1);
+  border: 0; border-radius: var(--r-ctl); background: none;
+  color: var(--primary); font: inherit; font-size: var(--fs-body); font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.ob-back:active, .mkt-btn--link:active { opacity: 0.6; }
+@media (hover: hover) { .ob-back:hover, .mkt-btn--link:hover { background: var(--primary-soft); } }
+
+/* ---------- the app mark ---------- */
+.ob__mark {
+  width: 64px; height: 64px; margin: var(--sp-2) auto var(--sp-5);
+  display: grid; place-items: center; border-radius: 16px;
+  background: var(--primary); color: var(--on-primary);
+}
+.ob__mark svg { stroke-width: 2.4; }
+.ob__mark--sm { width: 52px; height: 52px; margin-bottom: var(--sp-4); border-radius: 13px; }
+.ob__body--steps { padding-top: calc(var(--sp-5) + env(safe-area-inset-top)); }
+/* Wordmark lock-up used in top bars (Guardian.jsx) and the landing header. */
+.mkt-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink);
+}
+.mkt-brand__mark {
+  flex: none; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 9px; background: var(--primary); color: var(--on-primary);
+}
+
+/* ---------- titles ---------- */
+.ob__title {
+  margin: 0; text-align: center;
+  font-size: var(--fs-large-title); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.ob__lead {
+  margin: var(--sp-2) auto 0; max-width: 34ch; text-align: center;
+  font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft);
+}
+.ob__col > .ob__card { margin-top: var(--sp-6); }
+.ob__col > .mkt-seg--block { margin: 0 0 var(--sp-6); }
+
+/* ---------- the card ---------- */
+.ob__card {
+  width: 100%; max-width: 440px;
+  padding: var(--sp-6) var(--sp-5);
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.ob__body > .ob__card { margin-top: var(--sp-4); } /* Guardian.jsx guest page */
+@media (max-width: 359px) { .ob__card { padding: var(--sp-5) var(--sp-4); } }
+.ob__card > :first-child { margin-top: 0; }
+.ob__card > :last-child { margin-bottom: 0; }
+/* A heading inside the card (Guardian.jsx, GuardianJoin states). */
+.ob__q {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.ob__card p { margin: 0 0 var(--sp-4); font-size: var(--fs-body); line-height: 1.5; }
+.ob__card .muted, .ob__text { color: var(--ink-soft); }
+
+/* A round state icon at the top of a confirmation card. */
+.ob__art {
+  width: 64px; height: 64px; margin: 0 auto var(--sp-4);
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--primary-soft); color: var(--primary);
+}
+.ob__art--good { background: var(--success-soft); color: var(--success); }
+.ob__card--center { text-align: center; }
+.ob__card--center .ob-steps { text-align: left; }
+
+/* ---------- fields (foundation .field / .input inside) ---------- */
+.ob__card .field:last-of-type { margin-bottom: 0; }
+.ob__card .field__label { font-size: 17px; }
+/* Legacy aliases for Guardian.jsx's guest page: same look as .field / .input. */
+.ob-field { margin-bottom: var(--sp-4); }
+.ob-field > label { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 600; color: var(--ink); }
+.ob-input {
+  width: 100%; min-height: var(--input-h); padding: 12px 14px;
+  font: inherit; font-size: var(--fs-body); line-height: 1.35; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl);
+}
+.ob-input::placeholder { color: var(--ink-soft); opacity: 1; }
+.ob-input:focus { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--primary); }
+html[data-contrast='1'] .ob-input { border-width: 2.5px; }
+
+/* Password with a show / hide control inside the field. */
+.ob-passwrap { position: relative; }
+.ob-passwrap .input,
+.ob-passwrap .ob-input { padding-right: 60px; }
+.ob-passwrap .eye {
+  position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: none; color: var(--ink-soft); cursor: pointer;
+}
+.ob-passwrap .eye[aria-pressed='true'] { color: var(--primary); }
+.ob-passwrap .eye:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .ob-passwrap .eye:hover { background: var(--surface-2); color: var(--ink); } }
+
+/* ---------- errors: right under the fields, with an icon and words ---------- */
+.ob__err {
+  display: flex; align-items: flex-start; gap: var(--sp-2);
+  margin: var(--sp-3) 0 0; padding: 10px 12px;
+  border-radius: 12px; background: var(--danger-soft); color: var(--danger);
+  font-size: var(--fs-subhead); font-weight: 600; line-height: 1.4;
+}
+.ob__err svg { flex: none; margin-top: 1px; }
+html[data-contrast='1'] .ob__err, [data-theme='contrast'] .ob__err { border: 2px solid var(--danger); }
+
+/* ---------- actions ---------- */
+.ob__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); }
+.ob__actions > .btn { flex: 1 1 100%; }
+/* Onboarding: a small Back beside a wide Continue. */
+.ob__actions--step > .btn--soft { flex: 0 1 auto; min-width: 112px; }
+.ob__actions--step > .btn--primary { flex: 1 1 160px; }
+html:is([data-text='xlarge'], [data-text='huge']) .ob__actions--step > .btn { flex: 1 1 100%; }
+html:is([data-text='xlarge'], [data-text='huge']) .ob__actions--step > .btn--primary { order: -1; }
+.ob__actions + .ob__switch { margin-top: var(--sp-4); }
+.ob__col > .ob__actions { margin-top: var(--sp-4); }
+
+/* "New to MyDay? Create an account" lines. */
+.ob__switch {
+  margin: var(--sp-5) 0 0; text-align: center;
+  font-size: var(--fs-subhead); line-height: 1.4; color: var(--ink-soft);
+}
+.ob__switch button,
+.ob__switch a {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-2);
+  border: 0; border-radius: 10px; background: none;
+  color: var(--primary); font: inherit; font-size: var(--fs-subhead); font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.ob__switch + .ob__switch { margin-top: 0; }
+@media (hover: hover) { .ob__switch :is(button, a):hover { text-decoration: underline; } }
+.ob__col > .ob__switch { margin-top: var(--sp-4); }
+
+/* App.jsx's "Try again" on the reconnect page. */
+.mkt-btn--primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap-lg); padding: 0 var(--sp-5);
+  border: 0; border-radius: var(--r-ctl); background: var(--primary); color: var(--on-primary);
+  font: inherit; font-size: var(--fs-body); font-weight: 600; cursor: pointer;
+}
+
+/* ---------- "or" + Continue with Google ---------- */
+.ob-or {
+  display: flex; align-items: center; gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-4); color: var(--ink-soft); font-size: var(--fs-subhead);
+}
+.ob-or::before, .ob-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.google-btn {
+  width: 100%; min-height: var(--tap-lg); display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
+  padding: 0 var(--sp-4); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--fs-body); font-weight: 600; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.google-btn:active:not(:disabled) { transform: scale(0.98); }
+.google-btn:disabled { color: var(--ink-soft); cursor: progress; }
+@media (hover: hover) { .google-btn:not(:disabled):hover { background: var(--surface-2); } }
+
+/* ---------- onboarding ---------- */
+.ob-progress { margin: 0 0 var(--sp-5); }
+.ob__step {
+  display: block; margin-bottom: var(--sp-2); text-align: center;
+  font-size: var(--fs-subhead); font-weight: 600; color: var(--ink-soft);
+}
+.ob__bar {
+  height: 6px; border-radius: var(--r-pill); overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+}
+.ob__bar > i {
+  display: block; height: 100%; border-radius: inherit; background: var(--primary);
+  transition: width 250ms var(--ease-out);
+}
+html[data-contrast='1'] .ob__bar, [data-theme='contrast'] .ob__bar { outline: 1.5px solid var(--ink); }
+
+/* One choice per row, iOS-style: icon tile, words, a check when chosen. */
+.ob-choices { display: grid; gap: var(--sp-3); }
+.ob-choice {
+  width: 100%; min-height: 76px; display: flex; align-items: center; gap: 14px;
+  padding: var(--sp-3) var(--sp-4); text-align: left;
+  border: 1.5px solid var(--line-strong); border-radius: 16px;
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--fs-headline); font-weight: 600; line-height: 1.3; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+.ob-choice:active { transform: scale(0.99); }
+.ob-choice > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ob-choice small { display: block; margin-top: 2px; font-size: var(--fs-subhead); font-weight: 400; color: var(--ink-soft); }
+.ob-choice.is-active { border: 2.5px solid var(--primary); background: var(--primary-soft); padding: calc(var(--sp-3) - 1px) calc(var(--sp-4) - 1px); }
+/* A round radio mark: an empty ring, filled with a check once chosen. */
+.ob-choice__r {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid var(--line-strong); color: var(--on-primary);
+}
+.ob-choice.is-active .ob-choice__r { border-color: var(--primary); background: var(--primary); }
+@media (hover: hover) { .ob-choice:not(.is-active):hover { background: var(--surface-2); } }
+.ob-tile {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 12px; background: var(--primary-soft); color: var(--primary);
+}
+.ob-choice.is-active .ob-tile { background: var(--surface); }
+
+/* Age: type it, or tap one of the common ones. */
+.ob-ages { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin-top: var(--sp-4); }
+.ob-age {
+  min-height: var(--tap-lg); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.ob-age:active { transform: scale(0.97); }
+.ob-age.is-active { border: 2.5px solid var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+@media (hover: hover) { .ob-age:not(.is-active):hover { background: var(--surface-2); } }
+
+/* Numbered steps (how to help, check your email). */
+.ob-steps,
+.ob-helpsteps {
+  list-style: none; counter-reset: obs; margin: 0 0 var(--sp-2); padding: 0;
+  display: grid; gap: var(--sp-4); text-align: left;
+}
+.ob-steps li,
+.ob-helpsteps li {
+  counter-increment: obs; position: relative; min-height: 32px; padding-left: 46px;
+  font-size: 17px; line-height: 1.45;
+}
+.ob-steps li::before,
+.ob-helpsteps li::before {
+  content: counter(obs); position: absolute; left: 0; top: -2px;
+  width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--primary-soft); color: var(--primary); font-size: 16px; font-weight: 700;
+}
+
+/* ---------- guardian join ---------- */
+.guardian-code { display: grid; gap: var(--sp-2); min-width: 0; color: var(--ink); }
+.guardian-code > label { font-size: 17px; font-weight: 600; }
+.guardian-code__input {
+  width: 100%; min-width: 0; min-height: 64px; font-size: 28px; font-weight: 600;
+  letter-spacing: 0.3em; text-indent: 0.3em; text-align: center; font-variant-numeric: tabular-nums;
+}
+.guardian-code__hint { margin: 0 0 var(--sp-2); font-size: var(--fs-subhead); line-height: 1.45; color: var(--ink-soft); }
+.guardian-code .ob__err { margin: 0 0 var(--sp-2); }
+.guardian-code > .btn { margin-top: var(--sp-2); }
+
+.join-gate {
+  margin: var(--sp-5) 0 var(--sp-4); padding: var(--sp-4);
+  border-radius: 16px; background: var(--surface-2);
+}
+.join-gate__t { display: flex; align-items: flex-start; gap: var(--sp-2); margin-bottom: 6px; font-size: var(--fs-headline); font-weight: 600; }
+.join-gate__t svg { flex: none; margin-top: 2px; color: var(--primary); }
+.ob__card .join-gate__d { margin: 0 0 var(--sp-4); font-size: var(--fs-subhead); line-height: 1.45; color: var(--ink-soft); }
+.join-gate__skip {
+  display: block; width: 100%; min-height: var(--tap); margin-top: var(--sp-2); padding: var(--sp-2) 0;
+  border: 0; background: none; color: var(--primary); font: inherit; font-size: var(--fs-subhead); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.ob__card .join-ok {
+  display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-4) 0;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--success-soft); color: var(--success); font-weight: 600;
+}
+html[data-contrast='1'] .join-gate, [data-theme='contrast'] .join-gate { border: 2px solid var(--ink); }
+@media (prefers-contrast: more) { .join-gate { border: 2px solid var(--ink); } }
+
+/* ---------- dark and high contrast: give the card an edge ---------- */
+[data-theme='contrast'] .ob__card { border-width: 2px; }
+[data-theme='contrast'] .ob__mark { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- narrow columns (320px phones, the largest text size) ---------- */
+.ob-choices, .ob-ages { container-type: inline-size; }
+@container (max-width: 300px) {
+  .ob-choice { gap: var(--sp-3); padding: var(--sp-3); }
+  .ob-choice.is-active { padding: calc(var(--sp-3) - 1px); }
+  .ob-tile { display: none; }
+}
+@container (max-width: 220px) {
+  .ob-ages { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 479px) {
+  html:is([data-text='xlarge'], [data-text='huge']) .ob__card { padding: var(--sp-4) var(--sp-3); }
+  html:is([data-text='xlarge'], [data-text='huge']) .ob__body { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+  html[data-text='huge'] .ob__title { font-size: 28px; }
+}

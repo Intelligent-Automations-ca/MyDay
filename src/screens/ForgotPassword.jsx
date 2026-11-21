@@ -35,52 +35,59 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="mkt ob">
-      <div className="ob__top">
-        <button className="mkt-btn mkt-btn--link" onClick={() => navigate('/signin')}><Icon name="back" size={20} /> Back</button>
-        <div className="mkt-brand" style={{ fontSize: 20 }}><span className="mkt-brand__mark" style={{ width: 30, height: 30 }}><Icon name="pulse" size={16} /></span>MyDay</div>
-        <span style={{ width: 70 }} />
-      </div>
-      <div className="ob__body">
-        {sent ? (
-          <div className="ob__card">
-            <div className="ob__art" aria-hidden="true" style={{ marginBottom: 8 }}><Icon name="mail" size={44} /></div>
-            <h2 className="ob__q" style={{ marginBottom: 6 }}>Check your email</h2>
-            <p style={{ color: 'var(--m-soft)', marginTop: 0 }}>
-              If there's a MyDay account for <b>{email.trim().toLowerCase()}</b>, an email from MyDay is on its way.
-            </p>
-            <ol className="install-steps" style={{ marginTop: 8 }}>
-              <li className="install-step"><span className="install-step__n">1</span><span>Open your email app.</span></li>
-              <li className="install-step"><span className="install-step__n">2</span><span>Find the message from MyDay. If it isn't there, look in Junk or Spam.</span></li>
-              <li className="install-step"><span className="install-step__n">3</span><span>Tap the link inside it. You'll be able to choose a new password.</span></li>
-            </ol>
-            <p style={{ color: 'var(--m-soft)' }}>The link works for one hour. You can close this page.</p>
-            <div className="ob__actions">
-              <button type="button" className="mkt-btn mkt-btn--primary mkt-btn--block" onClick={() => navigate('/signin')}>Back to sign in</button>
-            </div>
-          </div>
-        ) : (
-          <form className="ob__card" onSubmit={submit}>
-            <h2 className="ob__q" style={{ marginBottom: 6 }}>Forgot your password?</h2>
-            <p style={{ color: 'var(--m-soft)', marginTop: 0, marginBottom: 20 }}>
-              That's alright — it happens. Type the email address you use for MyDay and we'll send you a link to
-              choose a new password.
-            </p>
-            {error && <div className="ob__err">{error}</div>}
-            <div className="ob-field">
-              <label>Email</label>
-              <input className="ob-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com" autoComplete="email" autoFocus />
-            </div>
-            <div className="ob__actions">
-              <button type="submit" className="mkt-btn mkt-btn--primary mkt-btn--block" disabled={busy}>
-                {busy ? 'Sending...' : 'Send me a link'}
-              </button>
-            </div>
-            <p className="ob__switch">Remembered it? <button type="button" onClick={() => navigate('/signin')}>Sign in</button></p>
-          </form>
-        )}
-      </div>
+    <div className="ob">
+      <header className="ob__top">
+        <button type="button" className="ob-back" onClick={() => navigate('/signin')}><Icon name="back" size={22} /> Back</button>
+        <span />
+      </header>
+      <main className="ob__body">
+        <div className="ob__col">
+          {sent ? (
+            <>
+              <div className="ob__art" aria-hidden="true"><Icon name="mail" size={34} /></div>
+              <h1 className="ob__title">Check your email</h1>
+              <p className="ob__lead">
+                If there's a MyDay account for <b>{email.trim().toLowerCase()}</b>, an email from MyDay is on its way.
+              </p>
+              <div className="ob__card">
+                <ol className="ob-steps">
+                  <li>Open your email app.</li>
+                  <li>Find the message from MyDay. If it isn't there, look in Junk or Spam.</li>
+                  <li>Tap the link inside it. You'll be able to choose a new password.</li>
+                </ol>
+                <p className="ob__text" style={{ marginTop: 16 }}>The link works for one hour. You can close this page.</p>
+                <div className="ob__actions">
+                  <button type="button" className="btn btn--primary btn--full" onClick={() => navigate('/signin')}>Back to sign in</button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="ob__mark" aria-hidden="true"><Icon name="lock" size={34} /></div>
+              <h1 className="ob__title">Forgot your password?</h1>
+              <p className="ob__lead">
+                That's alright — it happens. Type the email address you use for MyDay and we'll send you a link to
+                choose a new password.
+              </p>
+              <form className="ob__card" onSubmit={submit}>
+                <div className="field">
+                  <label className="field__label" htmlFor="forgot-email">Email</label>
+                  <input id="forgot-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com" autoComplete="email" autoFocus
+                    aria-invalid={error ? true : undefined} aria-describedby={error ? 'forgot-error' : undefined} />
+                </div>
+                {error && <div className="ob__err" id="forgot-error" role="alert"><Icon name="alert" size={20} /><span>{error}</span></div>}
+                <div className="ob__actions">
+                  <button type="submit" className="btn btn--primary btn--full" disabled={busy}>
+                    {busy ? 'Sending...' : 'Send me a link'}
+                  </button>
+                </div>
+              </form>
+              <p className="ob__switch">Remembered it? <button type="button" onClick={() => navigate('/signin')}>Sign in</button></p>
+            </>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

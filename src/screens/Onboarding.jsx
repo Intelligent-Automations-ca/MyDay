@@ -51,116 +51,136 @@ export default function Onboarding() {
     }
   }
 
-  return (
-    <div className="mkt ob">
-      <div className="ob__bar"><i style={{ width: `${((step + 1) / TOTAL) * 100}%` }} /></div>
-      <div className="ob__top">
-        <button className="mkt-btn mkt-btn--link" onClick={back}><Icon name="back" size={20} /> Back</button>
-        <div className="mkt-brand" style={{ fontSize: 20 }}><span className="mkt-brand__mark" style={{ width: 30, height: 30 }}><Icon name="pulse" size={16} /></span>MyDay</div>
-        <span style={{ width: 70 }} />
-      </div>
+  const errBox = error && <div className="ob__err" id="ob-error" role="alert"><Icon name="alert" size={20} /><span>{error}</span></div>;
+  const errProps = error ? { 'aria-describedby': 'ob-error' } : {};
 
-      <div className="ob__body">
-        <div className="ob__card" key={step}>
-          <div className="ob__step">Step {step + 1} of {TOTAL}</div>
+  return (
+    <div className="ob">
+      <main className="ob__body ob__body--steps">
+        <div className="ob__col" key={step}>
+          <div className="ob__mark ob__mark--sm" aria-hidden="true"><Icon name="pulse" size={28} /></div>
+          <div className="ob-progress">
+            <div className="ob__step">Step {step + 1} of {TOTAL}</div>
+            <div className="ob__bar" aria-hidden="true"><i style={{ width: `${((step + 1) / TOTAL) * 100}%` }} /></div>
+          </div>
 
           {stepId === 'who' && (
             <>
-              <h2 className="ob__q">Who is MyDay for?</h2>
-              <div className="ob-choices">
-                <Choice active={forWhom === 'self'} onClick={() => { setForWhom('self'); }} icon="user" title="It's for me" sub="I want to manage my own health." />
-                <Choice active={forWhom === 'other'} onClick={() => { setForWhom('other'); }} icon="pulse" title="I'm helping someone" sub="I care for a parent, partner, or loved one." />
-              </div>
-              <div className="ob__actions">
-                <button className="mkt-btn mkt-btn--primary" disabled={!forWhom} onClick={next}>Continue</button>
+              <h1 className="ob__title">Who is MyDay for?</h1>
+              <div className="ob__card">
+                <div className="ob-choices">
+                  <Choice active={forWhom === 'self'} onClick={() => { setForWhom('self'); }} icon="user" title="It's for me" sub="I want to manage my own health." />
+                  <Choice active={forWhom === 'other'} onClick={() => { setForWhom('other'); }} icon="users" title="I'm helping someone" sub="I care for a parent, partner, or loved one." />
+                </div>
+                <StepActions onBack={back}>
+                  <button type="button" className="btn btn--primary" disabled={!forWhom} onClick={next}>Continue</button>
+                </StepActions>
               </div>
             </>
           )}
 
           {stepId === 'help' && (
             <>
-              <h2 className="ob__q">How to help them</h2>
-              <p style={{ color: 'var(--m-soft)', marginTop: -14, marginBottom: 14 }}>
+              <h1 className="ob__title">How to help them</h1>
+              <p className="ob__lead">
                 As their guardian, your phone shows whether they took their medicines and alerts you if one is missed.
               </p>
-              <ol className="ob-helpsteps">
-                <li><b>On their phone,</b> open <b>myday-1rn.pages.dev</b> and create their account (or sign in).</li>
-                <li>In their MyDay, tap <b>Profile</b>, then <b>Invite a guardian</b>, and type your name.</li>
-                <li>Their phone shows a <b>6-digit code</b>. It works for 15 minutes.</li>
-                <li><b>On your phone,</b> type that code. You can join as a guest or create your own MyDay account and keep the connection there.</li>
-              </ol>
-              <div className="ob__actions">
-                <button className="mkt-btn mkt-btn--primary mkt-btn--block" style={{ whiteSpace: 'normal', height: 'auto', minHeight: 54 }} onClick={() => navigate('/guardian')}>
-                  I have a code — enter it
-                </button>
+              <div className="ob__card">
+                <ol className="ob-helpsteps">
+                  <li><b>On their phone,</b> open <b>myday-1rn.pages.dev</b> and create their account (or sign in).</li>
+                  <li>In their MyDay, tap <b>Profile</b>, then <b>Invite a guardian</b>, and type your name.</li>
+                  <li>Their phone shows a <b>6-digit code</b>. It works for 15 minutes.</li>
+                  <li><b>On your phone,</b> type that code. You can join as a guest or create your own MyDay account and keep the connection there.</li>
+                </ol>
+                <div className="ob__actions">
+                  <button type="button" className="btn btn--primary btn--full" onClick={() => navigate('/guardian')}>
+                    I have a code — enter it
+                  </button>
+                  <button type="button" className="btn btn--soft btn--full" onClick={() => { setForWhom('self'); setStep(1); }}>Create my own account too</button>
+                </div>
               </div>
-              <p className="ob__switch">
-                <button type="button" onClick={() => { setForWhom('self'); setStep(1); }}>Create my own account too</button>
-              </p>
+              <div className="ob__actions">
+                <button type="button" className="btn btn--soft btn--full" onClick={back}><Icon name="back" size={20} /> Back</button>
+              </div>
             </>
           )}
 
           {stepId === 'age' && (
             <>
-              <h2 className="ob__q">How old {self ? 'are you' : 'are they'}?</h2>
-              <div className="ob-field">
-                <label>Age</label>
-                <input className="ob-input" type="number" min="1" max="120" inputMode="numeric"
-                  value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 72" />
-                <div className="ob-ages">
-                  {AGE_CHIPS.map((a) => (
-                    <button key={a} className={`ob-age${String(a) === String(age) ? ' is-active' : ''}`} onClick={() => setAge(String(a))}>{a}</button>
-                  ))}
+              <h1 className="ob__title">How old {self ? 'are you' : 'are they'}?</h1>
+              <div className="ob__card">
+                <div className="field">
+                  <label className="field__label" htmlFor="ob-age">Age</label>
+                  <input id="ob-age" className="input" type="number" min="1" max="120" inputMode="numeric"
+                    value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 72" />
+                  <div className="ob-ages" role="group" aria-label="Common ages">
+                    {AGE_CHIPS.map((a) => (
+                      <button type="button" key={a} className={`ob-age${String(a) === String(age) ? ' is-active' : ''}`}
+                        aria-pressed={String(a) === String(age)} onClick={() => setAge(String(a))}>{a}</button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div className="ob__actions">
-                <button className="mkt-btn mkt-btn--primary" disabled={!age} onClick={next}>Continue</button>
+                <StepActions onBack={back}>
+                  <button type="button" className="btn btn--primary" disabled={!age} onClick={next}>Continue</button>
+                </StepActions>
               </div>
             </>
           )}
 
           {stepId === 'account' && (
             <>
-              <h2 className="ob__q">Create {self ? 'your' : 'the'} account</h2>
-              <p style={{ color: 'var(--m-soft)', marginTop: -14, marginBottom: 18 }}>Almost done — this is how {subj} will sign in.</p>
-              {error && <div className="ob__err">{error}</div>}
-              <div className="ob-field">
-                <label>{self ? 'Your name' : `${poss[0].toUpperCase() + poss.slice(1)} name`}</label>
-                <input className="ob-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Eleanor Carter" maxLength={60} autoComplete="name" />
-              </div>
-              <div className="ob-field">
-                <label>Email</label>
-                <input className="ob-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
-              </div>
-              <div className="ob-field">
-                <label>Password</label>
-                <div className="ob-passwrap">
-                  <input className="ob-input" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters, with a number" autoComplete="new-password" />
-                  <button type="button" className="eye" onClick={() => setShow(!show)} aria-label="Show password"><Icon name="eye" size={22} /></button>
+              <h1 className="ob__title">Create {self ? 'your' : 'the'} account</h1>
+              <p className="ob__lead">Almost done — this is how {subj} will sign in.</p>
+              <div className="ob__card">
+                <div className="field">
+                  <label className="field__label" htmlFor="ob-name">{self ? 'Your name' : `${poss[0].toUpperCase() + poss.slice(1)} name`}</label>
+                  <input id="ob-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Eleanor Carter" maxLength={60} autoComplete="name" />
                 </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="ob-email">Email</label>
+                  <input id="ob-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" {...errProps} />
+                </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="ob-password">Password</label>
+                  <div className="ob-passwrap">
+                    <input id="ob-password" className="input" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters, with a number" autoComplete="new-password" {...errProps} />
+                    <button type="button" className="eye" onClick={() => setShow(!show)} aria-label="Show password" aria-pressed={show}><Icon name="eye" size={22} /></button>
+                  </div>
+                </div>
+                {errBox}
+                <StepActions onBack={back}>
+                  <button type="button" className="btn btn--primary" disabled={busy} onClick={finish}>
+                    {busy ? 'Creating your account...' : 'Create account'}
+                  </button>
+                </StepActions>
+                {self && <GoogleButton label="Sign up with Google" onError={setError} />}
               </div>
-              <div className="ob__actions">
-                <button className="mkt-btn mkt-btn--primary mkt-btn--block" disabled={busy} onClick={finish}>
-                  {busy ? 'Creating your account...' : 'Create account'}
-                </button>
-              </div>
-              {self && <GoogleButton label="Sign up with Google" onError={setError} />}
             </>
           )}
 
-          <p className="ob__switch">Already have an account? <button onClick={() => navigate('/signin')}>Sign in</button></p>
+          <p className="ob__switch">Already have an account? <button type="button" onClick={() => navigate('/signin')}>Sign in</button></p>
         </div>
-      </div>
+      </main>
+    </div>
+  );
+}
+
+// Big Back beside a wide Continue at the foot of each step.
+function StepActions({ onBack, children }) {
+  return (
+    <div className="ob__actions ob__actions--step">
+      <button type="button" className="btn btn--soft" onClick={onBack}><Icon name="back" size={20} /> Back</button>
+      {children}
     </div>
   );
 }
 
 function Choice({ active, onClick, icon, title, sub }) {
   return (
-    <button className={`ob-choice${active ? ' is-active' : ''}`} onClick={onClick}>
-      <span className={`ic ${active ? 'ic--blue' : 'ic--blue'}`}><Icon name={icon} size={22} /></span>
+    <button type="button" className={`ob-choice${active ? ' is-active' : ''}`} aria-pressed={active} onClick={onClick}>
+      <span className="ob-tile" aria-hidden="true"><Icon name={icon} size={24} /></span>
       <span>{title}{sub && <small>{sub}</small>}</span>
-      <span className="ob-choice__r">{active ? <Icon name="check" size={22} /> : <Icon name="chevron" size={20} />}</span>
+      <span className="ob-choice__r" aria-hidden="true">{active ? <Icon name="check" size={20} /> : null}</span>
     </button>
   );
 }

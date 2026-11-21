@@ -60,7 +60,6 @@
 .g-badge { max-width: 100%; }
 .medlist__name { white-space: normal; overflow-wrap: anywhere; }
 .medlist__sub { overflow-wrap: anywhere; }
-.glance { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 .status__row { flex-wrap: wrap; }
 .wiz__line { flex-wrap: wrap; }
 .wiz__linevalue { overflow-wrap: anywhere; min-width: 0; }
@@ -87,15 +86,6 @@
 .insights .section-title { flex-wrap: wrap; gap: 8px; }
 
 /* ---------- sheets: scrollable body, reachable footer, keyboard aware ---------- */
-.guardian-code { display: grid; gap: 10px; min-width: 0; color: var(--ink); }
-.guardian-code > label { font-weight: 700; }
-.guardian-code__input {
-  width: 100%; min-width: 0; min-height: 56px; font-size: 1.25em;
-  letter-spacing: 0.18em; text-align: center; font-variant-numeric: tabular-nums;
-}
-.guardian-code__hint { margin: 0 0 6px; color: var(--ink-soft); line-height: 1.5; }
-.guardian-code .ob__err { margin: 0; }
-.mkt-btn:disabled,
 .assist__send:disabled {
   opacity: 1; background: var(--surface-2); color: var(--ink-soft);
   border: 2px dashed var(--line); box-shadow: none; cursor: not-allowed;
@@ -262,14 +252,6 @@
 .stat--pending.is-on { background: var(--warn-bg); }
 .stat.is-on .stat__label { color: var(--ink); }
 
-/* Home: the guardian nudge as one quiet line while a bigger problem shows. */
-.gnudge-line {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 14px;
-  border: 1px dashed var(--line); background: transparent; color: var(--ink-soft);
-  font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
-}
-.gnudge-line span { flex: 1; }
-.gnudge-line:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* Calendar: the symbol key folds behind one line; week strip shows weekdays in-cell. */
 .cal__key { margin-top: 10px; text-align: center; }

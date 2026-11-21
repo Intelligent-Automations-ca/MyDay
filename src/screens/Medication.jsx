@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useUI } from '../context/UIContext.jsx';
 import { useDayRefresh } from '../hooks/useDayRefresh.js';
@@ -182,6 +182,33 @@ function SubHead({ title, sub, onBack }) {
 
 const byTime = (a, b) => String(a.scheduled_time).localeCompare(String(b.scheduled_time));
 
+// The day in the parts people think in: Morning, Afternoon, Evening. Each
+// part is one grouped list, in time order, with its name above it.
+const PARTS = [
+  { id: 'morning', label: 'Morning', icon: 'sun', until: '12:00' },
+  { id: 'afternoon', label: 'Afternoon', icon: 'sun', until: '17:00' },
+  { id: 'evening', label: 'Evening', icon: 'moon', until: '24:00' },
+];
+function byPartOfDay(items, timeOf) {
+  return PARTS.map((p, i) => ({
+    ...p,
+    items: items.filter((x) => {
+      const t = String(timeOf(x) || '').slice(0, 5);
+      return (i === 0 || t >= PARTS[i - 1].until) && t < p.until;
+    }),
+  })).filter((p) => p.items.length);
+}
+// One part of the day: "Morning" over its rows in one white card.
+function DayPart({ id, label, icon, listLabel, children }) {
+  const hId = `medday-${id}-${useId().replace(/:/g, '')}`;
+  return (
+    <section className="medday" aria-labelledby={hId}>
+      <h3 className="medday__h" id={hId}><Icon name={icon} size={20} /> {label}</h3>
+      <ul className="drows drows--grouped" aria-label={listLabel}>{children}</ul>
+    </section>
+  );
+}
+
 const longDate = (d) => d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
 const atNoon = (iso) => new Date(`${iso}T12:00:00`);
 const shiftDay = (iso, n) => { const d = atNoon(iso); d.setDate(d.getDate() + n); return localDateStr(undefined, d); };
@@ -280,16 +307,22 @@ function TodayView({ state, meds, actions, onAdd, onHistory, onManage, windowMin
         </>
       )}
 
-      <button type="button" className="medlink" onClick={onHistory}>
-        <span className="medlink__ic" aria-hidden="true"><Icon name="history" size={24} /></span>
-        <span className="medlink__t">Your history</span>
-        <Icon name="chevron" size={22} />
-      </button>
-      <button type="button" className="medlink" onClick={onManage}>
-        <span className="medlink__ic" aria-hidden="true"><Icon name="gear" size={24} /></span>
-        <span className="medlink__t">Manage medicines</span>
-        <Icon name="chevron" size={22} />
-      </button>
+      <ul className="rd-list medlinks">
+        <li>
+          <button type="button" className="rd-row medlink" onClick={onHistory}>
+            <span className="rd-row__ic rd-row__ic--violet" aria-hidden="true"><Icon name="history" size={22} /></span>
+            <span className="rd-row__main"><span className="rd-row__t medlink__t">Your history</span></span>
+            <Icon name="chevron" size={20} className="rd-row__chev" />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="rd-row medlink" onClick={onManage}>
+            <span className="rd-row__ic" aria-hidden="true"><Icon name="pill" size={22} /></span>
+            <span className="rd-row__main"><span className="rd-row__t medlink__t">Manage medicines</span></span>
+            <Icon name="chevron" size={20} className="rd-row__chev" />
+          </button>
+        </li>
+      </ul>
       <RemindersCard />
     </div>
   );
@@ -340,20 +373,17 @@ function TodayList({ state, meds, actions, onAdd, windowMinutes, heading }) {
         ? <DayHeading heading={heading} taken={summary.taken} total={summary.total - summary.skipped} />
         : !!scheduled.length && <DoseRing summary={summary} label="doses taken today" isToday />}
       {heading && summary.missed > 0 && <p className="today__headline is-missed dayhead__note" aria-live="polite">{summary.headline}</p>}
-      {!!rows.length && (
-        <ul className="drows" aria-label="Today's doses">
-          {rows.map((d) => <DoseRow key={d.id} dose={d} actions={actions} windowMinutes={windowMinutes} />)}
-        </ul>
-      )}
+      {byPartOfDay(rows, (d) => d.scheduled_time).map((p) => (
+        <DayPart key={p.id} {...p} listLabel={`Today's ${p.label.toLowerCase()} doses`}>
+          {p.items.map((d) => <DoseRow key={d.id} dose={d} actions={actions} windowMinutes={windowMinutes} />)}
+        </DayPart>
+      ))}
       {!!asNeeded.length && (
-        <section className="stack" aria-labelledby="prn-h">
-          <h3 className="subsection" id="prn-h">Only when needed</h3>
-          <ul className="drows">
-            {asNeeded.map((m) => (
-              <AsNeededRow key={m.id} med={m} taken={prnLog.filter((d) => d.medication_id === m.id)} actions={actions} />
-            ))}
-          </ul>
-        </section>
+        <DayPart id="prn" label="Only when needed" icon="pill" listLabel="Medicines taken only when needed">
+          {asNeeded.map((m) => (
+            <AsNeededRow key={m.id} med={m} taken={prnLog.filter((d) => d.medication_id === m.id)} actions={actions} />
+          ))}
+        </DayPart>
       )}
     </div>
   );
@@ -377,25 +407,11 @@ function OtherDay({ day, today, lateMark, meds, windowMinutes, heading, onChange
     return (
       <div className="stack">
         {heading ? <DayHeading heading={heading} planned={plan.length} /> : <DoseRing plan={plan.length} />}
-        <ul className="drows" aria-label={`Planned for ${longDate(atNoon(day))}`}>
-          {plan.map(({ m, t }) => (
-            <li key={`${m.id}-${t}`} className="drow drow--upcoming">
-              <div className="drow__row">
-                <div className="drow__btn">
-                  <span className="drow__ic" style={{ '--med': m.color || '#2563a8' }} aria-hidden="true"><Icon name={medIcon(m)} size={22} /></span>
-                  <span className="drow__main">
-                    <span className="drow__name" translate="no">{m.name}</span>
-                    {m.dose && <span className="drow__dose">{describeDoseWithStrength(m)}</span>}
-                    <span className="drow__times">
-                      <span className="drow__time"><Icon name="clock" size={17} /> <span><span className="drow__tl">Scheduled</span> {prettyTime(t)}</span></span>
-                    </span>
-                    <span className="drow__flags"><span className="drow__flag drow__flag--due"><Icon name="calendar" size={14} stroke={2.6} /> Planned</span></span>
-                  </span>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {byPartOfDay(plan, (x) => x.t).map((p) => (
+          <DayPart key={p.id} {...p} listLabel={`Planned for ${longDate(atNoon(day))}, ${p.label.toLowerCase()}`}>
+            {p.items.map(({ m, t }) => <PlannedRow key={`${m.id}-${t}`} m={m} t={t} />)}
+          </DayPart>
+        ))}
       </div>
     );
   }
@@ -413,14 +429,46 @@ function OtherDay({ day, today, lateMark, meds, windowMinutes, heading, onChange
       {lateMark && scheduled.some((d) => d.status !== 'taken' && d.status !== 'skipped') && (
         <p className="dayview__note"><Icon name="info" size={18} /> Took one and forgot to tap? You can still mark yesterday's doses.</p>
       )}
-      <ul className="drows" aria-label={`Doses on ${longDate(atNoon(day))}`}>
-        {[...data].sort(byTaken).map((d) => (
-          <DoseRow key={d.id} dose={d} readOnly lateMark={lateMark} actions={actions} windowMinutes={windowMinutes} />
-        ))}
-      </ul>
+      {byPartOfDay([...data].sort(byTaken), (d) => d.scheduled_time || prettyClock24(d.taken_at)).map((p) => (
+        <DayPart key={p.id} {...p} listLabel={`Doses on ${longDate(atNoon(day))}, ${p.label.toLowerCase()}`}>
+          {p.items.map((d) => (
+            <DoseRow key={d.id} dose={d} readOnly lateMark={lateMark} actions={actions} windowMinutes={windowMinutes} />
+          ))}
+        </DayPart>
+      ))}
     </div>
   );
 }
+
+// A dose that has not happened yet: the plan, labelled as a plan.
+function PlannedRow({ m, t }) {
+  return (
+    <li className="drow drow--upcoming">
+      <div className="drow__row">
+        <div className="drow__btn">
+          <span className="drow__ic" style={{ '--med': m.color || '#2563a8' }} aria-hidden="true"><Icon name={medIcon(m)} size={22} /></span>
+          <span className="drow__main">
+            <span className="drow__name" translate="no">{m.name}</span>
+            {m.dose && <span className="drow__dose">{describeDoseWithStrength(m)}</span>}
+          </span>
+        </div>
+      </div>
+      <div className="drow__info">
+        <span className="drow__times">
+          <span className="drow__time"><Icon name="clock" size={17} /> <span><span className="drow__tl">Scheduled</span> {prettyTime(t)}</span></span>
+        </span>
+        <span className="drow__flags"><span className="drow__flag drow__flag--due"><Icon name="calendar" size={14} stroke={2.6} /> Planned</span></span>
+      </div>
+    </li>
+  );
+}
+
+// "HH:MM" on the device clock, for sorting an as-needed dose into its part of the day.
+const prettyClock24 = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 // This week, Sunday to Saturday. Tapping a day shows it below; the picked day
 // is filled in, and today keeps a small dot so it is always easy to find.
@@ -616,12 +664,13 @@ function AdherenceSummary({ windowMinutes }) {
   if (!week.total && !month.total) return null;
 
   // One decision, used by both the badge and the bar, so they cannot disagree.
+  // Fewer doses recorded is shown as attention (amber), never as alarm red.
   const tone = week.pct == null || week.pct >= 90 ? { badge: 'taken', fill: '' }
-    : week.pct >= 70 ? { badge: 'overdue', fill: ' bar__fill--warn' }
-      : { badge: 'missed', fill: ' bar__fill--bad' };
+    : week.pct >= 70 ? { badge: 'overdue', fill: ' adh__fill--warn' }
+      : { badge: 'missed', fill: ' adh__fill--warn' };
 
   return (
-    <Card>
+    <Card className="adh">
       <div className="adh__head">
         <h3 className="adh__title">Your last 7 days</h3>
         {week.pct != null && <span className={`g-badge g-badge--${tone.badge}`}>{week.pct}%</span>}
@@ -632,8 +681,8 @@ function AdherenceSummary({ windowMinutes }) {
           : 'No doses were due in the last 7 days.'}
       </p>
       {week.pct != null && (
-        <div className="bar" role="img" aria-label={`${week.pct} per cent of doses taken in the last 7 days`}>
-          <div className={`bar__fill${tone.fill}`} style={{ width: `${week.pct}%` }} />
+        <div className="adh__bar" role="img" aria-label={`${week.pct} per cent of doses taken in the last 7 days`}>
+          <div className={`adh__fill${tone.fill}`} style={{ width: `${week.pct}%` }} />
         </div>
       )}
       {month.total > week.total && (
@@ -666,27 +715,24 @@ function DayDoses({ dateStr, windowMinutes, meds }) {
     if (!plan.length) return <EmptyState icon="calendar">Nothing is scheduled for this day.</EmptyState>;
     return (
       <div className="stack">
-        <p className="muted" style={{ margin: 0 }}><Icon name="info" size={16} /> Planned — these doses have not happened yet.</p>
-        <ul className="g-list">
-          {plan.map(({ m, t }) => (
-            <li key={`${m.id}-${t}`} className="g-dose g-dose--upcoming">
-              <span className="g-dose__chip" style={{ background: m.color || 'var(--primary)' }} aria-hidden="true"><Icon name={medIcon(m)} size={18} /></span>
-              <div className="g-dose__main">
-                <div className="g-dose__name" translate="no">{m.name}</div>
-                <div className="g-dose__meta"><span>{prettyTime(t)}</span>{m.dose && <span>{m.dose}</span>}</div>
-              </div>
-              <span className="g-badge g-badge--upcoming"><Icon name="calendar" size={16} /> Planned</span>
-            </li>
-          ))}
-        </ul>
+        <p className="medplan-note"><Icon name="info" size={18} /> Planned — these doses have not happened yet.</p>
+        {byPartOfDay(plan, (x) => x.t).map((p) => (
+          <DayPart key={p.id} {...p} listLabel={`Planned, ${p.label.toLowerCase()}`}>
+            {p.items.map(({ m, t }) => <PlannedRow key={`${m.id}-${t}`} m={m} t={t} />)}
+          </DayPart>
+        ))}
       </div>
     );
   }
   if (!data.length) return <EmptyState icon="calendar">No doses were recorded for this day.</EmptyState>;
   return (
-    <ul className="drows">
-      {[...data].sort(byTime).map((d) => <DoseRow key={d.id} dose={d} readOnly windowMinutes={windowMinutes} />)}
-    </ul>
+    <div className="stack">
+      {byPartOfDay([...data].sort(byTime), (d) => d.scheduled_time || prettyClock24(d.taken_at)).map((p) => (
+        <DayPart key={p.id} {...p} listLabel={`Doses, ${p.label.toLowerCase()}`}>
+          {p.items.map((d) => <DoseRow key={d.id} dose={d} readOnly windowMinutes={windowMinutes} />)}
+        </DayPart>
+      ))}
+    </div>
   );
 }
 
@@ -771,7 +817,7 @@ function MedicineRow({ med: m, contacts, onEdit, onRemove, onDuplicate, onChange
         <button type="button" className="medlist__summary" aria-expanded={expanded}
           aria-controls={`medicine-details-${m.id}`} onClick={() => setExpanded((v) => !v)}>
           {photo ? <img className="medlist__photo" src={photo} alt="" />
-            : <span className="medlist__icon" style={{ background: m.color || '#2563a8' }} aria-hidden="true"><Icon name={medIcon(m)} size={20} /></span>}
+            : <span className="medlist__icon" style={{ '--med': m.color || '#2563a8' }} aria-hidden="true"><Icon name={medIcon(m)} size={22} /></span>}
           <span className="medlist__main">
             <span className="medlist__name" translate="no">{m.name}</span>
             <span className="medlist__sub">{m.dose || 'No dose'} · {schedule}</span>

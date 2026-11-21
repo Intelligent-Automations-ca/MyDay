@@ -8,16 +8,18 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/shell.css';
+import './styles/screens/medicines.css';
+import './styles/screens/home.css';
+import './styles/screens/landing.css';
+import './styles/screens/auth.css';
 // Screen stylesheets still being migrated (see docs/redesign/css-inventory.md).
 import './index.css';
-import './marketing.css';
 import './phone.css';
 import './screens.css';
 import './games.css';
 import './pages.css';
 import './solid.css';
 import './redesign.css';
-import './home.css';
 
 // iOS Safari only shows :active (the pressed look) while the page listens for
 // touches. Without this, buttons gave no feedback until the finger lifted.

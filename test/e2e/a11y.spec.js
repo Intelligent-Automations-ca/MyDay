@@ -126,7 +126,7 @@ test('settings is one list; each row opens its own page with a back button', asy
   const { page, context } = await openApp(browser, { path: '/profile' });
   // Every row says what is inside before it is opened.
   const appearance = page.getByRole('button', { name: /^Appearance/ });
-  await expect(appearance).toContainText('Green theme');
+  await expect(appearance).toContainText('Blue theme');
   await expect(page.getByRole('button', { name: 'Show all' })).toHaveCount(0);
   // A row opens its page; the back button returns to the list.
   await page.getByRole('button', { name: /^Accessibility/ }).click();

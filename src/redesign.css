@@ -13,11 +13,7 @@
    ===================================================================== */
 
 /* ---------- cards: one quiet border, no heavy shadow ---------- */
-.hcard,
-.tmed,
-.nextmed,
-.cal,
-.mood-card {
+.cal {
   border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: var(--shadow);
   background: var(--surface);
 }
@@ -28,50 +24,10 @@
 /* =====================================================================
    Home
    ===================================================================== */
-.greet { margin: 0; }
-.greet__hi { margin: 0; font-size: clamp(26px, 7.6vw, 32px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
-.greet__date { margin: 4px 0 0; font-size: 18px; color: var(--ink-soft); }
-.daycount {
-  width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--primary-soft); color: var(--ink);
-  font: inherit; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer;
-}
-.daycount > svg:first-child { flex: none; color: var(--primary-text, var(--primary)); }
-.daycount__t { flex: 1 1 auto; }
-.daycount__flag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-ink); font-size: 16px; }
-.daycount__chev { flex: none; margin-left: auto; color: var(--ink-soft); }
-.daycount:focus-visible { outline: 3px solid var(--primary-fill); outline-offset: 2px; }
-
-.nextmed { padding: 16px; }
-.nextmed__t { margin: 0 0 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-.nextmed .drow, .nextmed .drow--missed, .nextmed .drow--overdue, .nextmed .drow--due {
-  padding: 0; border: 0; background: none; box-shadow: none;
-}
-.nextmed .drow__row { flex-wrap: wrap; }
-.nextmed .drow__act { flex: 1 1 100%; order: 3; margin-top: 12px; }
-.nextmed .drow__info { margin-top: 6px; }
-.nextmed .drow__take { width: 100%; min-height: 54px; font-size: 19px; }
-.nextmed .drow { display: flex; flex-direction: column; }
-.nextmed .drow__row { display: contents; }
-.nextmed .drow__btn { order: 1; }
-.nextmed .drow__info { order: 2; }
-.nextmed .drow__more { order: 4; }
-.nextmed__done { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
-.nextmed__tick { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--good-bg); color: var(--good-ink); }
-.nextmed__empty p { margin: 0 0 12px; font-size: 18px; color: var(--ink-soft); }
-
-.tmed { padding: 16px; }
-.tmed__head { margin-bottom: 4px; }
-.tmed__t { margin: 0; font-size: 22px; font-weight: 800; }
-.tmed__all--solo { width: 100%; }
-
-/* Dose rows everywhere: white, bordered, the action in solid green. */
-
-/* Home cards share the quiet card look. */
-.hcard__ic, .tmed__ic { background: var(--primary-soft); color: var(--primary-text, var(--primary)); border-radius: 12px; }
+/* Home rules moved to styles/screens/home.css. The mood buttons below are
+   shared with the Health mood picker. */
 .mood { border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); min-height: 76px; }
 .mood.is-on { border-color: var(--primary-fill); background: var(--primary-soft); }
-.home-edit { border-radius: 14px; min-height: var(--tap); }
 
 /* =====================================================================
    Settings home
@@ -82,17 +38,12 @@
 /* ---------- pages ---------- */
 .kind-row__ic, .vquick__ic, .vrow__ic, .contact__icon { background: var(--primary-soft) !important; color: var(--primary-text, var(--primary)) !important; border-radius: 14px; }
 .vquick__b { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: none; min-height: 96px; }
-.vrow, .chatbar, .tile { border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: none; background: var(--surface); }
+.vrow, .chatbar { border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: none; background: var(--surface); }
 .settings-group { text-transform: none; letter-spacing: -0.01em; font-size: 20px; font-weight: 800; color: var(--ink); }
-.reminder-warn { border-radius: var(--r-card); }
-
-.today-main { display: flex; flex-direction: column; gap: 14px; }
 
 /* =====================================================================
    Phase 2 — Health tracker, Health profile, Reports
    ===================================================================== */
-.setup-line { border-radius: var(--r-card); border: 1px solid var(--line); background: var(--surface); min-height: 64px; }
-.setup-line__ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--primary-soft); color: var(--primary-text, var(--primary)); }
 
 .hgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hcard2 {

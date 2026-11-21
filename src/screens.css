@@ -18,43 +18,8 @@
 /* =====================================================================
    HOME
    ===================================================================== */
-/* Today's greeting lives in solid.css (.today-hero). */
-.dayhero__today {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px;
-  border-radius: 999px; border: 1px solid var(--glass-edge, var(--line)); cursor: pointer;
-  font: inherit; font-size: 17px; font-weight: 750; color: var(--primary);
-  background: var(--glass-strong, var(--surface)); box-shadow: var(--shadow);
-}
-.dayhero__today:active { transform: scale(0.96); }
-
-/* Quick calls: four big tiles in a row; two by two when text is large. */
-.qcalls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.qcalls__btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px;
-  min-height: 104px; padding: 12px 2px 10px; border-radius: 20px; text-decoration: none; cursor: pointer;
-  font: inherit; color: var(--ink); text-align: center;
-  background: var(--glass, var(--surface)); border: 1px solid var(--glass-edge, var(--line)); box-shadow: var(--shadow);
-  transition: transform 0.3s var(--ease-spring, ease);
-}
-.qcalls__btn:active { transform: scale(0.95); transition-duration: 0.1s; }
-.qcalls__ic {
-  width: 56px; height: 56px; border-radius: 17px; display: grid; place-items: center; flex: none; color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px var(--qc-shadow, rgba(0, 0, 0, 0.12));
-}
-.qcalls__ic--green { background: linear-gradient(160deg, #3ad178, #1a9442); --qc-shadow: rgba(26, 148, 66, 0.3); }
-.qcalls__ic--blue { background: linear-gradient(160deg, #5aa2ff, #1f66e0); --qc-shadow: rgba(31, 102, 224, 0.3); }
-.qcalls__ic--violet { background: linear-gradient(160deg, #a77bff, #6d3fd1); --qc-shadow: rgba(109, 63, 209, 0.3); }
-.qcalls__ic--red { background: linear-gradient(160deg, #ff6a5f, #d42a20); --qc-shadow: rgba(212, 42, 32, 0.3); }
-.qcalls__ic--911 { font-size: 22px; font-weight: 850; letter-spacing: -0.02em; }
-.qcalls__l { font-size: 14px; font-weight: 650; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: normal; word-break: keep-all; }
-@media (max-width: 374px) { .qcalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html[data-text='xlarge'] .qcalls, html[data-text='huge'] .qcalls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-/* How are you feeling today? — coloured tiles, three by two. */
-.mood-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.mood-card__q { font-size: 22px; margin: 0; }
-.mood-card__info { flex: none; color: var(--ink); background: transparent; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
-.mood-card__d { margin: -4px 0 12px; font-size: 15px; }
+/* Home rules moved to styles/screens/home.css. The mood buttons below are
+   shared with the Health mood picker. */
 .mood-grid { gap: 10px; }
 .mood {
   min-height: 112px; border-radius: 18px; border: 1px solid transparent; gap: 10px;
@@ -69,38 +34,7 @@ html[data-text='xlarge'] .qcalls, html[data-text='huge'] .qcalls { grid-template
 .mood--unwell { --mood: var(--warn); --mood-bg: var(--tint-orange); }
 .mood--pain { --mood: var(--bad); --mood-bg: var(--tint-red); }
 .mood.is-on { border-color: var(--mood); background: var(--mood-bg); box-shadow: 0 0 0 2px var(--mood) inset; }
-.mood-done .mood__ic { background: var(--mood-bg); }
-.mood-done .mood__ic svg { width: 32px; height: 32px; }
 [data-theme='dark'] .mood__ic, [data-theme='midnight'] .mood__ic, [data-theme='forest-night'] .mood__ic, [data-theme='plum-night'] .mood__ic { filter: none; }
-
-.tile {
-  width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px;
-  padding: 14px; border-radius: var(--radius); cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-  background: var(--glass, var(--surface)); border: 1px solid var(--glass-edge, var(--line)); box-shadow: var(--shadow);
-}
-.tile:active { transform: scale(0.97); }
-.tile__ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
-.tile__ic--violet { background: var(--tint-violet); color: var(--violet); }
-.tile__ic--blue { background: var(--tint-blue); color: var(--primary); }
-.tile__main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.tile__k { font-size: 14px; font-weight: 750; color: var(--violet); line-height: 1.2; }
-.home-w--diary .tile__k { color: var(--primary); }
-.tile__t { font-size: 16px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
-.tile__d { font-size: 14px; color: var(--ink-soft); line-height: 1.25; }
-.tile__chev { color: var(--ink-soft); margin-top: 8px; }
-/* Half a phone is narrow: icon and arrow on top, the words get the full width. */
-@media (max-width: 559px) {
-  .tile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'ic chev' 'main main'; row-gap: 8px; }
-  .tile__ic { grid-area: ic; }
-  .tile__chev { grid-area: chev; margin-top: 10px; }
-  .tile__main { grid-area: main; }
-}
-
-/* =====================================================================
-   DOSE ROWS (Home and Medicine)
-   ===================================================================== */
-.tmeds .drow { box-shadow: none; background: var(--surface-2); }
-.tmeds .drow--taken { background: var(--tint-green); }
 
 /* =====================================================================
    MEDICINE
@@ -316,8 +250,6 @@ html[data-text='huge'] .ring-card__l { font-size: 15px; }
 html[data-text='huge'] .ring-card .today__headline { font-size: 14px; margin-top: 2px; }
 
 /* ---------- response: feedback on touch-down, never only on release ---------- */
-.qcalls__btn,
-.tile,
 .ring-card,
 .medlink,
 .chatbar,
@@ -335,7 +267,6 @@ html[data-text='huge'] .ring-card .today__headline { font-size: 14px; margin-top
   transition: transform 0.35s var(--ease-settle), background-color 0.2s ease, opacity 0.2s ease;
 }
 /* Small things press in a little more than big ones, so both read the same. */
-.qcalls__btn:active,
 .feel__tile:active,
 .mood:active:not(:disabled),
 .dayhero__today:active,
@@ -343,7 +274,7 @@ button.daystrip__d:active,
 .medhead__cal:active,
 .tl__menu:active,
 .subhead__back:active { transform: scale(0.95); transition-duration: 0.1s; }
-.tile:active, .ring-card:active, .medlink:active, .chatbar:active, .tmeds__all:active,
+.ring-card:active, .medlink:active, .chatbar:active, .tmeds__all:active,
 .tl__talk:active, .remind-card__fix:active { transform: scale(0.98); transition-duration: 0.1s; }
 
 /* ---------- motion: things arrive, critically damped (no bounce on a tap) ---------- */
@@ -361,9 +292,7 @@ html[data-motion='calm'] .mood-card__d { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .tl__tools,
 .mood-card__d { animation: none; }
-  .qcalls__btn,
-.tile,
-.ring-card,
+  .ring-card,
 .medlink,
 .chatbar,
 .feel__tile,
@@ -383,24 +312,20 @@ html[data-motion='calm'] .mood-card__d { animation: none; }
 .dayhero__greet { letter-spacing: -0.015em; }
 .medhead__t { letter-spacing: -0.022em; }
 .subhead__t, .ring-card__n { letter-spacing: -0.02em; }
-.tmeds__t, .mood-card__q, .feel__q, .tl-day__h, .updates-head__t { letter-spacing: -0.012em; line-height: 1.2; }
+.tmeds__t, .feel__q, .tl-day__h, .updates-head__t { letter-spacing: -0.012em; line-height: 1.2; }
 .tl .card__title,
 .chatbar__t,
 .medlink__t { letter-spacing: -0.006em; }
 .daystrip__w,
-.tile__k,
 .tl .tl__cat,
 .tl .tl__time { letter-spacing: 0.01em; }
 .updates-head__d,
 .feel__d,
-.remind-card__d,
-.tile__d { line-height: 1.4; }
+.remind-card__d { line-height: 1.4; }
 
 /* ---------- materials: never glass on glass; solid when asked ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .qcalls__btn,
-.tile,
-.ring-card,
+  .ring-card,
 .medlink,
 .daystrip,
 .dayhero__today,
@@ -409,8 +334,6 @@ html[data-motion='calm'] .mood-card__d { animation: none; }
   }
   .dayhero__scene { opacity: 0.5; }
 }
-html[data-contrast='1'] .qcalls__btn,
-html[data-contrast='1'] .tile,
 html[data-contrast='1'] .ring-card,
 html[data-contrast='1'] .medlink,
 html[data-contrast='1'] .daystrip,
@@ -420,7 +343,7 @@ html[data-contrast='1'] .chatbar,
 html[data-contrast='1'] .feel__tile,
 html[data-contrast='1'] .mood { border: 2px solid var(--ink-soft);
 }
-html[data-contrast='1'] .qcalls__btn, html[data-contrast='1'] .tile, html[data-contrast='1'] .ring-card,
+html[data-contrast='1'] .ring-card,
 html[data-contrast='1'] .medlink, html[data-contrast='1'] .daystrip, html[data-contrast='1'] .dayhero__today,
 html[data-contrast='1'] .tl-day__date { background: var(--surface); }
 /* The dimming behind a sheet lightens as the sheet is pulled down. */

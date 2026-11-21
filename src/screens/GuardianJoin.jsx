@@ -83,58 +83,58 @@ export default function GuardianJoin() {
   const patient = info?.patient_name || 'Someone';
 
   return (
-    <div className="mkt ob">
-      <div className="ob__top">
-        <a className="mkt-btn mkt-btn--link" href="/?home=1"><Icon name="back" size={20} /> Back</a>
-        <div className="mkt-brand" style={{ fontSize: 20 }}>
-          <span className="mkt-brand__mark" style={{ width: 30, height: 30 }}><Icon name="pulse" size={16} /></span>MyDay
+    <div className="ob">
+      <header className="ob__top">
+        <a className="ob-back" href="/?home=1"><Icon name="back" size={22} /> Back</a>
+        <span />
+      </header>
+
+      <main className="ob__body">
+        <div className="ob__col">
+          <div className="ob__mark" aria-hidden="true"><Icon name="pulse" size={34} /></div>
+          <div className="ob__card">
+            {status === 'code' && <CodeEntry error={error} busy={checkingCode} onSubmit={submitCode} />}
+
+            {status === 'loading' && <p className="ob__text" role="status">Checking…</p>}
+
+            {status === 'invalid' && (
+              <>
+                <h1 className="ob__q">This invite isn't active</h1>
+                <p className="ob__text">{error}</p>
+                <p className="ob__text">Ask the person who invited you to open MyDay and make a new code.</p>
+                <button type="button" className="btn btn--primary btn--full"
+                  onClick={() => { setError(''); setStatus('code'); }}>Type a code instead</button>
+              </>
+            )}
+
+            {status === 'done' && (
+              <div className="ob__card--center">
+                <div className="ob__art ob__art--good" aria-hidden="true"><Icon name="check" size={34} /></div>
+                <h1 className="ob__q">You're all set</h1>
+                <p className="ob__text">
+                  This device is registered for alerts about {patient}. Your device settings and connection affect whether they appear.
+                </p>
+                <p className="ob__text">
+                  Keep MyDay on your home screen and allow notifications in your device settings. Registration does not confirm that an alert has been received.
+                </p>
+              </div>
+            )}
+
+            {(status === 'ready' || status === 'saving') && (
+              <ConnectStep patient={patient} name={name} setName={setName} error={error}
+                saving={status === 'saving'} onTurnOn={turnOn} />
+            )}
+          </div>
         </div>
-        <span style={{ width: 70 }} />
-      </div>
-
-      <div className="ob__body">
-        <div className="ob__card">
-          {status === 'code' && <CodeEntry error={error} busy={checkingCode} onSubmit={submitCode} />}
-
-          {status === 'loading' && <p style={{ color: 'var(--m-soft)' }}>Checking…</p>}
-
-          {status === 'invalid' && (
-            <>
-              <h2 className="ob__q" style={{ marginBottom: 6 }}>This invite isn't active</h2>
-              <p style={{ color: 'var(--m-soft)', marginTop: 0 }}>{error}</p>
-              <p style={{ color: 'var(--m-soft)' }}>Ask the person who invited you to open MyDay and make a new code.</p>
-              <button type="button" className="mkt-btn mkt-btn--primary mkt-btn--block"
-                onClick={() => { setError(''); setStatus('code'); }}>Type a code instead</button>
-            </>
-          )}
-
-          {status === 'done' && (
-            <>
-              <div className="ob__art" aria-hidden="true" style={{ marginBottom: 8 }}><Icon name="check" size={44} /></div>
-              <h2 className="ob__q" style={{ marginBottom: 6 }}>You're all set</h2>
-              <p style={{ color: 'var(--m-soft)', marginTop: 0 }}>
-                This device is registered for alerts about {patient}. Your device settings and connection affect whether they appear.
-              </p>
-              <p style={{ color: 'var(--m-soft)' }}>
-                Keep MyDay on your home screen and allow notifications in your device settings. Registration does not confirm that an alert has been received.
-              </p>
-            </>
-          )}
-
-          {(status === 'ready' || status === 'saving') && (
-            <ConnectStep patient={patient} name={name} setName={setName} error={error}
-              saving={status === 'saving'} onTurnOn={turnOn} />
-          )}
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
 
 function CodeEntry({ error, busy, onSubmit }) {
   return <>
-    <h2 className="ob__q">Enter your code</h2>
-    <p>Ask the person you are helping to open Profile → Invite a guardian and read you their code.</p>
+    <h1 className="ob__q">Enter your code</h1>
+    <p className="ob__text">Ask the person you are helping to open Profile → Invite a guardian and read you their code.</p>
     <GuardianCodeEntry error={error} busy={busy} onSubmit={onSubmit} />
   </>;
 }
@@ -151,8 +151,8 @@ function ConnectStep({ patient, name, setName, error, saving, onTurnOn }) {
   if (!pushSupported()) {
     return (
       <>
-        <h2 className="ob__q" style={{ marginBottom: 6 }}>{patient} invited you</h2>
-        <p style={{ color: 'var(--m-soft)' }}>
+        <h1 className="ob__q">{patient} invited you</h1>
+        <p className="ob__text">
           This browser can't show alerts. On an iPad or iPhone, tap the Share button in Safari, choose
           “Add to Home Screen”, then open MyDay from your home screen and enter the code again.
         </p>
@@ -162,15 +162,13 @@ function ConnectStep({ patient, name, setName, error, saving, onTurnOn }) {
 
   return (
     <>
-      <h2 className="ob__q" style={{ marginBottom: 6 }}>{patient} invited you</h2>
-      <p style={{ color: 'var(--m-soft)', marginTop: 0, marginBottom: 18 }}>
+      <h1 className="ob__q">{patient} invited you</h1>
+      <p className="ob__text">
         MyDay can send alerts about untaken doses for {patient} using the saved alert timing, plus a daily summary if enabled.
       </p>
-      {error && <div className="ob__err">{error}</div>}
-
-      <div className="ob-field">
-        <label htmlFor="join-name">Your name</label>
-        <input id="join-name" className="ob-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)}
+      <div className="field">
+        <label className="field__label" htmlFor="join-name">Your name</label>
+        <input id="join-name" className="input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Sarah" autoComplete="name" />
       </div>
 
@@ -182,15 +180,16 @@ function ConnectStep({ patient, name, setName, error, saving, onTurnOn }) {
           <p className="join-gate__d">
             Install MyDay to show alerts under its name. iPhone and iPad require the home screen app for push alerts. Permission, device settings and a connection are also needed.
           </p>
-          <InstallButton className="mkt-btn mkt-btn--primary mkt-btn--block" label="Add MyDay to this device" iconSize={20} />
+          <InstallButton className="btn btn--soft btn--full" label="Add MyDay to this device" iconSize={20} />
           <button type="button" className="join-gate__skip" onClick={() => setOverride(true)}>
             I can't do this — turn on alerts in the browser anyway
           </button>
         </div>
       )}
 
-      <p className="guardian-code__hint">Enter your name and install MyDay, or choose the browser option, before turning on alerts.</p>
-      <button type="button" className="mkt-btn mkt-btn--primary mkt-btn--block"
+      {error && <div className="ob__err" role="alert"><Icon name="alert" size={20} /><span>{error}</span></div>}
+      <p className="guardian-code__hint" style={{ marginTop: 16 }}>Enter your name and install MyDay, or choose the browser option, before turning on alerts.</p>
+      <button type="button" className="btn btn--primary btn--full"
         onClick={onTurnOn} disabled={saving || !canEnable || !name.trim()}>
         {saving ? 'Turning on…' : 'Turn on alerts'}
       </button>

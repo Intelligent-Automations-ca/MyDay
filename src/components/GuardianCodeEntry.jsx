@@ -38,7 +38,7 @@ export function GuardianCodeEntry({ error, busy = false, nameRequired = false, n
         {nameRequired ? 'Enter your name and all 6 digits.' : 'Enter all 6 digits. You can paste the whole code.'}
       </p>
       {visibleError && <p id={`${id}-error`} className="ob__err" role="alert">{visibleError}</p>}
-      <button type="submit" className="mkt-btn mkt-btn--primary mkt-btn--block"
+      <button type="submit" className="btn btn--primary btn--full"
         disabled={!ready || busy} aria-describedby={`${id}-hint`}>
         {busy ? 'Connecting…' : 'Connect'}
       </button>
