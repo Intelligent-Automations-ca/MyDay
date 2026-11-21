@@ -84,7 +84,7 @@ html[data-text='huge'] .daystrip { grid-template-columns: repeat(4, minmax(0, 1f
   border: 1px solid var(--card-border); border-radius: var(--r-card);
 }
 .ring-card__ring { position: relative; flex: none; width: 72px; height: 72px; }
-.ring-card__ring svg { display: block; width: 100%; height: 100%; }
+.ring-card__ring > svg { display: block; width: 100%; height: 100%; }
 .ring-card__track { fill: none; stroke: color-mix(in srgb, var(--ink) 9%, var(--surface)); stroke-width: 9; }
 .ring-card__fill {
   fill: none; stroke: var(--success); stroke-width: 9; stroke-linecap: round;
@@ -239,12 +239,16 @@ html[data-contrast='1'] .drows--grouped > .drow + .drow::before { left: 0; heigh
 
 /* ---------- History: the list ---------- */
 .hist { gap: var(--sp-5); }
-.hist__filters { display: flex; flex-direction: column; gap: var(--sp-3); }
-.hist__range { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0; }
+.hist__filters { display: flex; flex-direction: column; gap: var(--sp-3); text-align: left; }
+.hist__filters > .hist__sel { flex: none; }
+/* Four filters: two by two when they do not fit on one line. */
+.hist__filters .segmented.is-stacked .segmented__item { flex: 1 1 40%; }
+/* .hist scope: beats Guardian's .g-field (a column), which loads later. */
+.hist .hist__range { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; text-align: left; gap: var(--sp-2) var(--sp-3); margin: 0; }
 .hist__range > span:first-child { flex: none; font-size: 17px; font-weight: 600; }
 .hist__sel { position: relative; display: block; flex: 1 1 200px; min-width: 0; }
 .hist__sel > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--primary-text); pointer-events: none; }
-.hist__sel select { width: 100%; max-width: none; padding-left: 46px; cursor: pointer; }
+.hist__sel select { width: 100%; max-width: none; padding-left: 46px; text-align: left; font-weight: 400; cursor: pointer; }
 .hist .g-day { display: flex; flex-direction: column; gap: var(--sp-2); }
 .hist .g-day__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: 0 var(--sp-1); }
 .hist .g-day__title { margin: 0; font-size: var(--fs-headline); line-height: 1.3; font-weight: 600; }
@@ -289,7 +293,10 @@ html[data-contrast='1'] .hist .g-list { border: 2px solid var(--ink-soft); }
 /* =====================================================================
    Month calendar (components/MedCalendar.jsx): Medicines, Home, Guardian
    ===================================================================== */
+/* A picker, not a poster: capped so the circles stay round and the day's
+   doses below stay in view on a tablet. */
 .cal {
+  width: 100%; max-width: 520px; margin-inline: auto;
   min-width: 0; padding: var(--sp-4) var(--sp-3) var(--sp-3);
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--card-border); border-radius: var(--r-card);
@@ -328,7 +335,6 @@ button.cal__cell { cursor: pointer; }
 .cal__cell--missed .cal__day,
 .cal__cell--pending .cal__day,
 .cal__cell--partial .cal__day { background: var(--warning-soft); }
-.cal__cell--planned .cal__day { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 .cal__cell.is-today .cal__day { color: var(--primary-text); font-weight: 700; box-shadow: inset 0 0 0 2px var(--primary); }
 .cal__cell.is-selected .cal__day { background: var(--primary); color: var(--on-primary); font-weight: 700; box-shadow: none; }
 button.cal__cell:active .cal__day { transform: scale(0.92); }
@@ -341,7 +347,8 @@ button.cal__cell:active .cal__day { transform: scale(0.92); }
 .cal__mark--missed,
 .cal__mark--pending { color: var(--warning); }
 .cal__mark--partial { font-size: 0; width: 10px; height: 10px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--warning); }
-.cal__mark--planned { font-size: 0; }
+/* Planned (a later day): a small hollow dot, quieter than any record. */
+.cal__mark--planned { font-size: 0; width: 8px; height: 8px; min-width: 0; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--line-strong); }
 html[data-buttons='large'] .cal__cell { min-height: 58px; }
 
 .cal__today-btn {
@@ -364,7 +371,7 @@ html[data-buttons='large'] .cal__cell { min-height: 58px; }
 .cal__dot--missed,
 .cal__dot--pending { background: var(--warning); }
 .cal__dot--partial { background: none; box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 7.5px var(--warning); }
-.cal__dot--planned { background: none; border: 1.5px dashed var(--line-strong); }
+.cal__dot--planned { background: none; box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7.5px var(--line-strong); }
 .cal__dot--none { background: var(--line); }
 .cal__hint {
   display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
@@ -393,7 +400,7 @@ html[data-buttons='large'] .cal__cell { min-height: 58px; }
 .cal--week .cal__weekdays { margin-top: 0; }
 
 /* Compact: beside the day on a laptop. */
-.cal--compact { padding: var(--sp-4) var(--sp-2) var(--sp-3); }
+.cal--compact { max-width: none; padding: var(--sp-4) var(--sp-2) var(--sp-3); }
 .cal--compact .cal__title { font-size: 19px; }
 .cal--compact .cal__cell { min-height: 48px; }
 .cal--compact .cal__day { width: 34px; font-size: 16px; }
@@ -405,6 +412,14 @@ html[data-text='huge'] .cal__weekdays span { font-size: 14px; letter-spacing: -0
 @media (max-width: 359px) { .cal { padding-left: var(--sp-1); padding-right: var(--sp-1); } }
 
 /* ---------- laptop: the chosen day beside a compact month ---------- */
+/* Medicines gets a wider column than the shell's 820px reading column, so
+   the day and the month fit side by side (as before the redesign). */
+@media (min-width: 1280px) {
+  .app-shell[data-page='/medication'] .content { max-width: 1120px; }
+  .app-shell[data-page='/medication'] .topbar {
+    padding-left: max(28px, calc((100% - 1120px) / 2 + 28px)); padding-right: max(28px, calc((100% - 1120px) / 2 + 28px));
+  }
+}
 .med-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); gap: var(--sp-6); align-items: start; }
 .med-split__day { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
 .med-split__cal { position: sticky; top: var(--sp-4); }
@@ -680,7 +695,9 @@ label.wiz__label .wiz__optional, legend.wiz__label .wiz__optional { margin-left:
   padding: var(--sp-3) 0 calc(var(--sp-3) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line); background: var(--surface);
 }
-.wiz__foot > .btn { flex: 1 1 160px; min-width: 0; min-height: var(--tap-lg); font-size: var(--fs-body); overflow-wrap: normal; }
+/* Basis 0, so Back and Continue share one row even at 200% zoom: a footer
+   that wraps would take the room the step needs above the keyboard. */
+.wiz__foot > .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--sp-3); min-height: var(--tap-lg); font-size: var(--fs-body); overflow-wrap: normal; }
 .wiz__foot > .wiz__another { order: 3; flex: 1 1 100%; }
 .wiz__back {
   flex: none; display: inline-flex; align-items: center; gap: 2px;
@@ -697,9 +714,7 @@ label.wiz__label .wiz__optional, legend.wiz__label .wiz__optional { margin-left:
   .wiz__title { font-size: 22px; margin-bottom: var(--sp-3); }
 }
 @media (max-width: 479px) {
-  html:is([data-text='xlarge'], [data-text='huge']) .wiz__foot > .btn { flex: 1 1 100%; }
-  html:is([data-text='xlarge'], [data-text='huge']) .wiz__foot > .btn--lg { order: -1; }
-  html:is([data-text='xlarge'], [data-text='huge']) .wiz__foot > .wiz__back { order: 2; width: 100%; justify-content: center; }
+  html:is([data-text='xlarge'], [data-text='huge']) .wiz__foot > .wiz__another { order: 3; }
 }
 
 /* Name suggestions: in the layout (not floating), so nothing is clipped. */
@@ -726,8 +741,9 @@ label.wiz__label .wiz__optional, legend.wiz__label .wiz__optional { margin-left:
   border: 2px solid transparent; border-radius: var(--r-card); background: var(--surface-2);
 }
 .amountbox.is-invalid { border-color: var(--danger); }
-.amountbox__input { flex: 1 1 auto; min-width: 0; width: 100%; }
-.amountbox__unit { flex: 0 1 auto; max-width: 32%; font-size: 17px; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+.amountbox__input { flex: 1 1 60px; min-width: 0; width: 100%; }
+/* Whole words: "tablets" never breaks into letters. */
+.amountbox__unit { flex: 0 1 auto; max-width: 40%; font-size: 17px; font-weight: 600; color: var(--ink-soft); overflow-wrap: break-word; word-break: normal; hyphens: auto; }
 .stepper__btn {
   flex: none; width: 56px; height: 56px; display: grid; place-items: center; cursor: pointer;
   border: 0; border-radius: var(--r-ctl); background: var(--surface); color: var(--primary-text);

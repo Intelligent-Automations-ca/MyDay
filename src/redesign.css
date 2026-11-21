@@ -12,11 +12,6 @@
    white on the primary #175C43 8.1:1; primary on mint #EAF5EE 7.2:1.
    ===================================================================== */
 
-/* ---------- cards: one quiet border, no heavy shadow ---------- */
-.cal {
-  border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: var(--shadow);
-  background: var(--surface);
-}
 
 /* ---------- Quick settings ---------- */
 @keyframes qs-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }

@@ -12,38 +12,25 @@
      reserves room for them and focused controls scroll clear of them.
    ===================================================================== */
 
-/* ---------- skip link, focus, page titles ---------- */
-.wiz__title:focus { outline: none; }
-.wiz__err:focus-visible { outline-offset: 0; }
-
 /* ---------- hit areas ---------- */
 .topbar .install-btn { height: 44px; min-width: 44px; }
 .gdev__revoke { min-height: 44px; min-width: 64px; }
-.cal__nav { min-width: 44px; min-height: 44px; }
-.cal__cell { min-height: 44px; }
 .checklist__item, .menu-row { min-height: 52px; }
-.wiz__lineedit { min-height: 44px; min-width: 64px; }
-.ac__item { min-height: 48px; }
 .swatch { width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
 .swatch.is-active { box-shadow: 0 0 0 3px var(--surface) inset, 0 0 0 2px var(--ink); }
 
 /* ---------- readable baseline type ---------- */
 .menu-row__d,
 .setting-row__d,
-.ns-row__d,
 .row-card__d,
 .quick__sub,
 .progress-card__d,
 .tl__time,
 .account-card__sub { font-size: 15px; }
 .g-badge { font-size: 14px; }
-.medrow__tag, .stat__label, .glance__l, .reminder__kicker, .cal__legend span { font-size: 14px; }
-.cal__weekdays span { font-size: 13px; }
-.cal__mark { font-size: 12px; }
+.stat__label, .glance__l, .reminder__kicker { font-size: 14px; }
 .contact__line { font-size: 16px; }
 .contact__type { font-size: 14px; margin-left: 0; }
-.medrow__dose { font-size: 16px; }
-.wiz__hint, .wiz__label { font-size: 16px; }
 
 /* ---------- things that must wrap at large text ---------- */
 .theme-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
@@ -52,129 +39,29 @@
 .type-chip { min-height: 72px; font-size: 15px; text-align: center; }
 .setting-row { flex-wrap: wrap; }
 .setting-row__main { flex: 1 1 150px; }
-.ns-row { flex-wrap: wrap; gap: 10px; }
-.ns-row__main { flex: 1 1 170px; }
-.ns-row--select .ns-row__ctl { flex: 1 1 170px; }
-.ns-row__ctl select, .ns-row__ctl .input--select { width: 100%; }
 .dose__head .g-badge { white-space: normal; }
 .g-badge { max-width: 100%; }
-.medlist__name { white-space: normal; overflow-wrap: anywhere; }
-.medlist__sub { overflow-wrap: anywhere; }
 .status__row { flex-wrap: wrap; }
-.wiz__line { flex-wrap: wrap; }
-.wiz__linevalue { overflow-wrap: anywhere; min-width: 0; }
 .hello { gap: 12px; }
 .hello__name { overflow-wrap: anywhere; }
-.medlist__toolbar { flex-wrap: wrap; gap: 10px; }
-.medlist__controls { flex-wrap: wrap; }
-.medlist__controls > * { flex: 1 1 160px; }
-.cal__legend { gap: 6px; }
-
-/* ---------- folding sections (Profile, Alerts) ---------- */
-
-/* The "medicines together" card when minimized: one line. */
-.insights-mini {
-  width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow);
-  color: var(--ink); font: inherit; text-align: left;
-}
-.insights-mini__ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--primary-soft); color: var(--primary); }
-.insights-mini__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.insights-mini__t { font-size: 17px; font-weight: 800; }
-.insights-mini__s { font-size: 15px; color: var(--ink-soft); }
-.insights__h { margin: 0; font-size: inherit; }
-.insights .section-title { flex-wrap: wrap; gap: 8px; }
 
 /* ---------- sheets: scrollable body, reachable footer, keyboard aware ---------- */
 .assist__send:disabled {
   opacity: 1; background: var(--surface-2); color: var(--ink-soft);
   border: 2px dashed var(--line); box-shadow: none; cursor: not-allowed;
 }
-.wiz__dialogtitle { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
-.wiz__headmain { min-width: 0; text-align: left; }
-.wiz__head { padding-inline: 0; }
-.wiz__body { padding-inline: 0; }
-.wiz__body > .wiz__title { margin-bottom: 14px; }
-.wiz__count, .wiz__title { overflow-wrap: anywhere; }
-.wiz__foot { display: flex; gap: 8px; padding-inline: 0; }
-.wiz__foot > .btn { flex: 1; min-width: 0; padding-inline: 6px; overflow-wrap: anywhere; }
-.wiz__foot > .btn--full { width: auto; }
-.wiz__foot > .wiz__skip { margin-top: 0; }
 .nchat__note > span { min-width: 0; overflow-wrap: anywhere; }
 .nchat__fail { overflow-wrap: anywhere; }
 .tl__card { min-width: 0; overflow-wrap: anywhere; }
 .tl__top { flex-wrap: wrap; }
-/* The wizard's step area takes what is left and scrolls, so the Continue /
-   Save footer is always on screen — with the keyboard up too. */
-.sheet--wizard .wiz__view { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.sheet--wizard .wiz__head, .sheet--wizard .wiz__progress, .sheet--wizard .wiz__foot { flex: none; }
-@media (max-height: 500px) {
-  .wiz__foot { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .wiz__skip { margin-top: 2px; padding: 6px; min-height: 44px; }
-  .wiz__head { padding-bottom: 4px; }
-}
-.wiz__title { margin: 0; }
-.wiz__count { text-transform: none; letter-spacing: 0; font-size: 14px; }
-
-/* ---------- wizard pieces ---------- */
-.wiz__err { display: flex; align-items: flex-start; gap: 8px; }
-.wiz__err svg { flex: none; margin-top: 2px; }
-.wiz__problems { padding: 12px 14px; border-radius: 14px; background: var(--bad-bg); color: var(--bad-ink); }
-.wiz__problems-t { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; }
-.wiz__problems ul { margin: 0; padding-left: 20px; }
-.wiz__problems .linkbtn { color: var(--bad-ink); }
-.linkbtn {
-  min-height: 44px; padding: 6px 2px; border: 0; background: none; cursor: pointer;
-  color: var(--primary); font: inherit; font-weight: 700; text-align: left;
-  text-decoration: underline; text-underline-offset: 3px;
-}
-.wiz__resume { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--primary-soft); margin-bottom: 10px; }
-.wiz__group { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
-.wiz__fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.wiz__fieldset legend { padding: 0 6px; }
-.wiz__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.wiz__danger { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.amountbox { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px; border-radius: 18px; background: var(--surface-2); border: 2px solid var(--line); }
-.amountbox.is-invalid { border-color: var(--bad); }
-.amountbox__input { flex: 1 1 auto; min-width: 0; width: 100%; }
-.amountbox__unit { flex: 0 1 auto; max-width: 32%; font-size: 17px; font-weight: 800; color: var(--ink-soft); overflow-wrap: anywhere; }
-.amountbox .stepper__btn { width: 52px; height: 56px; flex: none; }
-
-.tp { max-height: calc(var(--vvh, 100dvh) - 32px); overflow-y: auto; }
-.tp__title { margin: 0 0 6px; font-size: 19px; font-weight: 800; text-align: center; }
-.tp__typed { font-size: 22px; margin: 6px 0 14px; }
-.tp__quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
-.tp__arrow { width: 64px; height: 52px; }
 
 /* ---------- states, always with words and an icon ---------- */
 .g-badge--prn { background: var(--primary-soft); color: var(--primary); }
-.cal__cell--planned { background: transparent; outline: 1px dashed color-mix(in srgb, var(--ink-soft) 60%, transparent); outline-offset: -3px; }
-.cal__mark--planned { color: var(--ink-soft); }
-.cal__legend .lg--planned { color: var(--ink-soft); background: var(--surface-2); }
 
 /* ---------- lists that became real lists ---------- */
-.medlist, .ns-meds, .contact-list, .more-list, .ready-list, .g-list { list-style: none; margin: 0; padding: 0; }
+.contact-list, .more-list, .g-list { list-style: none; margin: 0; padding: 0; }
 .more-list .menu-row { width: 100%; }
 .menu-row.is-current .menu-row__t { color: var(--primary); }
-.medlist__low { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 14px; font-weight: 800; color: var(--warn-ink); }
-.medrow__supply { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 16px; font-weight: 650; }
-.medrow__supply.is-low { color: var(--warn-ink); }
-.medrow__contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.medbatch__item.is-invalid { border-color: var(--bad); }
-.medbatch__problem { display: flex; align-items: center; gap: 6px; color: var(--bad-ink); font-weight: 700; font-size: 15px; }
-.ns-err { color: var(--bad-ink); font-weight: 700; }
-.ns-med.is-current { background: var(--primary-soft); border-radius: 12px; padding-left: 8px; padding-right: 8px; }
-.ns-med__name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; overflow-wrap: anywhere; }
-
-.ready { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
-.ready:first-child { border-top: 0; }
-.ready__ic { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; }
-.ready--ok .ready__ic { background: var(--good-bg); color: var(--good-ink); }
-.ready--warn .ready__ic { background: var(--warn-bg); color: var(--warn-ink); }
-.ready--info .ready__ic { background: var(--surface-2); color: var(--ink-soft); }
-.ready__main { display: flex; flex-direction: column; min-width: 0; }
-.ready__t { font-weight: 750; font-size: 16px; }
-.ready__d { font-size: 15px; color: var(--ink-soft); }
 
 /* Contacts */
 .contact__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
@@ -186,11 +73,6 @@
   background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
 }
 
-/* Adherence explanation */
-.adh__how { margin-top: 10px; }
-.adh__how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--primary); }
-.adh__how p { margin: 4px 0 0; font-size: 15px; color: var(--ink-soft); }
-
 /* Offline banner */
 
 /* Greeting row: the name block must be allowed to shrink and wrap, or a
@@ -199,7 +81,6 @@
 .hello__avatar { flex: none; min-width: 48px; min-height: 48px; }
 
 /* Small visual buttons inside larger targets. */
-.ns-back { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; }
 .avatar-edit__btn {
   width: 44px; height: 44px; right: -10px; bottom: -10px; border: 0;
   /* A 30px visible disc inside a 44px target. */
@@ -209,26 +90,16 @@
 /* A profile photo that fails to load (offline, expired link) must not spill
    its alt text out of the circle and widen the page. */
 
-/* Seven day columns that can actually shrink to the screen ("1fr" alone
-   cannot go below its content and pushed Saturday off a 320px phone). */
-.cal__grid, .cal__weekdays { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.cal__cell { min-width: 0; }
-.two-col > *, .cal { min-width: 0; }
-
 /* ---------- contrast (measured with axe-core across all 8 themes) ----------
    Failures found before this block: grey secondary text on the page
    background 4.43:1, primary-coloured text on tinted buttons 3.5–4.4:1,
    white on the green "Done" button 3.27:1 (Light) and 2.29:1 (Midnight),
    white on blue in Dark 3.31:1, red text on tinted Remove buttons 4.29:1. */
 /* Dark filled buttons use the deeper --primary-fill (glass.css), so their text stays white. */
-.medrow__dose,
 .g-badge--prn,
 .g-badge--due,
-.ns-back,
-.linkbtn,
 .menu-row.is-current .menu-row__t,
-.contact__type,
-.adh__how summary { color: var(--primary-text); }
+.contact__type { color: var(--primary-text); }
 
 /* ---- Calmer dashboards (Home, Appointments, Diary, Settings, Medication) ---- */
 
@@ -252,21 +123,6 @@
 .stat--pending.is-on { background: var(--warn-bg); }
 .stat.is-on .stat__label { color: var(--ink); }
 
-
-/* Calendar: the symbol key folds behind one line; week strip shows weekdays in-cell. */
-.cal__key { margin-top: 10px; text-align: center; }
-.cal__key summary {
-  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
-  font-size: 14px; font-weight: 700; color: var(--primary-text); padding: 6px 10px; border-radius: 999px;
-}
-.cal__key summary::-webkit-details-marker { display: none; }
-.cal__key summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-.cal__key .cal__legend { margin-top: 8px; }
-.cal--week .cal__weekdays { margin-top: 0; }
-.cal__today-btn { color: var(--primary-text); min-height: 44px; }
-.cal__key summary { min-height: 44px; }
-.cal__foot { display: flex; flex-direction: column; align-items: center; }
-.cal__foot .cal__today-btn { margin-top: 4px; }
 
 /* Appointments: starter ideas inside the welcome card are centred. */
 .hero-empty .appt-tpl { margin-top: 18px; }
@@ -301,22 +157,3 @@
 /* Settings: group headings, and an outlined Guardians card while nobody is connected. */
 .settings-group { margin: 12px 4px 0; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* Medication: a dose that is not open yet reads as a calm status. */
-.dose-card--later .dose__chip { opacity: 0.75; }
-
-/* Medication: done doses fold into one quieter group. */
-.done-group { border-radius: var(--radius); }
-.done-group > summary {
-  display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 14px 16px;
-  border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); font-size: 17px; font-weight: 800;
-}
-.done-group > summary::-webkit-details-marker { display: none; }
-.done-group > summary > span { flex: 1; }
-.done-group > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-.done-group__n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--surface); font-size: 15px; }
-.done-group__chev { transition: transform 0.2s ease; }
-.done-group[open] .done-group__chev { transform: rotate(90deg); }
-.done-group > .stack { margin-top: 10px; }
-.dose-card--done { background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); box-shadow: none; padding-top: 12px; padding-bottom: 12px; }
-.dose-card--done .card__title { font-size: 17px; }
-html[data-motion='calm'] .done-group__chev { transition: none; }

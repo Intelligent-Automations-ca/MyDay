@@ -27,7 +27,8 @@ test('history date dropdown shows all medicines on only the selected day', async
   await page.getByRole('button', { name: 'Your history' }).click();
   const date = page.getByLabel('Date range');
   await expect(date).toBeVisible();
-  await page.getByRole('button', { name: 'Taken', exact: true }).click();
+  // The filter is a segmented control (radio group) since the Apple-calm redesign.
+  await page.getByRole('radio', { name: 'Taken', exact: true }).click();
   await date.selectOption('2026-10-06');
   await expect(page.locator('.g-day')).toHaveCount(1);
   const expected = mock.db.myday_doses.filter((d) => d.dose_date === '2026-10-06');
