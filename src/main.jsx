@@ -3,17 +3,19 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { initLanguage } from './lib/translate.js';
+// The Apple-calm foundation: tokens, base, shared components, app shell.
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/components.css';
+import './styles/shell.css';
+// Screen stylesheets still being migrated (see docs/redesign/css-inventory.md).
 import './index.css';
 import './marketing.css';
-import './glass.css';
 import './phone.css';
-import './liquid.css';
 import './screens.css';
 import './games.css';
 import './pages.css';
-// Loaded last: no see-through surfaces anywhere.
 import './solid.css';
-// The November 2026 green-and-white redesign: tokens, shell and pages.
 import './redesign.css';
 import './home.css';
 

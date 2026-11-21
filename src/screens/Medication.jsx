@@ -40,8 +40,10 @@ export default function Medication() {
   // The person's own missed-dose window decides when pending becomes missed.
   const windowMinutes = profile?.alert_window_minutes ?? 60;
   const location = useLocation();
+  const navigate = useNavigate();
+  const openedFromToday = useRef(false);
   // Home's calendar links here with { view: 'calendar', day } to open a day's history.
-  const [view, setView] = useState(() => location.state?.view || 'today');
+  const [view, setView] = useState(() => (VIEWS.has(location.state?.view) ? location.state.view : 'today'));
   const [editing, setEditing] = useState(null);
   const [copying, setCopying] = useState(null);
   // "Add medicine" opens the form straight away; adding several at once (and
@@ -59,12 +61,23 @@ export default function Medication() {
   const meds = useAsync(() => listMedications(), []);
   const today = useAsync(() => todaysDoses(), []);
 
+  // History and Manage medicines are entries in the browser history, so the
+  // phone's Back button (or a swipe back) returns to Today instead of leaving
+  // Medicines altogether, which is what it used to do. Each entry carries its
+  // view in router state; one-off requests (add, a day to open) are replaced
+  // away afterwards so a reload or a Back never repeats them.
   useEffect(() => {
-    if (location.state?.add === 'med') { startAdd(); window.history.replaceState({}, ''); }
-    else if (location.state?.view) {
-      setView(location.state.view);
-      if (location.state.day) { setSelectedDay(location.state.day); setHistoryMode('calendar'); }
-      window.history.replaceState({}, '');
+    const st = location.state || {};
+    if (st.add === 'med') {
+      startAdd();
+      navigate(location.pathname, { replace: true, state: { view } });
+      return;
+    }
+    const next = VIEWS.has(st.view) ? st.view : 'today';
+    setView(next);
+    if (st.day) {
+      setSelectedDay(st.day); setHistoryMode('calendar');
+      navigate(location.pathname, { replace: true, state: { view: next } });
     }
   }, [location.key]);
 
@@ -98,7 +111,13 @@ export default function Medication() {
 
   // Today is the page; History and the medicine list open from it and come
   // back with one obvious button, instead of three tabs to learn.
-  function go(next) { setView(next); window.scrollTo(0, 0); }
+  function go(next) {
+    if (next === view) return;
+    // Back to Today is a step back when History or Manage was opened from it.
+    if (next === 'today' && openedFromToday.current) { openedFromToday.current = false; navigate(-1); }
+    else { openedFromToday.current = view === 'today'; navigate(location.pathname, { state: { view: next } }); }
+    window.scrollTo(0, 0);
+  }
 
   return (
     <div className="stack">
@@ -145,6 +164,8 @@ export default function Medication() {
     </div>
   );
 }
+
+const VIEWS = new Set(['today', 'calendar', 'medicines']);
 
 // "‹ Medicine" back to the main page, with the sub-page's own heading.
 function SubHead({ title, sub, onBack }) {
