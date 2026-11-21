@@ -154,8 +154,9 @@ test('"How your medicines work together" minimizes and stays minimized', async (
   const mini = page.locator('.insights-mini');
   await expect(mini).toBeVisible();
   await expect(page.getByRole('button', { name: 'Explain my medicines' })).toHaveCount(0);
+  // Manage medicines is a history entry now, so a reload stays on it.
   await page.reload();
-  await page.getByRole('button', { name: 'Manage medicines' }).click();
+  await expect(page.getByRole('heading', { name: 'Manage medicines' })).toBeVisible();
   await expect(mini).toBeVisible();
   await mini.click();
   await expect(page.getByRole('button', { name: 'Explain my medicines' })).toBeVisible();
