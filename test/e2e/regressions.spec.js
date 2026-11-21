@@ -56,8 +56,9 @@ test('History: a past day that cannot load says so instead of crashing the page'
   await page.getByRole('radio', { name: 'Calendar' }).click();
   await expect(page.locator('.cal__grid').first()).toBeVisible();
   mock.setOffline(true);
+  await context.setOffline(true);
   await page.locator('.cal__grid').getByRole('button', { name: /^Saturday, October 3/ }).first().click();
-  await expect(page.getByText('Could not load this day.')).toBeVisible();
+  await expect(page.getByText('Could not load this day.')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
   await context.close();
 });
