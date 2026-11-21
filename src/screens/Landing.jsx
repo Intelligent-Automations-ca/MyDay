@@ -127,10 +127,6 @@ export default function Landing() {
               <Step n="2" title="They invite you" text="In their Profile, they tap Invite a guardian. Their phone shows a 6-digit code." />
               <Step n="3" title="You get alerts" text="Type the code on your phone, choose your alert timing, and set up notifications. Check a test alert on your device." />
             </ol>
-            <figure className="lp-quote">
-              <blockquote><p>"My dad finally takes his pills on time, and I get a little nudge on my phone if he forgets. It gave our whole family peace of mind."</p></blockquote>
-              <figcaption>— Sarah, daughter &amp; caregiver</figcaption>
-            </figure>
             <div className="lp-cta lp-cta--center">
               <button type="button" className="btn btn--primary" onClick={forParent}>Set up for a parent</button>
               <button type="button" className="btn btn--soft" onClick={guardian}>I have a guardian code</button>

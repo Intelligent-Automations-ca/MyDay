@@ -205,11 +205,6 @@ html[data-contrast='1'] .lp-header, [data-theme='contrast'] .lp-header { backgro
   .lp-step h3 { margin-top: 0; }
 }
 
-/* Testimonial. */
-.lp-quote { max-width: 720px; margin: var(--sp-7) auto 0; text-align: center; }
-.lp-quote blockquote { margin: 0; }
-.lp-quote p { margin: 0; font-size: clamp(20px, 3.4vw, 24px); line-height: 1.45; font-weight: 600; letter-spacing: -0.01em; }
-.lp-quote figcaption { margin-top: var(--sp-3); font-size: var(--fs-subhead); color: var(--ink-soft); }
 
 /* Install card. */
 .lp-card { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r-card); padding: var(--sp-6) var(--sp-5); }
