@@ -15,6 +15,7 @@ import './pages.css';
 import './solid.css';
 // The November 2026 green-and-white redesign: tokens, shell and pages.
 import './redesign.css';
+import './home.css';
 
 // iOS Safari only shows :active (the pressed look) while the page listens for
 // touches. Without this, buttons gave no feedback until the finger lifted.

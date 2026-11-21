@@ -136,20 +136,33 @@ export default function Home() {
 
   return (
     <div className="today stack">
-      <section className="greet" aria-labelledby="hero-hi">
-        <h2 className="greet__hi" id="hero-hi">{greeting}, <span translate="no">{firstName}</span></h2>
-        <p className="greet__date">{prettyDate(localDateStr())}</p>
-      </section>
+      <div className="home-welcome">
+        <section className="greet" aria-labelledby="hero-hi">
+          <div className="greet__main">
+            <p className="greet__date"><Icon name="calendar" size={18} /> {prettyDate(localDateStr())}</p>
+            <h2 className="greet__hi" id="hero-hi">{greeting}, <span translate="no">{firstName}</span></h2>
+            <p className="greet__intro">Your medicines and plans for today.</p>
+          </div>
+          <button type="button" className="home-edit" onClick={() => setEditing(true)}>
+            <Icon name="layout" size={20} /> <span>Edit Home</span>
+          </button>
+        </section>
 
       {/* The day in one line, with the words carrying the meaning. */}
       {s.total > 0 && (
         <button type="button" className={`daycount${s.missed + s.overdue ? ' daycount--attn' : ''}`} onClick={() => navigate('/medication')}>
-          <Icon name="pill" size={22} />
-          <span className="daycount__t">{s.taken + s.skipped} of {s.total} doses recorded</span>
+          <span className="daycount__icon" aria-hidden="true"><Icon name="pill" size={22} /></span>
+          <span className="daycount__main">
+            <span className="daycount__t">{s.taken + s.skipped} of {s.total} doses recorded</span>
+            <span className="daycount__track" aria-hidden="true">
+              <span className="daycount__fill" style={{ width: `${((s.taken + s.skipped) / s.total) * 100}%` }} />
+            </span>
+          </span>
           {s.missed + s.overdue > 0 && <span className="daycount__flag"><Icon name="alert" size={16} stroke={2.6} /> {s.headline}</span>}
           <Icon name="chevron" size={20} className="daycount__chev" />
         </button>
       )}
+      </div>
 
       {/* Medicines are the main task and always come first: the dominant
           column on a laptop, full width above everything else on a tablet or
@@ -187,9 +200,6 @@ export default function Home() {
               <Icon name="chevron" size={20} />
             </button>
           )}
-          <button type="button" className="home-edit" onClick={() => setEditing(true)}>
-            <Icon name="layout" size={20} /> <span>Edit Home</span>
-          </button>
         </div>
       </div>
 
@@ -329,9 +339,13 @@ function GuardianNudge({ guardians, quiet }) {
 function HomeSkeleton() {
   return (
     <div className="today stack" role="status" aria-label="Loading your day">
-      <div className="greet">
-        <Skeleton h={34} w="60%" />
-        <Skeleton h={16} w="40%" style={{ marginTop: 10 }} />
+      <div className="home-welcome">
+        <div className="greet__main">
+          <Skeleton h={18} w="40%" />
+          <Skeleton h={40} w="70%" style={{ marginTop: 12 }} />
+          <Skeleton h={18} w="50%" style={{ marginTop: 12 }} />
+        </div>
+        <Skeleton h={58} style={{ marginTop: 22 }} />
       </div>
       <div className="today-grid">
         <div className="today-main"><SkeletonCard lines={5} /></div>
@@ -425,6 +439,7 @@ function FeelingWidget({ diary }) {
           <Icon name="info" size={24} />
         </button>
       </div>
+      <p className="mood-card__hint">A moment to check in with yourself.</p>
       {tip && <p className="muted mood-card__d" id="mood-tip">One tap saves it to your health diary. You can add details there.</p>}
       <div className="mood-grid" role="group" aria-labelledby="mood-q">
         {MOODS.map((m) => (
@@ -564,7 +579,13 @@ function NextMedicine({ doses, summary: s, opts, actions }) {
   const next = open[0];
   return (
     <section className="nextmed" aria-labelledby="nextmed-t">
-      <h2 className="nextmed__t" id="nextmed-t">Next medicine</h2>
+      <header className="nextmed__head">
+        <span className="nextmed__icon" aria-hidden="true"><Icon name="pill" size={24} /></span>
+        <h2 className="nextmed__t" id="nextmed-t">Next medicine</h2>
+        <button type="button" className="nextmed__link" onClick={() => navigate('/medication')}>
+          View schedule <Icon name="chevron" size={18} />
+        </button>
+      </header>
       {next ? (
         <ul className="drows nextmed__row">
           <DoseRow key={next.id} dose={next} actions={actions} windowMinutes={opts.windowMinutes} />
@@ -603,7 +624,10 @@ function TodayMedicines({ doses, summary: s, opts, actions }) {
       </header>
       {groupDoses(rest).map((g) => (
         <div className="tmed__group" key={g.id} role="group" aria-labelledby={`tmed-g-${g.id}`}>
-          <h3 className="tmed__gt" id={`tmed-g-${g.id}`}>{g.label}</h3>
+          <h3 className="tmed__gt" id={`tmed-g-${g.id}`}>
+            <Icon name={g.id === 'morning' ? 'sun' : g.id === 'evening' ? 'moon' : g.id === 'prn' ? 'pill' : 'clock'} size={18} />
+            {g.label}
+          </h3>
           <ul className="drows">
             {g.doses.map((d) => <DoseRow key={d.id} dose={d} actions={actions} windowMinutes={opts.windowMinutes} />)}
           </ul>
