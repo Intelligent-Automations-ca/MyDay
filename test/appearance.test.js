@@ -37,13 +37,13 @@ test('System follows the device; other themes paint as themselves', () => {
 
 test('retired themes paint as their closest current theme', () => {
   assert.equal(resolveTheme('warm'), 'peach');
-  assert.equal(resolveTheme('mint'), 'light');
+  assert.equal(resolveTheme('mint'), 'green');
   assert.equal(resolveTheme('midnight'), 'dark');
   assert.equal(resolveTheme('forest-night'), 'dark');
   assert.equal(resolveTheme('sunshine'), 'sand');
-  assert.equal(THEMES.filter((t) => t.id !== 'dark' && t.id !== 'contrast').length, 8);
+  assert.equal(THEMES.filter((t) => t.id !== 'dark' && t.id !== 'contrast').length, 9);
   assert.equal(THEMES[0].id, 'light');
-  assert.equal(THEMES[0].name, 'Green');
+  assert.equal(THEMES[0].name, 'Blue');
 });
 
 test('mode of a theme, and picking a mode keeps a colour that fits', () => {

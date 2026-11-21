@@ -79,7 +79,8 @@ export function AppShell() {
 
   function doAdd(a) {
     setAddOpen(false);
-    navigate(a.to, { state: { add: a.add } });
+    // Replace when already on that page, so Back doesn't need an extra press.
+    navigate(a.to, { state: { add: a.add }, replace: a.to === pathname });
   }
 
   return (

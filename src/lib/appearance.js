@@ -1,10 +1,12 @@
 // Appearance options. Each theme id maps to a [data-theme] block in solid.css;
-// the swatch colors here are just for the picker preview. Eight light themes,
+// the swatch colors here are just for the picker preview. Nine light themes,
 // each checked for contrast (text at least 12:1 on its background, white at
 // least 5.5:1 on its buttons), plus Dark and High contrast. "light" is the
-// green MyDay look and stays the default id, so nobody's saved choice breaks.
+// default (calm blue since the Nov 2026 Apple-style redesign) and stays the
+// default id, so nobody's saved choice breaks. The old forest green is "green".
 export const THEMES = [
-  { id: 'light', name: 'Green', bg: '#f6f9f7', primary: '#175c43', ink: '#172c23' },
+  { id: 'light', name: 'Blue', bg: '#f2f2f7', primary: '#0a60d0', ink: '#1c1c1e' },
+  { id: 'green', name: 'Green', bg: '#f2f2f7', primary: '#175c43', ink: '#1c1c1e' },
   { id: 'ocean', name: 'Ocean', bg: '#eff6ff', primary: '#175cd3', ink: '#142d4e' },
   { id: 'sky', name: 'Sky', bg: '#eef7fb', primary: '#0a6a8f', ink: '#0f2a38' },
   { id: 'sage', name: 'Sage', bg: '#f2f6f3', primary: '#3c6a53', ink: '#1d2b24' },
@@ -12,7 +14,7 @@ export const THEMES = [
   { id: 'rose', name: 'Rose', bg: '#fcf2f5', primary: '#ad2f5c', ink: '#3a1a26' },
   { id: 'peach', name: 'Peach', bg: '#fdf5ef', primary: '#b2461f', ink: '#3a2418' },
   { id: 'sand', name: 'Sand', bg: '#f8f4ec', primary: '#85582a', ink: '#33281c' },
-  { id: 'dark', name: 'Dark', bg: '#0f1712', primary: '#5fc98a', ink: '#e8f2ec' },
+  { id: 'dark', name: 'Dark', bg: '#000000', primary: '#4c9bff', ink: '#ffffff' },
   { id: 'contrast', name: 'High contrast', bg: '#ffffff', primary: '#0a3aa6', ink: '#000000' },
 ];
 export const THEME_IDS = THEMES.map((t) => t.id);
@@ -20,7 +22,7 @@ export const THEME_IDS = THEMES.map((t) => t.id);
 // Themes that were retired in November 2026, and the closest one now. A saved
 // old choice paints as its nearest match instead of falling back to default.
 export const RETIRED_THEMES = {
-  warm: 'peach', autumn: 'peach', fresh: 'sage', mint: 'light', sunshine: 'sand',
+  warm: 'peach', autumn: 'peach', fresh: 'sage', mint: 'green', sunshine: 'sand',
   ruby: 'rose', midnight: 'dark', 'forest-night': 'dark', 'plum-night': 'dark',
 };
 /** A stored theme id as it is today (retired ids mapped to their match). */

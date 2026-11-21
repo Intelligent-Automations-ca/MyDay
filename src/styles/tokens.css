@@ -129,6 +129,8 @@
    Named light themes: the accent only, on the same neutral base.
    Each accent keeps white text >= 5.5:1 and >= 4.8:1 as text on --bg.
    --------------------------------------------------------------------- */
+[data-theme='green'],
+[data-theme='mint']     { --primary: #175c43; }
 [data-theme='ocean']    { --primary: #175cd3; }
 [data-theme='sky']      { --primary: #0a6a8f; }
 [data-theme='sage'],
@@ -143,7 +145,7 @@
 [data-theme='sunshine'] { --primary: #85582a; }
 [data-theme='mint']     { --primary: #0f6e66; }
 
-:is([data-theme='ocean'], [data-theme='sky'], [data-theme='sage'], [data-theme='fresh'],
+:is([data-theme='green'], [data-theme='ocean'], [data-theme='sky'], [data-theme='sage'], [data-theme='fresh'],
     [data-theme='lavender'], [data-theme='rose'], [data-theme='ruby'], [data-theme='peach'],
     [data-theme='warm'], [data-theme='autumn'], [data-theme='sand'], [data-theme='sunshine'],
     [data-theme='mint']) {
