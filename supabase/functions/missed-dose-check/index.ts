@@ -10,9 +10,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { sendPush, type Vapid } from '../_shared/webpush.ts';
 import { guardianAlertDue, guardianDeliveryKey } from '../_shared/guardianAlerts.js';
 import { shouldSend } from '../_shared/notificationRules.js';
+import { isCronAuthorized } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Shared with pg_cron (vault secret `myday_cron_secret`). See the 2026-11-21
+// security-hardening migration.
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || '';
 
 function prettyTime(hhmm: string): string { const [h, m] = hhmm.split(':').map(Number); const ap = h < 12 ? 'AM' : 'PM'; const h12 = h % 12 === 0 ? 12 : h % 12; return `${h12}:${String(m).padStart(2, '0')} ${ap}`; }
 function doseLabel(d: any): string { const med = d.medication?.name as string | undefined; return `${prettyTime(d.scheduled_time)}${med ? ` ${med}` : ''}`; }
@@ -34,6 +38,9 @@ Deno.serve(async (req) => {
 
   let test = false;
   try { const b = await req.json(); test = !!b?.test; } catch {}
+  // The sweep is cron-only: without the shared secret anyone could trigger a
+  // pass over every user. Test mode is separately gated on a user session.
+  if (!test && !isCronAuthorized(req.headers, CRON_SECRET)) return json({ ok: false, error: 'forbidden' }, 401);
 
   const { data: cfg } = await admin.from('myday_push_config').select('*').eq('id', 1).maybeSingle();
   if (!cfg) return json({ ok: false, error: 'push not configured' });

@@ -5,9 +5,11 @@
 // Web push crypto + broadcast live in ../_shared/push.ts.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { loadVapid, broadcast } from '../_shared/push.ts';
+import { isCronAuthorized } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || '';
 
 function prettyTime(hhmm: string): string { const [h, m] = hhmm.split(':').map(Number); const ap = h < 12 ? 'AM' : 'PM'; const h12 = h % 12 === 0 ? 12 : h % 12; return `${h12}:${String(m).padStart(2, '0')} ${ap}`; }
 function doseLabel(d: any): string { const med = d.medication?.name as string | undefined; return `${prettyTime(d.scheduled_time)}${med ? ` ${med}` : ''}`; }
@@ -29,6 +31,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
   const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+  if (!isCronAuthorized(req.headers, CRON_SECRET)) return json({ ok: false, error: 'forbidden' }, 401);
 
   const vapid = await loadVapid(admin);
   if (!vapid) return json({ ok: false, error: 'push not configured' });

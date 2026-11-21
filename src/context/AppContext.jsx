@@ -4,6 +4,7 @@ import { ensureProfile, getProfile, saveProfile, ensureDosesFresh, flushPendingG
 import { deviceTimezone } from '../lib/format.js';
 import { resolveTheme } from '../lib/appearance.js';
 import { watchSession } from '../lib/sessionLifecycle.js';
+import { clearPrivateDeviceData } from '../lib/privateData.js';
 
 const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -126,6 +127,10 @@ export function AppProvider({ children }) {
   // 'local': the button says "on this phone", and the default (global) would
   // also sign a senior out on their other phone or tablet.
   async function signOut() {
+    // Shared devices: give unsent game scores a moment to reach THIS account,
+    // then remove this person's cached health data before the next sign-in.
+    await Promise.race([flushPendingGameResults().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
+    clearPrivateDeviceData();
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error) throw error;
     setProfile(null);

@@ -13,28 +13,11 @@
    ===================================================================== */
 
 /* ---------- skip link, focus, page titles ---------- */
-.skip-link {
-  position: fixed; left: 12px; top: -200px; z-index: 200;
-  padding: 12px 18px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center;
-  background: var(--primary); color: var(--on-primary); font-weight: 800; text-decoration: none;
-  box-shadow: var(--shadow-lg);
-}
-.skip-link:focus { top: max(8px, env(safe-area-inset-top)); outline: 3px solid var(--ink); outline-offset: 2px; }
-main.content:focus, .tabpanel:focus, .wiz__title:focus, [tabindex='-1']:focus { outline: none; }
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.wiz__title:focus { outline: none; }
 .wiz__err:focus-visible { outline-offset: 0; }
 
-/* Focused controls and anchors scroll clear of the top bar and bottom nav. */
-html { scroll-padding-top: 84px; scroll-padding-bottom: calc(var(--nav-h) + 110px + env(safe-area-inset-bottom)); }
-
 /* ---------- hit areas ---------- */
-.topbar__btn { width: 44px; height: 44px; min-width: 44px; }
-.topbar__btn svg { width: 21px; height: 21px; }
 .topbar .install-btn { height: 44px; min-width: 44px; }
-.icon-btn { min-width: 44px; min-height: 44px; }
-.btn--sm { min-height: 44px; font-size: 15px; padding: 8px 14px; }
-.btn--sm svg { width: 18px; height: 18px; }
-.dose__skip { min-height: 48px; }
 .gdev__revoke { min-height: 44px; min-width: 64px; }
 .cal__nav { min-width: 44px; min-height: 44px; }
 .cal__cell { min-height: 44px; }
@@ -44,47 +27,15 @@ html { scroll-padding-top: 84px; scroll-padding-bottom: calc(var(--nav-h) + 110p
 .swatch { width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
 .swatch.is-active { box-shadow: 0 0 0 3px var(--surface) inset, 0 0 0 2px var(--ink); }
 
-/* The switch: a 48px-tall button with the visual track inside it. */
-.switch {
-  position: relative; display: inline-grid; place-items: center; flex: none;
-  width: auto; height: auto; min-width: 64px; min-height: 48px; padding: 0 4px;
-  border: 0; border-radius: 999px; background: transparent !important; cursor: pointer;
-}
-.switch::after { content: none; display: none; }
-.switch__track {
-  position: relative; display: block; width: 54px; height: 32px; border-radius: 999px;
-  background: color-mix(in srgb, var(--ink-soft) 45%, transparent);
-  transition: background-color 0.25s ease;
-}
-.switch__track::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%;
-  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: transform 0.3s var(--ease-spring, ease);
-}
-.switch[aria-checked='true'] .switch__track { background: var(--good-fill, var(--good)); }
-.switch[aria-checked='true'] .switch__track::after { transform: translateX(22px); }
-.switch .switch__label { display: none; }
-.switch:disabled { opacity: 0.5; cursor: not-allowed; }
-html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-offset: 0; }
-
-/* Segmented controls and tabs: 48px, and they wrap at large text sizes.
-   The sliding thumb assumed one row, so the selected option now carries its
-   own background (plus bold) instead. */
-.segmented { flex-wrap: wrap; gap: 4px; }
-.segmented__thumb { display: none; }
-.segmented__item {
-  flex: 1 1 auto; min-width: max-content; min-height: 48px; padding: 6px 14px;
-  font-size: 16px; font-weight: 650; color: var(--ink);
-}
-.segmented__item.is-active {
-  background: var(--surface); color: var(--ink); font-weight: 800;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1), 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent);
-}
-[data-theme='dark'] .segmented__item.is-active, [data-theme='midnight'] .segmented__item.is-active, [data-theme='forest-night'] .segmented__item.is-active, [data-theme='plum-night'] .segmented__item.is-active { background: #3a3b45; }
-
 /* ---------- readable baseline type ---------- */
-.menu-row__d, .setting-row__d, .ns-row__d, .row-card__d, .quick__sub,
-.field__hint, .progress-card__d, .tl__time, .account-card__sub { font-size: 15px; }
+.menu-row__d,
+.setting-row__d,
+.ns-row__d,
+.row-card__d,
+.quick__sub,
+.progress-card__d,
+.tl__time,
+.account-card__sub { font-size: 15px; }
 .g-badge { font-size: 14px; }
 .medrow__tag, .stat__label, .glance__l, .reminder__kicker, .cal__legend span { font-size: 14px; }
 .cal__weekdays span { font-size: 13px; }
@@ -92,64 +43,7 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .contact__line { font-size: 16px; }
 .contact__type { font-size: 14px; margin-left: 0; }
 .medrow__dose { font-size: 16px; }
-.card__title { font-size: 18px; overflow-wrap: anywhere; }
 .wiz__hint, .wiz__label { font-size: 16px; }
-
-/* ---------- bottom navigation ---------- */
-@media (max-width: 1023px) {
-  /* Four tabs and More on a phone; six never fitted readably. */
-  .bottom-nav__item--wide { display: none !important; }
-  .bottom-nav {
-    left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
-    height: auto; min-height: var(--nav-h);
-  }
-  .bottom-nav__item {
-    flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 2px; gap: 2px;
-    font-size: 13px; font-weight: 650; letter-spacing: 0; overflow: visible;
-  }
-  .bottom-nav__label { display: block; max-width: 100%; white-space: nowrap; line-height: 1.15; }
-  .fab { right: max(16px, env(safe-area-inset-right)); }
-}
-@media (max-width: 380px) {
-  .bottom-nav { left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); padding: 5px 4px; }
-  .bottom-nav__item { font-size: 13px; padding: 4px 0; letter-spacing: 0; }
-}
-@media (min-width: 1024px) {
-  .bottom-nav__more { display: none !important; }
-}
-.bottom-nav__more { border: 0; background: none; font-family: inherit; color: var(--ink-soft); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.bottom-nav__more.is-active { color: var(--primary); }
-.bottom-nav__item:focus-visible { outline-offset: -3px; }
-
-/* The page text follows the chosen size; the tab bar is chrome that has to
-   fit five destinations across a 320px phone. Its labels are capped at 13px
-   on the narrowest phones and about 15px elsewhere — always larger than the
-   9px they shrank to before — instead of overlapping each other. */
-@media (max-width: 1023px) {
-  html[data-text='xlarge'] .bottom-nav { zoom: 0.8; }
-  html[data-text='huge'] .bottom-nav { zoom: 0.7143; }
-}
-@media (min-width: 381px) and (max-width: 1023px) {
-  html[data-text='xlarge'] .bottom-nav { zoom: 0.9; }
-  html[data-text='huge'] .bottom-nav { zoom: 0.8; }
-}
-
-/* Short screens (a phone on its side, or the keyboard up): a slimmer nav
-   with icon and label side by side, and a smaller Add button, so an action
-   card can sit fully between them. */
-@media (max-height: 500px) and (max-width: 1023px) {
-  :root { --nav-h: 50px; }
-  .bottom-nav { min-height: 50px; padding: 3px 6px; bottom: max(6px, env(safe-area-inset-bottom)); }
-  .bottom-nav__item { flex-direction: row; gap: 6px; min-height: 44px; }
-  .bottom-nav__ic { height: 28px; }
-  .fab { width: 52px; height: 52px; bottom: calc(var(--nav-h) + max(6px, env(safe-area-inset-bottom)) + 10px); }
-  .fab--labeled { width: auto; }
-  .topbar { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
-  .content { padding-bottom: calc(var(--nav-h) + 90px + env(safe-area-inset-bottom)); }
-}
-
-/* Room for the Add button above the nav on the pages that have one. */
-.app-shell.has-fab .content { padding-bottom: calc(var(--nav-h) + 120px + env(safe-area-inset-bottom)); }
 
 /* ---------- things that must wrap at large text ---------- */
 .theme-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
@@ -162,15 +56,10 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .ns-row__main { flex: 1 1 170px; }
 .ns-row--select .ns-row__ctl { flex: 1 1 170px; }
 .ns-row__ctl select, .ns-row__ctl .input--select { width: 100%; }
-.dose__head { flex-wrap: wrap; row-gap: 6px; }
-.dose__head .card__title { flex: 1 1 150px; }
 .dose__head .g-badge { white-space: normal; }
 .g-badge { max-width: 100%; }
 .medlist__name { white-space: normal; overflow-wrap: anywhere; }
 .medlist__sub { overflow-wrap: anywhere; }
-.btn-row { flex-wrap: wrap; }
-.btn-row .btn { flex: 1 1 140px; }
-.btn-row--wrap .btn { flex: 1 1 120px; }
 .glance { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 .status__row { flex-wrap: wrap; }
 .wiz__line { flex-wrap: wrap; }
@@ -183,21 +72,6 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .cal__legend { gap: 6px; }
 
 /* ---------- folding sections (Profile, Alerts) ---------- */
-.card.fold { padding: 0; overflow: hidden; }
-.fold__h { margin: 0; font-size: inherit; font-weight: inherit; }
-.fold__btn {
-  width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px;
-  padding: 12px 14px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-  border-radius: inherit;
-}
-.fold__btn:focus-visible { outline-offset: -3px; }
-.fold__ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); color: var(--primary); }
-.fold__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.fold__t { font-size: 18px; font-weight: 800; }
-.fold__s { font-size: 15px; color: var(--ink-soft); overflow-wrap: anywhere; }
-.fold__chev { flex: none; color: var(--ink-soft); transition: transform 0.2s ease; }
-.fold.is-open .fold__chev { transform: rotate(90deg); }
-.fold__body { padding: 0 16px 16px; }
 
 /* The "medicines together" card when minimized: one line. */
 .insights-mini {
@@ -221,11 +95,11 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 }
 .guardian-code__hint { margin: 0 0 6px; color: var(--ink-soft); line-height: 1.5; }
 .guardian-code .ob__err { margin: 0; }
-.btn:disabled, .mkt-btn:disabled, .assist__send:disabled, .switch:disabled {
+.mkt-btn:disabled,
+.assist__send:disabled {
   opacity: 1; background: var(--surface-2); color: var(--ink-soft);
   border: 2px dashed var(--line); box-shadow: none; cursor: not-allowed;
 }
-.switch:disabled .switch__track { background: var(--surface-2); color: var(--ink-soft); }
 .wiz__dialogtitle { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
 .wiz__headmain { min-width: 0; text-align: left; }
 .wiz__head { padding-inline: 0; }
@@ -237,25 +111,11 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .wiz__foot > .btn--full { width: auto; }
 .wiz__foot > .wiz__skip { margin-top: 0; }
 .nchat__note > span { min-width: 0; overflow-wrap: anywhere; }
-.sheet, .sheet--wizard { max-height: min(92dvh, calc(var(--vvh, 100dvh) - 8px)); }
-.sheet { min-width: 0; max-width: 100%; display: flex; flex-direction: column; overflow: hidden; }
-.sheet__head, .sheet__grab { flex: none; }
-.sheet__head .icon-btn { flex: none; }
-.sheet__body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
-.sheet__title { margin: 0; font-size: 21px; min-width: 0; overflow-wrap: anywhere; }
 .nchat__fail { overflow-wrap: anywhere; }
 .tl__card { min-width: 0; overflow-wrap: anywhere; }
 .tl__top { flex-wrap: wrap; }
-.sheet--footed { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
-.sheet--footed .sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
-.sheet__foot {
-  flex: none; padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line); background: inherit;
-}
-.sheet__foot .btn-row { margin-top: 0; }
 /* The wizard's step area takes what is left and scrolls, so the Continue /
    Save footer is always on screen — with the keyboard up too. */
-.sheet--wizard { overflow: hidden; padding: 4px 12px 0; }
 .sheet--wizard .wiz__view { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sheet--wizard .wiz__head, .sheet--wizard .wiz__progress, .sheet--wizard .wiz__foot { flex: none; }
 @media (max-height: 500px) {
@@ -289,7 +149,6 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .amountbox__input { flex: 1 1 auto; min-width: 0; width: 100%; }
 .amountbox__unit { flex: 0 1 auto; max-width: 32%; font-size: 17px; font-weight: 800; color: var(--ink-soft); overflow-wrap: anywhere; }
 .amountbox .stepper__btn { width: 52px; height: 56px; flex: none; }
-.input--select { min-height: 48px; }
 
 .tp { max-height: calc(var(--vvh, 100dvh) - 32px); overflow-y: auto; }
 .tp__title { margin: 0 0 6px; font-size: 19px; font-weight: 800; text-align: center; }
@@ -332,7 +191,6 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .contact__type--sos { background: var(--bad-bg); color: var(--bad-ink); }
 .contact__call { margin-top: 8px; width: auto; }
 .fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
-.field__err { display: block; margin-top: 6px; color: var(--bad-ink); font-weight: 700; font-size: 15px; }
 .account-card__btn {
   display: flex; flex-direction: column; align-items: flex-start; min-height: 48px;
   background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
@@ -344,16 +202,6 @@ html[data-contrast='1'] .switch__track { outline: 2px solid var(--ink); outline-
 .adh__how p { margin: 4px 0 0; font-size: 15px; color: var(--ink-soft); }
 
 /* Offline banner */
-.offline-bar {
-  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; background: var(--warn-bg); color: var(--warn-ink); font-weight: 750;
-  border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch__track, .switch__track::after, .fold__chev { transition: none !important; }
-}
-html[data-motion='calm'] .switch__track, html[data-motion='calm'] .switch__track::after { transition: none !important; }
 
 /* Greeting row: the name block must be allowed to shrink and wrap, or a
    long greeting pushes the avatar past the edge and the page scrolls sideways. */
@@ -370,9 +218,6 @@ html[data-motion='calm'] .switch__track, html[data-motion='calm'] .switch__track
 
 /* A profile photo that fails to load (offline, expired link) must not spill
    its alt text out of the circle and widen the page. */
-.avatar { overflow: hidden; flex: none; }
-.avatar img { display: block; max-width: 100%; font-size: 0; }
-.ambient { overflow: hidden; }
 
 /* Seven day columns that can actually shrink to the screen ("1fr" alone
    cannot go below its content and pushed Saturday off a 320px phone). */
@@ -385,37 +230,15 @@ html[data-motion='calm'] .switch__track, html[data-motion='calm'] .switch__track
    background 4.43:1, primary-coloured text on tinted buttons 3.5–4.4:1,
    white on the green "Done" button 3.27:1 (Light) and 2.29:1 (Midnight),
    white on blue in Dark 3.31:1, red text on tinted Remove buttons 4.29:1. */
-html {
-  /* Primary-coloured TEXT: the theme's primary pulled toward its ink, so it
-     darkens on light themes and lightens on dark ones. */
-  --primary-text: color-mix(in srgb, var(--primary) 70%, var(--ink));
-}
-html:not([data-theme]), [data-theme='light'] {
-  --ink-soft: #565a65;
-  --good-fill: #157a37;
-  --good-ink: #12692f;
-  --warn-ink: #8c4700;
-  --bad-ink: #a3170f;
-}
-[data-theme='ocean'], [data-theme='rose'] { --good-fill: #17734a; }
 /* Dark filled buttons use the deeper --primary-fill (glass.css), so their text stays white. */
-[data-theme='midnight'], [data-theme='forest-night'], [data-theme='plum-night'] { --on-good: #03210c; }
-.btn--ghost, .medrow__dose, .g-badge--prn, .g-badge--due, .ns-back, .linkbtn,
-.chip.is-on, .menu-row.is-current .menu-row__t, .contact__type, .adh__how summary { color: var(--primary-text); }
-.btn--ghost { background: color-mix(in srgb, var(--primary) 8%, transparent); }
-.btn--danger { background: color-mix(in srgb, var(--bad) 8%, transparent); }
-
-/* Top bar and Add button are chrome too: at the largest sizes on a phone they
-   are capped like the tab bar, so the page title reads in full ("Medication",
-   not "Med…") and the + does not cover a third of a 320px screen. */
-@media (max-width: 1023px) {
-  html[data-text='xlarge'] .topbar, html[data-text='xlarge'] .fab { zoom: 0.8; }
-  html[data-text='huge'] .topbar, html[data-text='huge'] .fab { zoom: 0.7143; }
-}
-@media (min-width: 381px) and (max-width: 1023px) {
-  html[data-text='xlarge'] .topbar, html[data-text='xlarge'] .fab { zoom: 0.9; }
-  html[data-text='huge'] .topbar, html[data-text='huge'] .fab { zoom: 0.8; }
-}
+.medrow__dose,
+.g-badge--prn,
+.g-badge--due,
+.ns-back,
+.linkbtn,
+.menu-row.is-current .menu-row__t,
+.contact__type,
+.adh__how summary { color: var(--primary-text); }
 
 /* ---- Calmer dashboards (Home, Appointments, Diary, Settings, Medication) ---- */
 
@@ -495,21 +318,8 @@ html:not([data-theme]), [data-theme='light'] {
 
 /* Settings: group headings, and an outlined Guardians card while nobody is connected. */
 .settings-group { margin: 12px 4px 0; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
-.fold--attention { border: 2px solid var(--warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 15%, transparent); }
-.fold--attention .fold__ic { background: var(--warn-bg); color: var(--warn-ink); }
-.fold--attention .fold__s { color: var(--warn-ink); font-weight: 700; }
-.fold__alert {
-  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
-  background: var(--warn-bg); color: var(--warn-ink); font-weight: 700;
-}
-.fold__alert svg { flex: none; margin-top: 2px; }
 
 /* Medication: a dose that is not open yet reads as a calm status. */
-.dose__locked { justify-content: flex-start; text-align: left; gap: 12px; border-style: solid; background: var(--surface-2); }
-.dose__locked-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-soft); }
-.dose__locked > span:last-child { display: flex; flex-direction: column; gap: 2px; }
-.dose__locked b { color: var(--ink); font-size: 17px; }
-.dose__locked small { font-size: 14px; font-weight: 600; }
 .dose-card--later .dose__chip { opacity: 0.75; }
 
 /* Medication: done doses fold into one quieter group. */

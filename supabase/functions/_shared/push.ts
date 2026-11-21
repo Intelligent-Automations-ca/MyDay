@@ -1,6 +1,8 @@
 // Shared web-push (RFC 8291 / aes128gcm) implemented with Web Crypto, plus the
 // VAPID config loader and a device broadcaster. Used by both the missed-dose
 // checker and the daily-summary function so the crypto lives in one place.
+import { isAllowedPushEndpoint } from './security.js';
+
 const enc = new TextEncoder();
 const subtle = globalThis.crypto.subtle;
 const b64urlToBuf = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(s.length + ((4 - (s.length % 4)) % 4), '=')), (c) => c.charCodeAt(0));
@@ -44,6 +46,7 @@ async function vapidAuth(endpoint: string, pub: string, priv: string, contact: s
 // Send one push. Returns the HTTP status (0 on a thrown error).
 export async function sendPush(subscription: any, payload: object, vapid: Vapid): Promise<number> {
   try {
+    if (!subscription?.endpoint || !subscription?.keys || !isAllowedPushEndpoint(subscription.endpoint)) return 0;
     const body = await encryptPayload(subscription.keys.p256dh, subscription.keys.auth, JSON.stringify(payload));
     const auth = await vapidAuth(subscription.endpoint, vapid.public, vapid.private, vapid.contact);
     const res = await fetch(subscription.endpoint, { method: 'POST', headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high', Authorization: auth }, body });

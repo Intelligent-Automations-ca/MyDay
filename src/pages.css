@@ -16,24 +16,6 @@
   .app-shell[data-page='/appointments'] .topbar:has(.install-btn) .topbar__add span { display: none; }
 }
 
-.page-intro { margin: -4px 0 2px; font-size: 17px; line-height: 1.4; color: var(--ink-soft); }
-
-/* ---------- a segmented control whose choice is filled with the tab colour ---------- */
-.segmented--accent { padding: 5px; border-radius: 22px; background: color-mix(in srgb, var(--ink-soft) 12%, var(--surface)); }
-.segmented--accent .segmented__item {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 52px; border-radius: 17px; font-size: 17px; font-weight: 700; color: var(--ink);
-}
-.segmented.segmented--accent .segmented__thumb {
-  border-radius: 17px;
-  background: linear-gradient(140deg, var(--primary-2), var(--primary));
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
-}
-.segmented--accent.has-lens .segmented__item.is-active { color: var(--on-primary); }
-.segmented--accent.is-wrapped .segmented__item.is-active {
-  background: linear-gradient(140deg, var(--primary-2), var(--primary)); color: var(--on-primary); box-shadow: none;
-}
-
 /* ---------- the month calendar ---------- */
 .cal { padding: 16px 12px 14px; border-radius: 26px; }
 .cal__head { margin-bottom: 6px; }
@@ -121,8 +103,6 @@
 .vtint--red { --t: #e5484d; }
 .vtint--orange { --t: #e2700f; }
 .vtint--grey { --t: var(--ink-soft); }
-[data-theme='dark'] [class*='vtint--'], [data-theme='midnight'] [class*='vtint--'],
-[data-theme='forest-night'] [class*='vtint--'], [data-theme='plum-night'] [class*='vtint--'] { --t-ink: color-mix(in srgb, var(--t) 60%, #fff); }
 
 .vquick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .vquick__b {
@@ -146,7 +126,6 @@
 .vrow {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 96px; padding: 12px 8px 12px 12px;
   border: 1px solid var(--glass-edge); border-radius: 22px; background: var(--glass); box-shadow: var(--shadow);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   color: var(--ink); text-align: left; font: inherit; cursor: pointer;
   -webkit-user-select: none; user-select: none; transition: transform 0.35s var(--ease-settle, ease);
 }
@@ -194,8 +173,11 @@ html[data-text='huge'] .cal__weekdays span { font-size: 11px; }
 html[data-motion='calm'] .vquick__b, html[data-motion='calm'] .vrow { transition: none; }
 @media (prefers-reduced-motion: reduce) { .vquick__b, .vrow, .adh__how .adh__chev { transition: none; } }
 @media (prefers-reduced-transparency: reduce) {
-  .vrow, .vempty { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .vrow, .vempty { background: var(--surface); }
 }
 html[data-contrast='1'] .vrow, html[data-contrast='1'] .vquick__b, html[data-contrast='1'] .vempty {
-  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid var(--ink-soft);
+  background: var(--surface); border: 2px solid var(--ink-soft);
 }
+
+/* Appointment tint text on dark themes (restored after the foundation pass). */
+[data-theme='dark'] [class*='vtint--'] { --t-ink: color-mix(in srgb, var(--t) 60%, #fff); }

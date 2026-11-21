@@ -14,7 +14,7 @@ const { code } = await transform(source, { loader: 'ts' });
 function setup({ configured = true, status = 200, result = { reply: 'What would you like to record?', suggestions: [], urgent: false }, detail = '' } = {}) {
   let handler;
   const calls = [];
-  const deno = { env: { get: (key) => key === 'OPENAI_API_KEY' ? (configured ? 'synthetic-test-key' : '') : 'synthetic' }, serve: (fn) => { handler = fn; } };
+  const deno = { env: { get: (key) => key === 'OPENAI_API_KEY' ? (configured ? 'synthetic-test-key' : '') : key.startsWith('GEMINI_') ? '' : 'synthetic' }, serve: (fn) => { handler = fn; } };
   const shared = ['CHAT_BOUNDARY', 'clinicalRequest', 'safeChatResult', 'urgentChatResult', 'MEDICINE_BOUNDARY', 'MEDICINE_DISCLAIMER', 'dosingRequest', 'safeMedicineResult'];
   new Function('createClient', 'Deno', 'fetch', ...shared, code)(
     () => ({ auth: { getUser: async () => ({ data: { user: { id: 'synthetic-user' } } }) } }), deno,

@@ -132,3 +132,10 @@ test('each visit gets the picture that matches what was typed', () => {
   assert.equal(apptKind({ doctor_name: 'Dr. Synthetic', reason: 'Check-up', location: 'Test Clinic' }), 'doctor');
   assert.equal(apptKind({ reason: 'Follow-up', location: 'LifeLabs' }), 'lab');
 });
+
+test('an all-day appointment ends on the next day (DATE ends are exclusive)', () => {
+  const ics = buildIcs({ id: 'x3', appt_date: '2026-09-20', reason: 'Flu shot' }, { now: NOW });
+  assert.match(ics, /DTEND;VALUE=DATE:20260921/);
+  // Month and year boundaries roll over too.
+  assert.match(buildIcs({ id: 'x4', appt_date: '2026-12-31', reason: 'Lab' }, { now: NOW }), /DTEND;VALUE=DATE:20270101/);
+});

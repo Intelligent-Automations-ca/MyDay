@@ -5,6 +5,10 @@ import { transform } from 'esbuild';
 import { guardianAlertDue, guardianDeliveryKey } from '../supabase/functions/_shared/guardianAlerts.js';
 import * as rules from '../supabase/functions/_shared/notificationRules.js';
 import { shouldSend } from '../supabase/functions/_shared/notificationRules.js';
+import { isCronAuthorized } from '../supabase/functions/_shared/security.js';
+
+// The cron endpoints now require the pg_cron shared secret (x-cron-secret).
+const CRON_SECRET = 'synthetic-cron-secret-0123456789';
 
 // Run the actual Edge Function handler against an in-memory database and push
 // transport. No real subscriptions or patient data are used.
@@ -57,17 +61,19 @@ function setup(handlerCode = code) {
   }
   const admin = { from, rpc: async () => ({ error: null }) };
   let handler;
-  const Deno = { env: { get: () => 'test' }, serve: fn => { handler = fn; } };
-  new Function('createClient', 'sendPush', 'guardianAlertDue', 'guardianDeliveryKey', 'shouldSend', 'Deno', 'dedupeKey', 'localHHMM', 'appointmentReminderAt', 'PREF_DEFAULTS', handlerCode)(
+  const Deno = { env: { get: (k) => k === 'CRON_SECRET' ? CRON_SECRET : 'test' }, serve: fn => { handler = fn; } };
+  new Function('createClient', 'sendPush', 'guardianAlertDue', 'guardianDeliveryKey', 'shouldSend', 'Deno', 'dedupeKey', 'localHHMM', 'appointmentReminderAt', 'PREF_DEFAULTS', 'isCronAuthorized', handlerCode)(
     () => admin,
     async (subscription, payload) => { sent.push({ subscription, payload }); return responseStatus; },
     guardianAlertDue, guardianDeliveryKey, shouldSend, Deno, rules.dedupeKey, rules.localHHMM, rules.appointmentReminderAt, rules.PREF_DEFAULTS,
+    isCronAuthorized,
   );
   return {
     db, sent,
     status: value => { responseStatus = value; },
     beforeRecheck: fn => { beforeRecheck = fn; },
-    run: async () => (await handler(new Request('https://example.test', { method: 'POST', body: '{}' }))).json(),
+    run: async () => (await handler(new Request('https://example.test', { method: 'POST', headers: { 'x-cron-secret': CRON_SECRET }, body: '{}' }))).json(),
+    raw: (headers = {}) => handler(new Request('https://example.test', { method: 'POST', headers, body: '{}' })),
   };
 }
 
@@ -159,4 +165,16 @@ test('guardian daily summaries run without any subscribed patient device', async
   assert.equal(result.sent, 1);
   // A summary is an ordinary notification, not the insistent missed-dose one.
   assert.equal(s.sent[0].payload.kind, 'guardian_summary');
+});
+
+test('cron sweeps refuse callers without the pg_cron shared secret', async () => {
+  for (const file of ['missed-dose-check', 'send-reminders']) {
+    const src = (await readFile(new URL(`../supabase/functions/${file}/index.ts`, import.meta.url), 'utf8'))
+      .replace(/^import[\s\S]*?;\r?\n/gm, '');
+    const { code: c } = await transform(src, { loader: 'ts', format: 'esm' });
+    const s = setup(c);
+    assert.equal((await s.raw()).status, 401, `${file}: no secret`);
+    assert.equal((await s.raw({ 'x-cron-secret': 'wrong-secret-wrong-secret' })).status, 401, `${file}: wrong secret`);
+    assert.equal(s.sent.length, 0, `${file}: nothing sent`);
+  }
 });

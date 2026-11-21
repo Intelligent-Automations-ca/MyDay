@@ -218,7 +218,7 @@ function TodayView({ state, meds, actions, onAdd, onHistory, onManage, windowMin
     <div className="dayview" key={day}>
       {isToday
         ? <TodayList state={state} meds={meds} actions={actions} onAdd={onAdd} windowMinutes={windowMinutes} />
-        : <OtherDay day={day} today={today} lateMark={day === yesterday} meds={meds} windowMinutes={windowMinutes} />}
+        : <OtherDay day={day} today={today} lateMark={day === yesterday} meds={meds} windowMinutes={windowMinutes} onChanged={state.reload} />}
     </div>
   );
 
@@ -239,16 +239,16 @@ function TodayView({ state, meds, actions, onAdd, onHistory, onManage, windowMin
             {dayList}
           </section>
           <aside className="med-split__cal" aria-label="Month calendar">
-            <MedCalendar selected={day} onPick={pick} windowMinutes={windowMinutes} meds={meds} inlineKey compact />
+            <MedCalendar selected={day} onPick={pick} windowMinutes={windowMinutes} meds={meds} refreshKey={state.data} inlineKey compact />
           </aside>
         </div>
       ) : mode === 'calendar' ? (
         <>
-          <MedCalendar selected={day} onPick={pick} windowMinutes={windowMinutes} meds={meds} inlineKey />
+          <MedCalendar selected={day} onPick={pick} windowMinutes={windowMinutes} meds={meds} refreshKey={state.data} inlineKey />
           <div className="dayview" key={day}>
             {isToday
               ? <TodayList state={state} meds={meds} actions={actions} onAdd={onAdd} windowMinutes={windowMinutes} heading={dayHeading} />
-              : <OtherDay day={day} today={today} lateMark={day === yesterday} meds={meds} windowMinutes={windowMinutes} heading={dayHeading} />}
+              : <OtherDay day={day} today={today} lateMark={day === yesterday} meds={meds} windowMinutes={windowMinutes} onChanged={state.reload} heading={dayHeading} />}
           </div>
         </>
       ) : (
@@ -343,9 +343,11 @@ function TodayList({ state, meds, actions, onAdd, windowMinutes, heading }) {
 // corrected ("I took it, I just forgot to tap"); older days cannot, so the
 // history stays something a doctor or guardian can trust. Later days show
 // the plan, labelled as a plan.
-function OtherDay({ day, today, lateMark, meds, windowMinutes, heading }) {
+function OtherDay({ day, today, lateMark, meds, windowMinutes, heading, onChanged }) {
   const { data, loading, error, reload } = useAsync(() => (day > today ? Promise.resolve([]) : dosesForDate(day)), [day]);
-  const actions = useDoseActions(reload);
+  // A correction to yesterday also has to reach the calendar beside it.
+  const reloadBoth = useCallback(() => { reload(); onChanged?.(); }, [reload, onChanged]);
+  const actions = useDoseActions(reloadBoth);
   if (day > today) {
     const plan = meds.filter((m) => isDueOn(m, day))
       .flatMap((m) => normaliseTimes(m.times).map((t) => ({ m, t })))
@@ -629,9 +631,12 @@ function AdherenceSummary({ windowMinutes }) {
 }
 
 function DayDoses({ dateStr, windowMinutes, meds }) {
-  const { data, loading } = useAsync(() => dosesForDate(dateStr), [dateStr]);
+  const { data, loading, error, reload } = useAsync(() => dosesForDate(dateStr), [dateStr]);
   if (loading) return <SkeletonCard lines={2} />;
   const future = dateStr > localDateStr();
+  // A failed load (offline, say) left data null, and `data.length` below
+  // then took the whole Medicines page down. Past days need the record.
+  if (error && !future) return <Card className="center"><p className="lead">Could not load this day.</p><Button onClick={reload}>Try again</Button></Card>;
   if (future) {
     // The plan, not a record: built from the active schedules and labelled so.
     const plan = meds.filter((m) => isDueOn(m, dateStr))

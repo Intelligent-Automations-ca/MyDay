@@ -110,7 +110,6 @@
 .glist__item {
   display: flex; align-items: center; gap: 9px; min-height: 78px; padding: 10px 4px 10px 9px;
   border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--shadow);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   color: var(--ink); text-align: left; font: inherit; cursor: pointer;
   -webkit-user-select: none; user-select: none;
   transition: transform 0.35s var(--ease-settle, ease);
@@ -267,10 +266,10 @@ html[data-text='huge'] .grow__main { flex-basis: 140px; }
 html[data-motion='calm'] .ghero, html[data-motion='calm'] .glist__item, html[data-motion='calm'] .grow { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ghero, .glist__item, .grow { transition: none; } }
 @media (prefers-reduced-transparency: reduce) {
-  .glist__item { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glist__item { background: var(--surface); }
 }
 html[data-contrast='1'] .glist__item, html[data-contrast='1'] .grow, html[data-contrast='1'] .ghero,
 html[data-contrast='1'] .gstreak, html[data-contrast='1'] .gfilter {
-  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid var(--ink-soft);
+  background: var(--surface); border: 2px solid var(--ink-soft);
 }
 html[data-contrast='1'] .gcat { border: 2px solid var(--ink-soft); }

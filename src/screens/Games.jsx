@@ -355,6 +355,9 @@ function Quiz({ game, level, onComplete }) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const correctRef = useRef(0);
+  // "See result" awaits the save before leaving, so a second tap in that gap
+  // used to save the same round twice (two rows in the progress history).
+  const finishing = useRef(false);
   const q = questions[idx];
   const answered = picked != null;
 
@@ -365,6 +368,8 @@ function Quiz({ game, level, onComplete }) {
   }
   async function next() {
     if (idx < questions.length - 1) { setIdx(idx + 1); setPicked(null); return; }
+    if (finishing.current) return;
+    finishing.current = true;
     const score = correctRef.current;
     const ratio = score / questions.length;
     const newLevel = adapt(game, level, ratio);

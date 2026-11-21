@@ -20,7 +20,6 @@ import { deliveryStatus } from '../lib/notifications.js';
 import { pushSupported } from '../lib/push.js';
 import { platformTag } from '../lib/guardian.js';
 import { listAccountGuardians } from '../lib/guardianAccount.js';
-import { playAlarmOnce } from '../lib/alarm.js';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
 
 export default function Home() {
@@ -43,14 +42,8 @@ export default function Home() {
   });
   useDayRefresh(reload);
   const actions = useDoseActions(reload);
-  // Opening MyDay with a dose that has just been missed sounds the loud alarm
-  // for it, once. Doses missed on earlier days do not.
-  useEffect(() => {
-    if (!data?.doses) return;
-    const windowMinutes = profile?.alert_window_minutes ?? 60;
-    const fresh = data.doses.find((d) => doseState(d, { windowMinutes }) === 'missed');
-    if (fresh) playAlarmOnce(fresh.id);
-  }, [data, profile?.alert_window_minutes]);
+  // No alarm sound for a missed dose: the person turned it off. The Home
+  // screen still shows the missed dose.
 
   if (loading) return <HomeSkeleton />;
   if (error) return <Card className="center"><p className="lead">We could not load your information.</p><Button onClick={reload}>Try again</Button></Card>;
@@ -114,7 +107,7 @@ export default function Home() {
               <Icon name="chevron" size={22} className="hcard__chev" />
             </button>
             <p className="hcard__month">{new Date().toLocaleDateString([], { month: 'long', year: 'numeric' })}</p>
-            <WeekStrip windowMinutes={windowMinutes} meds={meds} onMore={() => setCalOpen(true)}
+            <WeekStrip windowMinutes={windowMinutes} meds={meds} refreshKey={doses} onMore={() => setCalOpen(true)}
               onPick={(day) => navigate('/medication', { state: { view: 'calendar', day } })} />
           </section>
         );

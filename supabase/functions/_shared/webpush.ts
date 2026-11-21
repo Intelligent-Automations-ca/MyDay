@@ -9,6 +9,8 @@
 // a trade worth making. Once send-reminders has run in production for a while,
 // missed-dose-check should import this too and its copy should be deleted.
 
+import { isAllowedPushEndpoint } from './security.js';
+
 const enc = new TextEncoder();
 const subtle = globalThis.crypto.subtle;
 
@@ -87,6 +89,9 @@ export async function sendPush(
 ): Promise<number> {
   try {
     if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) return 0;
+    // Never POST to an arbitrary URL: a subscription row is user-writable, so an
+    // unchecked endpoint would make this function an SSRF relay.
+    if (!isAllowedPushEndpoint(subscription.endpoint)) return 0;
     const body = await encryptPayload(subscription.keys.p256dh, subscription.keys.auth, JSON.stringify(payload));
     const auth = await vapidAuth(subscription.endpoint, vapid.public, vapid.private, vapid.contact);
     const res = await fetch(subscription.endpoint, {

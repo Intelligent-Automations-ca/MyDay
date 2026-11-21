@@ -21,9 +21,12 @@ import { sendPush, type Vapid } from '../_shared/webpush.ts';
 import {
   shouldSend, dedupeKey, localHHMM, appointmentReminderAt, repeatTimes, PREF_DEFAULTS,
 } from '../_shared/notificationRules.js';
+import { isCronAuthorized } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Shared with pg_cron (vault secret `myday_cron_secret`).
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || '';
 
 // The cron runs every 5 minutes, so a reminder is "due now" if its time falls
 // inside this window. Slightly wider than the interval so a late cron run does
@@ -54,6 +57,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, s = 200) =>
     new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+  // Cron-only: a public trigger would sweep every user, mint action tokens
+  // and send pushes on demand.
+  if (!isCronAuthorized(req.headers, CRON_SECRET)) return json({ ok: false, error: 'forbidden' }, 401);
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 

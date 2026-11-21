@@ -33,7 +33,9 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).catch(() => caches.match('/index.html')));
     return;
   }
-  if (url.origin.includes('supabase.co')) return; // always fresh
+  // Never cache API traffic (it carries health data and auth headers): only
+  // same-origin static files below are ever stored.
+  if (url.origin !== location.origin) return;
   if (url.origin === location.origin) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
@@ -150,6 +152,9 @@ self.addEventListener('notificationclick', (e) => {
   // the app knows this was a tap on the alert, not someone simply reopening
   // MyDay — which, for a person with their own account, starts at Home.
   let target = d.url || '/';
+  // Only ever open a path on this app's own origin: never an absolute,
+  // protocol-relative ("//evil") or backslash URL from a push payload.
+  if (typeof target !== 'string' || !/^\/(?![\/\\])/.test(target)) target = '/';
   // A due dose opens straight onto the full-screen alarm for that dose.
   if (d.kind === 'dose_due' && d.doseId) target = `/?due=${encodeURIComponent(d.doseId)}`;
   if (/^\/guardian\/?$/.test(target)) target = '/guardian?from=alert';
