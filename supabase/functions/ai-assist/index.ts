@@ -22,6 +22,7 @@
 // free text, and the app re-validates it anyway (src/lib/aiParse.js): the
 // model proposes, the app decides.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { corsHeaders, readJsonBody } from '../_shared/security.js';
 import { CHAT_BOUNDARY, clinicalRequest, safeChatResult, urgentChatResult, MEDICINE_BOUNDARY, MEDICINE_DISCLAIMER, dosingRequest, safeMedicineResult } from '../_shared/chatSafety.js';
 
 const UNAVAILABLE = 'Chat is unavailable right now. You can still use your health diary.';
@@ -43,10 +44,7 @@ const MODEL = USE_GEMINI
   ? (Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash')
   : (Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini');
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const ALLOWED_ORIGINS = Deno.env.get('ALLOWED_ORIGINS') || '';
 
 // A compressed phone photo is ~200-400 KB; base64 adds a third. Anything far
 // past that is not a photo from the app.
@@ -317,10 +315,12 @@ async function openai(messages: unknown[], schemaName: string, schema: unknown, 
 /* -------------------------------- server -------------------------------- */
 
 Deno.serve(async (req) => {
+  const CORS = corsHeaders(req.headers.get('origin'), ALLOWED_ORIGINS);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const json = (o: unknown, s = 200) =>
     new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+  if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   if (!AI_KEY) return json({ error: UNAVAILABLE, code: 'ai_unavailable', retryable: false }, 503);
 
   // Signed-in MyDay users only: this spends real money per call.
@@ -341,10 +341,9 @@ Deno.serve(async (req) => {
   if (burst?.data === true || daily?.data === true) {
     return json({ error: 'You have used the helper a lot today. Please try again a little later.', code: 'ai_rate_limited', retryable: false }, 429);
   }
-  if (Number(req.headers.get('content-length') || 0) > MAX_BODY_BYTES) return json({ error: 'That request is too large.' }, 413);
-
-  let body: any = {};
-  try { body = await req.json(); } catch { return json({ error: 'Bad request.' }, 400); }
+  const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+  if (parsed.error) return json({ error: parsed.status === 413 ? 'That request is too large.' : 'Bad request.' }, parsed.status);
+  const body: any = parsed.body;
   const mode = String(body.mode || '');
 
   try {

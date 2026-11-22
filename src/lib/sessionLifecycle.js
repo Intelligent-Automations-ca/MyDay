@@ -1,6 +1,6 @@
 // Let Supabase own tokens and refresh locking. A failed session lookup is not
 // proof of logout: expired access tokens can be waiting for the network.
-export function watchSession(auth, { onSession, onError, onRecovery }, {
+export function watchSession(auth, { onSession, onError, onRecovery, onSignedOut }, {
   window: win = window,
   document: doc = document,
   retryMs = 15_000,
@@ -42,6 +42,10 @@ export function watchSession(auth, { onSession, onError, onRecovery }, {
     // INITIAL_SESSION can be null on a retryable refresh failure. getSession
     // exposes the error; use that result to distinguish failure from no login.
     if (event === 'INITIAL_SESSION') return;
+    // Signed out by any route (this tab, another tab, a revoked or expired
+    // session): the next person on a shared device must not inherit the
+    // previous person's cached health data.
+    if (event === 'SIGNED_OUT') { try { onSignedOut?.(); } catch { /* never block sign-out */ } }
     if (event === 'SIGNED_OUT' || session) {
       revision += 1;
       cancelRetry();

@@ -39,7 +39,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import {
   authorizeCode, authorizeDevice, authorizeAccountLink, looksLikeToken, normaliseCode, visibleTables,
 } from '../_shared/guardianAccess.js';
-import { clientKey as callerKey, corsHeaders, isValidPushSubscription } from '../_shared/security.js';
+import { clientKey as callerKey, corsHeaders, isValidPushSubscription, readJsonBody } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -84,8 +84,10 @@ Deno.serve(async (req) => {
   const json = (o: unknown, s = 200) =>
     new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-  let body: any = {};
-  try { body = await req.json(); } catch { /* handled below */ }
+  if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+  const parsed = await readJsonBody(req, 8_000);
+  if (parsed.error) return json({ error: 'Bad request.' }, parsed.status);
+  const body: any = parsed.body;
 
   const action = String(body.action || 'dashboard');
   const token = String(body.token || '').trim().slice(0, 256);
