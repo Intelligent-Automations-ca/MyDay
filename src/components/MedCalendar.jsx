@@ -19,6 +19,19 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MARK = { taken: '✓', partial: '◐', pending: '•', missed: '!', planned: '○' };
 const MARK_WORD = { taken: 'all taken', partial: 'partly taken', pending: 'to take', missed: 'doses not recorded', none: 'nothing recorded' };
 
+// The calendar loads its own month of doses, so a dose recorded on the page
+// around it never reached it: Home's week strip went on saying "0 taken"
+// beside a dose that had just been ticked off. The parent passes something
+// that changes whenever its own doses reload (its dose list), and the marks
+// refetch in place, keeping the current grid on screen meanwhile.
+function useRefetchOn(key, reload) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (key !== undefined) reload();
+  }, [key, reload]);
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
@@ -48,7 +61,7 @@ export function dayLabel(dateIso, agg, planned = 0) {
  *                countsByDay(). The guardian dashboard passes this in (it has
  *                no Supabase session), so both render the same marks.
  */
-export function MedCalendar({ selected, onPick, counts, windowMinutes = 60, meds = null, inlineKey = false, compact = false }) {
+export function MedCalendar({ selected, onPick, counts, windowMinutes = 60, meds = null, inlineKey = false, compact = false, refreshKey }) {
   const today = localDateStr(deviceTimezone());
   const [cursor, setCursor] = useState(() => {
     // Open on the selected day's month when one is given, so a guardian
@@ -70,10 +83,11 @@ export function MedCalendar({ selected, onPick, counts, windowMinutes = 60, meds
   const external = !!counts;
   // Hooks cannot be called conditionally, so the query is always declared and
   // simply short-circuited when the caller supplied its own data.
-  const { data, loading } = useAsync(
+  const { data, loading, reload } = useAsync(
     () => (external ? Promise.resolve([]) : dosesInRange(fromIso, toIso)),
     [fromIso, toIso, external]
   );
+  useRefetchOn(refreshKey, reload);
 
   const byDate = useMemo(
     () => (external ? counts : countsByDay(data || [], { windowMinutes })),
@@ -209,14 +223,16 @@ function CalLegend({ planned }) {
  * Home shows this week, and Today shows the last seven days, so checking how
  * the week went no longer means switching tabs.
  */
-export function WeekStrip({ start, days = 7, onPick, windowMinutes = 60, meds = null, onMore, moreLabel = 'Show the whole month' }) {
+export function WeekStrip({ start, days = 7, onPick, windowMinutes = 60, meds = null, onMore, moreLabel = 'Show the whole month', refreshKey }) {
   const today = localDateStr(deviceTimezone());
   const first = useMemo(() => {
     if (start) return start;
     const d = new Date();
     d.setDate(d.getDate() - d.getDay());
     return localDateStr(undefined, d);
-  }, [start]);
+    // `today` too: a page left open over Saturday night must move on to the
+    // new week, or today is not on the strip at all.
+  }, [start, today]);
   const list = useMemo(() => {
     const [y, m, d] = first.split('-').map(Number);
     return Array.from({ length: days }, (_, i) => {
@@ -225,7 +241,8 @@ export function WeekStrip({ start, days = 7, onPick, windowMinutes = 60, meds = 
     });
   }, [first, days]);
   const last = list[list.length - 1].iso;
-  const { data, loading } = useAsync(() => dosesInRange(first, last), [first, last]);
+  const { data, loading, reload } = useAsync(() => dosesInRange(first, last), [first, last]);
+  useRefetchOn(refreshKey, reload);
   const byDate = useMemo(() => countsByDay(data || [], { windowMinutes }), [data, windowMinutes]);
   const plannedFor = (dStr) => {
     if (!meds?.length || dStr <= today) return 0;

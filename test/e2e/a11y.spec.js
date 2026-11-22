@@ -126,7 +126,7 @@ test('settings is one list; each row opens its own page with a back button', asy
   const { page, context } = await openApp(browser, { path: '/profile' });
   // Every row says what is inside before it is opened.
   const appearance = page.getByRole('button', { name: /^Appearance/ });
-  await expect(appearance).toContainText('Green theme');
+  await expect(appearance).toContainText('Blue theme');
   await expect(page.getByRole('button', { name: 'Show all' })).toHaveCount(0);
   // A row opens its page; the back button returns to the list.
   await page.getByRole('button', { name: /^Accessibility/ }).click();
@@ -154,8 +154,9 @@ test('"How your medicines work together" minimizes and stays minimized', async (
   const mini = page.locator('.insights-mini');
   await expect(mini).toBeVisible();
   await expect(page.getByRole('button', { name: 'Explain my medicines' })).toHaveCount(0);
+  // Manage medicines is a history entry now, so a reload stays on it.
   await page.reload();
-  await page.getByRole('button', { name: 'Manage medicines' }).click();
+  await expect(page.getByRole('heading', { name: 'Manage medicines' })).toBeVisible();
   await expect(mini).toBeVisible();
   await mini.click();
   await expect(page.getByRole('button', { name: 'Explain my medicines' })).toBeVisible();

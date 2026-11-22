@@ -39,15 +39,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import {
   authorizeCode, authorizeDevice, authorizeAccountLink, looksLikeToken, normaliseCode, visibleTables,
 } from '../_shared/guardianAccess.js';
+import { clientKey as callerKey, corsHeaders, isValidPushSubscription } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 const HISTORY_DAYS = 60;
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const ALLOWED_ORIGINS = Deno.env.get('ALLOWED_ORIGINS') || '';
 
 // Deliberately coarse: an action name and an outcome, never an identifier.
 function logSafe(action: string, outcome: string) {
@@ -81,6 +79,7 @@ function shiftDays(iso: string, days: number) {
 }
 
 Deno.serve(async (req) => {
+  const CORS = corsHeaders(req.headers.get('origin'), ALLOWED_ORIGINS);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const json = (o: unknown, s = 200) =>
     new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -89,11 +88,11 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* handled below */ }
 
   const action = String(body.action || 'dashboard');
-  const token = String(body.token || '').trim();
+  const token = String(body.token || '').trim().slice(0, 256);
   const code = String(body.code || '').replace(/\D/g, '');
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
-  const clientKey = (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
+  const clientKey = callerKey(req.headers);
 
   // Account actions require a real session JWT. The publishable key can reach
   // this function but cannot pass getUser(jwt), and IDs in the body are never
@@ -181,6 +180,19 @@ Deno.serve(async (req) => {
     const name = String(body.name || '').trim().slice(0, 60);
     if (!name) return json({ error: 'Please enter the name you want this person to see.' }, 400);
 
+    // Burn the code atomically before minting anything. authorizeCode above
+    // read a snapshot; without this conditional update two concurrent requests
+    // with the same code could both receive a device token.
+    const burnedAt = new Date().toISOString();
+    const { data: burned } = await admin.from('myday_guardians')
+      .update({ code_used_at: burnedAt })
+      .eq('id', g.id).is('code_used_at', null).gt('code_expires_at', burnedAt)
+      .select('id');
+    if (!burned?.length) {
+      logSafe(action, 'code_used');
+      return json({ error: 'That code has already been used. Ask them to show you a new one.' }, 410);
+    }
+
     // A correct code: this caller is not guessing.
     await admin.rpc('myday_join_rate_clear', { p_key: clientKey });
 
@@ -214,11 +226,10 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Burn the code and record the name the guardian gave for themselves.
+    // Record the name the guardian gave for themselves (the code is already burned).
     const patch: Record<string, unknown> = {
       status: 'active',
       activated_at: new Date().toISOString(),
-      code_used_at: new Date().toISOString(),
     };
     patch.name = name;
     await admin.from('myday_guardians').update(patch).eq('id', g.id);
@@ -330,10 +341,12 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'subscribe') {
-    const sub = body.subscription;
-    if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) {
+    const raw = body.subscription;
+    // Only a real Web Push service endpoint is accepted: the sender POSTs to it.
+    if (!isValidPushSubscription(raw)) {
       return json({ error: 'Could not read this device’s alert settings. Please try again.' }, 400);
     }
+    const sub = { endpoint: raw.endpoint, keys: { p256dh: raw.keys.p256dh, auth: raw.keys.auth } };
     // An endpoint can already exist from the old push-only join flow; adopt it
     // onto this device row rather than failing the unique index.
     await admin.from('myday_guardian_devices')

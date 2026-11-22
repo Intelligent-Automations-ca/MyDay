@@ -20,7 +20,6 @@ import { deliveryStatus } from '../lib/notifications.js';
 import { pushSupported } from '../lib/push.js';
 import { platformTag } from '../lib/guardian.js';
 import { listAccountGuardians } from '../lib/guardianAccount.js';
-import { playAlarmOnce } from '../lib/alarm.js';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
 
 export default function Home() {
@@ -43,14 +42,8 @@ export default function Home() {
   });
   useDayRefresh(reload);
   const actions = useDoseActions(reload);
-  // Opening MyDay with a dose that has just been missed sounds the loud alarm
-  // for it, once. Doses missed on earlier days do not.
-  useEffect(() => {
-    if (!data?.doses) return;
-    const windowMinutes = profile?.alert_window_minutes ?? 60;
-    const fresh = data.doses.find((d) => doseState(d, { windowMinutes }) === 'missed');
-    if (fresh) playAlarmOnce(fresh.id);
-  }, [data, profile?.alert_window_minutes]);
+  // No alarm sound for a missed dose: the person turned it off. The Home
+  // screen still shows the missed dose.
 
   if (loading) return <HomeSkeleton />;
   if (error) return <Card className="center"><p className="lead">We could not load your information.</p><Button onClick={reload}>Try again</Button></Card>;
@@ -83,8 +76,10 @@ export default function Home() {
         return <WatchingWidget watching={watching} />;
       case 'glance':
         return (
-          <section aria-label="Today at a glance">
-            <h3 className="subsection" style={{ margin: '0 0 8px' }}>Today at a glance</h3>
+          <section className="hm-card" aria-labelledby="w-glance-t">
+            <div className="hm-head">
+              <h3 className="hm-head__t" id="w-glance-t">Today at a glance</h3>
+            </div>
             <div className="glance">
               <button className="glance__chip" onClick={() => navigate('/medication')}>
                 <span className="glance__ic glance__ic--good"><Icon name="pill" size={22} /></span>
@@ -107,14 +102,17 @@ export default function Home() {
       case 'week':
         // "My calendar": this week of medicines; the month opens from its title.
         return (
-          <section className="hcard" aria-labelledby="w-cal-t">
-            <button type="button" className="hcard__head" aria-haspopup="dialog" onClick={() => setCalOpen(true)}>
-              <span className="hcard__ic" aria-hidden="true"><Icon name="calendar" size={22} /></span>
-              <h3 className="hcard__t" id="w-cal-t">My calendar</h3>
-              <Icon name="chevron" size={22} className="hcard__chev" />
-            </button>
-            <p className="hcard__month">{new Date().toLocaleDateString([], { month: 'long', year: 'numeric' })}</p>
-            <WeekStrip windowMinutes={windowMinutes} meds={meds} onMore={() => setCalOpen(true)}
+          <section className="hm-card hm-week" aria-labelledby="w-cal-t">
+            <div className="hm-head">
+              <div className="hm-head__titles">
+                <h3 className="hm-head__t" id="w-cal-t">My calendar</h3>
+                <p className="hm-head__sub">{new Date().toLocaleDateString([], { month: 'long', year: 'numeric' })}</p>
+              </div>
+              <button type="button" className="hm-link" aria-haspopup="dialog" onClick={() => setCalOpen(true)}>
+                <span className="sr-only">My calendar: </span>Month <Icon name="chevron" size={18} />
+              </button>
+            </div>
+            <WeekStrip windowMinutes={windowMinutes} meds={meds} refreshKey={doses} onMore={() => setCalOpen(true)}
               onPick={(day) => navigate('/medication', { state: { view: 'calendar', day } })} />
           </section>
         );
@@ -122,11 +120,11 @@ export default function Home() {
         return <VisitHistory past={past} />;
       case 'games':
         return games === 0 ? (
-          <Card className="nudge" onClick={() => navigate('/games')}>
-            <Icon name="brain" size={28} />
-            <span>You have not played a brain game today. A quick game keeps the mind sharp.</span>
-            <Icon name="chevron" size={24} />
-          </Card>
+          <button type="button" className="hm-card hm-row-card" onClick={() => navigate('/games')}>
+            <span className="hm-tile hm-tile--violet" aria-hidden="true"><Icon name="brain" size={22} /></span>
+            <span className="hm-row-card__main">You have not played a brain game today. A quick game keeps the mind sharp.</span>
+            <Icon name="chevron" size={20} className="hm-chev" />
+          </button>
         ) : null;
       default:
         return null;
@@ -136,20 +134,30 @@ export default function Home() {
 
   return (
     <div className="today stack">
-      <section className="greet" aria-labelledby="hero-hi">
-        <h2 className="greet__hi" id="hero-hi">{greeting}, <span translate="no">{firstName}</span></h2>
-        <p className="greet__date">{prettyDate(localDateStr())}</p>
-      </section>
+      <div className="home-welcome">
+        <section className="greet" aria-labelledby="hero-hi">
+          <div className="greet__top">
+            <p className="greet__date">{prettyDate(localDateStr())}</p>
+            <button type="button" className="home-edit" aria-haspopup="dialog" onClick={() => setEditing(true)}>Edit Home</button>
+          </div>
+          <h2 className="greet__hi" id="hero-hi">{greeting}, <span translate="no">{firstName}</span></h2>
+        </section>
 
       {/* The day in one line, with the words carrying the meaning. */}
       {s.total > 0 && (
         <button type="button" className={`daycount${s.missed + s.overdue ? ' daycount--attn' : ''}`} onClick={() => navigate('/medication')}>
-          <Icon name="pill" size={22} />
-          <span className="daycount__t">{s.taken + s.skipped} of {s.total} doses recorded</span>
-          {s.missed + s.overdue > 0 && <span className="daycount__flag"><Icon name="alert" size={16} stroke={2.6} /> {s.headline}</span>}
-          <Icon name="chevron" size={20} className="daycount__chev" />
+          <span className="hm-tile daycount__icon" aria-hidden="true"><Icon name="pill" size={22} /></span>
+          <span className="daycount__main">
+            <span className="daycount__t">{s.taken + s.skipped} of {s.total} doses recorded</span>
+            <span className="daycount__track" aria-hidden="true">
+              <span className="daycount__fill" style={{ width: `${((s.taken + s.skipped) / s.total) * 100}%` }} />
+            </span>
+            {s.missed + s.overdue > 0 && <span className="daycount__flag"><Icon name="alert" size={16} stroke={2.6} /> {s.headline}</span>}
+          </span>
+          <Icon name="chevron" size={20} className="hm-chev" />
         </button>
       )}
+      </div>
 
       {/* Medicines are the main task and always come first: the dominant
           column on a laptop, full width above everything else on a tablet or
@@ -169,27 +177,26 @@ export default function Home() {
           })}
           {/* Optional setup sits below the daily tasks, never above them. */}
           <GuardianNudge guardians={guardians} quiet={!!reminderProblem.status} />
-          <button type="button" className="setup-line" onClick={() => navigate('/health')}>
-            <span className="setup-line__ic" aria-hidden="true"><Icon name="heartPulse" size={22} /></span>
-            <span className="setup-line__main">
-              <span className="setup-line__t">Health tracker</span>
-              <span className="setup-line__d">Water, sleep and measurements</span>
-            </span>
-            <Icon name="chevron" size={20} />
-          </button>
-          {completeness.missing.length > 0 && (
-            <button type="button" className="setup-line" onClick={() => navigate('/profile?section=health')}>
-              <span className="setup-line__ic" aria-hidden="true"><Icon name="heart" size={22} /></span>
+          <div className="hm-card hm-list setup-lines">
+            <button type="button" className="setup-line" onClick={() => navigate('/health')}>
+              <span className="hm-tile hm-tile--red" aria-hidden="true"><Icon name="heartPulse" size={22} /></span>
               <span className="setup-line__main">
-                <span className="setup-line__t">Health profile</span>
-                <span className="setup-line__d">Some details are not entered yet</span>
+                <span className="setup-line__t">Health tracker</span>
+                <span className="setup-line__d">Water, sleep and measurements</span>
               </span>
-              <Icon name="chevron" size={20} />
+              <Icon name="chevron" size={20} className="hm-chev" />
             </button>
-          )}
-          <button type="button" className="home-edit" onClick={() => setEditing(true)}>
-            <Icon name="layout" size={20} /> <span>Edit Home</span>
-          </button>
+            {completeness.missing.length > 0 && (
+              <button type="button" className="setup-line" onClick={() => navigate('/profile?section=health')}>
+                <span className="hm-tile" aria-hidden="true"><Icon name="heart" size={22} /></span>
+                <span className="setup-line__main">
+                  <span className="setup-line__t">Health profile</span>
+                  <span className="setup-line__d">Some details are not entered yet</span>
+                </span>
+                <Icon name="chevron" size={20} className="hm-chev" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -261,11 +268,11 @@ function ReminderWarning({ problem }) {
   if (!status) return null;
 
   return (
-    <Card accent="missed" className="reminder-warn">
+    <div className="hm-card reminder-warn" role="region" aria-labelledby="reminder-warn-t">
       <div className="reminder-warn__head">
-        <span className="reminder-warn__ic"><Icon name="bell" size={22} /></span>
+        <span className="hm-tile hm-tile--warn" aria-hidden="true"><Icon name="bell" size={22} /></span>
         <div>
-          <div className="reminder-warn__t">{status.title || 'Reminders cannot reach this device'}</div>
+          <h3 className="reminder-warn__t" id="reminder-warn-t">{status.title || 'Reminders cannot reach this device'}</h3>
           <p className="reminder-warn__d">{status.message} {status.fix}</p>
         </div>
       </div>
@@ -273,7 +280,7 @@ function ReminderWarning({ problem }) {
         {!status.settings && <Button variant="ghost" size="sm" onClick={problem.hide}>Hide this</Button>}
         <Button size="sm" onClick={() => navigate('/profile', { state: { open: 'alerts' } })}>Fix it</Button>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -291,20 +298,20 @@ function GuardianNudge({ guardians, quiet }) {
 
   if (quiet) {
     return (
-      <button type="button" className="gnudge-line" onClick={open}>
-        <Icon name="user" size={20} />
-        <span>{waiting ? `Finish connecting ${waiting.name}` : 'Add a family guardian'} — when you're ready</span>
-        <Icon name="chevron" size={20} />
+      <button type="button" className="hm-card hm-row-card gnudge-line" onClick={open}>
+        <span className="hm-tile" aria-hidden="true"><Icon name="user" size={20} /></span>
+        <span className="hm-row-card__main">{waiting ? `Finish connecting ${waiting.name}` : 'Add a family guardian'} — when you're ready</span>
+        <Icon name="chevron" size={20} className="hm-chev" />
       </button>
     );
   }
 
   return (
-    <Card className="gnudge">
+    <div className="hm-card gnudge">
       <div className="gnudge__head">
-        <span className="gnudge__ic"><Icon name="user" size={24} /></span>
+        <span className="hm-tile" aria-hidden="true"><Icon name="user" size={22} /></span>
         <div>
-          <div className="gnudge__t">{waiting ? `Finish connecting ${waiting.name}` : 'Add a family guardian'}</div>
+          <h3 className="gnudge__t">{waiting ? `Finish connecting ${waiting.name}` : 'Add a family guardian'}</h3>
           <p className="gnudge__d">
             {waiting
               ? `${waiting.name} hasn't typed in their code yet. Show them a new one — it takes a minute.`
@@ -321,7 +328,7 @@ function GuardianNudge({ guardians, quiet }) {
           {waiting ? 'Show code' : 'Set it up'}
         </Button>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -329,9 +336,12 @@ function GuardianNudge({ guardians, quiet }) {
 function HomeSkeleton() {
   return (
     <div className="today stack" role="status" aria-label="Loading your day">
-      <div className="greet">
-        <Skeleton h={34} w="60%" />
-        <Skeleton h={16} w="40%" style={{ marginTop: 10 }} />
+      <div className="home-welcome">
+        <div className="greet">
+          <Skeleton h={18} w="40%" />
+          <Skeleton h={38} w="70%" style={{ marginTop: 8 }} />
+        </div>
+        <Skeleton h={76} style={{ borderRadius: 20 }} />
       </div>
       <div className="today-grid">
         <div className="today-main"><SkeletonCard lines={5} /></div>
@@ -400,45 +410,48 @@ function FeelingWidget({ diary }) {
 
   if (answer && !changing) {
     return (
-      <Card className="mood-card">
+      <section className="hm-card mood-card" aria-labelledby="mood-done-t">
         <div className="mood-done">
-          <span className={`mood__ic mood--${answer.mood.id}`}><Icon name={answer.mood.icon} size={26} /></span>
+          <span className={`mood__ic mood--${answer.mood.id}`} aria-hidden="true"><Icon name={answer.mood.icon} size={26} /></span>
           <div className="mood-done__main">
-            <div className="mood-done__t">Today you felt: {answer.mood.label} <Icon name="check" size={18} stroke={2.6} /></div>
-            <div className="mood-done__d">Saved to your health diary.</div>
+            <h3 className="mood-done__t" id="mood-done-t">Today you felt: {answer.mood.label} <Icon name="check" size={18} stroke={2.6} /></h3>
+            <p className="mood-done__d">Saved to your health diary.</p>
           </div>
         </div>
         <div className="btn-row">
           <Button variant="ghost" size="sm" onClick={() => setChanging(true)}>Change</Button>
           <Button size="sm" icon="edit" onClick={() => navigate('/updates')}>Add details</Button>
         </div>
-      </Card>
+      </section>
     );
   }
 
   return (
-    <Card className="mood-card">
-      <div className="mood-card__head">
-        <h3 className="mood-card__q" id="mood-q">How are you feeling today?</h3>
+    <section className="hm-card mood-card" aria-labelledby="mood-q">
+      <div className="hm-head mood-card__head">
+        <h3 className="hm-head__t mood-card__q" id="mood-q">How are you feeling today?</h3>
         <button type="button" className="icon-btn mood-card__info" aria-expanded={tip} aria-controls="mood-tip"
           aria-label="What happens when I tap one?" onClick={() => setTip((v) => !v)}>
           <Icon name="info" size={24} />
         </button>
       </div>
+      <p className="mood-card__hint">A moment to check in with yourself.</p>
       {tip && <p className="muted mood-card__d" id="mood-tip">One tap saves it to your health diary. You can add details there.</p>}
       <div className="mood-grid" role="group" aria-labelledby="mood-q">
         {MOODS.map((m) => (
           <button key={m.id} type="button" className={`mood mood--${m.id}${answer?.mood.id === m.id ? ' is-on' : ''}`}
             aria-pressed={answer?.mood.id === m.id} disabled={!!busy} onClick={() => pick(m)}>
-            <span className="mood__ic"><Icon name={busy === m.id ? 'clock' : m.icon} size={24} /></span>
+            <span className="mood__ic" aria-hidden="true"><Icon name={busy === m.id ? 'clock' : m.icon} size={26} /></span>
             <span className="mood__l">{m.label}</span>
           </button>
         ))}
       </div>
       <button type="button" className="chat-link" onClick={() => navigate('/updates', { state: { chat: true } })}>
-        <Icon name="chat" size={22} /> <span>Chat with MyDay</span> <Icon name="chevron" size={20} />
+        <span className="hm-tile" aria-hidden="true"><Icon name="chat" size={20} /></span>
+        <span className="chat-link__t">Chat with MyDay</span>
+        <Icon name="chevron" size={20} className="hm-chev" />
       </button>
-    </Card>
+    </section>
   );
 }
 
@@ -447,23 +460,29 @@ function NextVisit({ appt }) {
   const navigate = useNavigate();
   const date = appt ? new Date(`${appt.appt_date}T00:00:00`) : null;
   return (
-    <section className="hcard" aria-labelledby="w-visit-t">
-      <button type="button" className="hcard__head" onClick={() => navigate('/appointments')}>
-        <span className="hcard__ic" aria-hidden="true"><Icon name="calendar" size={22} /></span>
-        <h3 className="hcard__t" id="w-visit-t">Next appointment</h3>
-        <Icon name="chevron" size={22} className="hcard__chev" />
-      </button>
+    <section className="hm-card hm-visit" aria-labelledby="w-visit-t">
+      <div className="hm-head">
+        <h3 className="hm-head__t" id="w-visit-t">Next appointment</h3>
+        <button type="button" className="hm-link" onClick={() => navigate('/appointments')}>
+          See all<span className="sr-only"> appointments</span> <Icon name="chevron" size={18} />
+        </button>
+      </div>
       {appt ? (
-        <div className="hcard__body">
-          <p className="hcard__big">{appt.doctor_name || appt.reason || 'Appointment'}</p>
-          <p className="hcard__line"><Icon name="clock" size={18} /> {date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}{appt.appt_time ? ` · ${prettyTime(appt.appt_time)}` : ''} <span className="sr-only">, {countdownLabel(appt.appt_date)}</span></p>
-          {appt.location && <p className="hcard__line"><Icon name="pin" size={18} /> {appt.location}</p>}
-          {appt.reason && appt.doctor_name && <p className="hcard__line hcard__line--soft">{appt.reason}</p>}
+        <div className="hm-visit__body">
+          <span className="hm-visit__date" aria-hidden="true">
+            <small>{date.toLocaleDateString([], { month: 'short' })}</small><b>{date.getDate()}</b>
+          </span>
+          <div className="hm-visit__main">
+            <p className="hm-visit__who">{appt.doctor_name || appt.reason || 'Appointment'}</p>
+            <p className="hm-visit__line"><Icon name="clock" size={17} /> {date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}{appt.appt_time ? ` · ${prettyTime(appt.appt_time)}` : ''} <span className="sr-only">, {countdownLabel(appt.appt_date)}</span></p>
+            {appt.location && <p className="hm-visit__line"><Icon name="pin" size={17} /> {appt.location}</p>}
+            {appt.reason && appt.doctor_name && <p className="hm-visit__line hm-visit__line--soft">{appt.reason}</p>}
+          </div>
         </div>
       ) : (
-        <div className="hcard__body hcard__body--empty">
-          <p className="hcard__big">Nothing booked</p>
-          <p className="hcard__line hcard__line--soft">Add a new appointment</p>
+        <div className="hm-visit__empty">
+          <p className="hm-visit__who">Nothing booked</p>
+          <p className="hm-visit__line hm-visit__line--soft">Add a new appointment</p>
           <Button variant="ghost" icon="plus" onClick={() => navigate('/appointments', { state: { add: 'appt' } })}>Add appointment</Button>
         </div>
       )}
@@ -476,14 +495,14 @@ function DiaryTile({ diary }) {
   const navigate = useNavigate();
   const last = diary?.[0];
   return (
-    <button type="button" className="tile" onClick={() => navigate('/updates')}>
-      <span className="tile__ic tile__ic--blue" aria-hidden="true"><Icon name="notes" size={22} /></span>
+    <button type="button" className="hm-card hm-row-card tile" onClick={() => navigate('/updates')}>
+      <span className="hm-tile" aria-hidden="true"><Icon name="notes" size={22} /></span>
       <span className="tile__main">
         <span className="tile__k">Health diary</span>
         <span className="tile__t">{last ? (present(last.title) || 'Latest note') : 'No notes yet'}</span>
         <span className="tile__d">{last ? 'Open your health diary' : 'Add health note'}</span>
       </span>
-      <Icon name="chevron" size={20} className="tile__chev" />
+      <Icon name="chevron" size={20} className="hm-chev" />
     </button>
   );
 }
@@ -506,32 +525,41 @@ function QuickCalls({ contacts }) {
   const navigate = useNavigate();
   const [sos, setSos] = useState(false);
   return (
-    <section className="hcard contacts-w" aria-labelledby="contacts-w-t">
-      <button type="button" className="hcard__head" onClick={() => navigate('/contacts')}>
-        <span className="hcard__ic" aria-hidden="true"><Icon name="users" size={22} /></span>
-        <h3 className="hcard__t" id="contacts-w-t">Contacts</h3>
-        <Icon name="chevron" size={22} className="hcard__chev" />
-      </button>
-      <div className="qcalls">
+    <section className="hm-card contacts-w" aria-labelledby="contacts-w-t">
+      <div className="hm-head">
+        <h3 className="hm-head__t" id="contacts-w-t">Contacts</h3>
+        <button type="button" className="hm-link" onClick={() => navigate('/contacts')}>
+          See all<span className="sr-only"> contacts</span> <Icon name="chevron" size={18} />
+        </button>
+      </div>
+      <ul className="qcalls">
         {QUICK.map((q) => {
           const c = pickContact(contacts, q.types);
           // No number saved: say so plainly, so it never looks like a ready call button.
           return c
             ? (
-              <a key={q.id} className="qcalls__btn" href={telHref(c.phone)}>
-                <span className={`qcalls__ic qcalls__ic--${q.tone}`} aria-hidden="true"><Icon name={q.icon} size={26} stroke={2.4} /></span>
-                <span className="qcalls__l">{q.label}<span className="sr-only">:</span></span>
-                <span className="qcalls__who" translate="no"> {c.name}<span className="sr-only">, {c.phone}</span></span>
-              </a>
+              <li key={q.id}>
+                <a className="qcalls__btn" href={telHref(c.phone)}>
+                  <span className={`hm-tile hm-tile--${q.tone}`} aria-hidden="true"><Icon name={q.icon} size={22} /></span>
+                  <span className="qcalls__main">
+                    <span className="qcalls__l">{q.label}<span className="sr-only">:</span></span>
+                    <span className="qcalls__who" translate="no"> {c.name}<span className="sr-only">, {c.phone}</span></span>
+                  </span>
+                  <Icon name="phone" size={20} className="qcalls__go" />
+                </a>
+              </li>
             ) : (
-              <button key={q.id} type="button" className="qcalls__btn qcalls__btn--empty"
-                onClick={() => navigate('/contacts', { state: { add: 'contact', contactType: q.add } })}>
-                <span className="qcalls__ic qcalls__ic--add" aria-hidden="true"><Icon name="plus" size={24} stroke={2.4} /></span>
-                <span className="qcalls__l">{q.empty}</span>
-              </button>
+              <li key={q.id}>
+                <button type="button" className="qcalls__btn qcalls__btn--empty"
+                  onClick={() => navigate('/contacts', { state: { add: 'contact', contactType: q.add } })}>
+                  <span className="hm-tile hm-tile--add" aria-hidden="true"><Icon name="plus" size={22} stroke={2.4} /></span>
+                  <span className="qcalls__main"><span className="qcalls__l">{q.empty}</span></span>
+                  <Icon name="chevron" size={20} className="hm-chev" />
+                </button>
+              </li>
             );
         })}
-      </div>
+      </ul>
       {/* Emergency is set apart from routine contacts and always asks first. */}
       <button type="button" className="sos-btn" aria-haspopup="dialog" onClick={() => setSos(true)}>
         <span className="sos-btn__ic" aria-hidden="true">911</span>
@@ -563,8 +591,13 @@ function NextMedicine({ doses, summary: s, opts, actions }) {
     .filter((d) => !['taken', 'skipped'].includes(doseState(d, opts)));
   const next = open[0];
   return (
-    <section className="nextmed" aria-labelledby="nextmed-t">
-      <h2 className="nextmed__t" id="nextmed-t">Next medicine</h2>
+    <section className="hm-card nextmed" aria-labelledby="nextmed-t">
+      <div className="hm-head nextmed__head">
+        <h2 className="nextmed__t" id="nextmed-t">Next medicine</h2>
+        <button type="button" className="hm-link" onClick={() => navigate('/medication')}>
+          View schedule <Icon name="chevron" size={18} />
+        </button>
+      </div>
       {next ? (
         <ul className="drows nextmed__row">
           <DoseRow key={next.id} dose={next} actions={actions} windowMinutes={opts.windowMinutes} />
@@ -591,29 +624,29 @@ function TodayMedicines({ doses, summary: s, opts, actions }) {
   const rest = (doses || []).filter((d) => d.id !== nextId);
   if (!rest.length) {
     return s.total ? (
-      <button type="button" className="tmed__all tmed__all--solo" onClick={() => navigate('/medication')}>
-        <Icon name="pill" size={22} /> Open Medicines <Icon name="chevron" size={20} />
+      <button type="button" className="hm-card hm-row-card tmed__all tmed__all--solo" onClick={() => navigate('/medication')}>
+        <span className="hm-tile" aria-hidden="true"><Icon name="pill" size={22} /></span>
+        <span className="hm-row-card__main">Open Medicines</span>
+        <Icon name="chevron" size={20} className="hm-chev" />
       </button>
     ) : null;
   }
   return (
     <section className="tmed" aria-labelledby="tmed-t">
-      <header className="tmed__head">
+      <div className="hm-head tmed__head">
         <h2 className="tmed__t" id="tmed-t">Also today</h2>
-      </header>
+        <button type="button" className="hm-link tmed__all" onClick={() => navigate('/medication')}>
+          Open Medicines <Icon name="chevron" size={18} />
+        </button>
+      </div>
       {groupDoses(rest).map((g) => (
         <div className="tmed__group" key={g.id} role="group" aria-labelledby={`tmed-g-${g.id}`}>
           <h3 className="tmed__gt" id={`tmed-g-${g.id}`}>{g.label}</h3>
-          <ul className="drows">
+          <ul className="drows hm-card">
             {g.doses.map((d) => <DoseRow key={d.id} dose={d} actions={actions} windowMinutes={opts.windowMinutes} />)}
           </ul>
         </div>
       ))}
-      <div className="tmed__foot">
-        <button type="button" className="tmed__all" onClick={() => navigate('/medication')}>
-          <Icon name="pill" size={22} /> Open Medicines <Icon name="chevron" size={20} />
-        </button>
-      </div>
     </section>
   );
 }
@@ -621,10 +654,10 @@ function TodayMedicines({ doses, summary: s, opts, actions }) {
 function VisitHistory({ past }) {
   const navigate = useNavigate();
   return (
-    <Card>
-      <div className="w-head">
-        <h3 className="subsection">Past appointments</h3>
-        <button type="button" className="w-link" onClick={() => navigate('/appointments')}>See all</button>
+    <section className="hm-card" aria-labelledby="w-past-t">
+      <div className="hm-head">
+        <h3 className="hm-head__t" id="w-past-t">Past appointments</h3>
+        <button type="button" className="hm-link" onClick={() => navigate('/appointments')}>See all<span className="sr-only"> appointments</span> <Icon name="chevron" size={18} /></button>
       </div>
       {past.length ? (
         <ul className="vh">
@@ -642,7 +675,7 @@ function VisitHistory({ past }) {
           })}
         </ul>
       ) : <p className="muted" style={{ margin: 0 }}>Your past appointments will show here.</p>}
-    </Card>
+    </section>
   );
 }
 
@@ -655,10 +688,10 @@ function WatchingWidget({ watching }) {
   // Nobody to watch: nothing on Home. "Become a guardian" lives in Profile.
   if (!watching.length) return null;
   return (
-    <Card className="watch">
-      <div className="w-head">
-        <h3 className="subsection">People I watch</h3>
-        <button type="button" className="w-link" onClick={() => navigate('/guardian')}>Manage</button>
+    <section className="hm-card watch" aria-labelledby="w-watch-t">
+      <div className="hm-head">
+        <h3 className="hm-head__t" id="w-watch-t">People I watch</h3>
+        <button type="button" className="hm-link" onClick={() => navigate('/guardian')}>Manage <Icon name="chevron" size={18} /></button>
       </div>
       <ul className="watch__list">
         {watching.map((person) => (
@@ -670,12 +703,12 @@ function WatchingWidget({ watching }) {
                 <b>{person.name}</b>
                 <small>See today's medicines and alerts</small>
               </span>
-              <Icon name="chevron" size={22} />
+              <Icon name="chevron" size={20} className="hm-chev" />
             </button>
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }
 

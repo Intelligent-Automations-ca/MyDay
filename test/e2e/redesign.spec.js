@@ -102,7 +102,7 @@ test('every page wears the same colour: no page has a colour of its own', async 
     colours.add(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()));
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-tab'))).toBe(false);
   }
-  expect([...colours]).toEqual(['#175c43']);
+  expect([...colours]).toEqual(['#0a60d0']);
   await context.close();
 });
 

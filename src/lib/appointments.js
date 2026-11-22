@@ -109,6 +109,12 @@ function icsLocal(isoDate, time) {
   return `${y}${pad(m)}${pad(d)}T${pad(hh)}${pad(mm)}00`;
 }
 
+function nextDay(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const end = new Date(y, m - 1, d + 1);
+  return `${end.getFullYear()}${pad(end.getMonth() + 1)}${pad(end.getDate())}`;
+}
+
 function addHour(isoDate, time) {
   const [y, m, d] = isoDate.split('-').map(Number);
   const [hh, mm] = time.split(':').map(Number);
@@ -142,7 +148,9 @@ export function buildIcs(appt, { now = new Date() } = {}) {
     `UID:myday-${appt.id || start}@myday`,
     `DTSTAMP:${stamp}`,
     allDay ? `DTSTART;VALUE=DATE:${start}` : `DTSTART:${start}`,
-    allDay ? `DTEND;VALUE=DATE:${start}` : `DTEND:${addHour(appt.appt_date, appt.appt_time)}`,
+    // A DATE end is exclusive (RFC 5545 3.6.1): ending on the start day is a
+    // zero-length event that some calendar apps refuse or drop.
+    allDay ? `DTEND;VALUE=DATE:${nextDay(appt.appt_date)}` : `DTEND:${addHour(appt.appt_date, appt.appt_time)}`,
     `SUMMARY:${icsEscape(title)}`,
   ];
   if (appt.location) lines.push(`LOCATION:${icsEscape(appt.location)}`);

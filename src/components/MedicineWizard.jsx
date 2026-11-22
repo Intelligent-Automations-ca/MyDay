@@ -259,7 +259,11 @@ export function MedicineWizard({ med, prefill, stageDraft, onDraftChange, onStag
         </AutoHeight>
 
         <div className="wiz__foot">
-          {step > 0 && <Button variant="ghost" full={false} onClick={() => goTo(step - 1)}>Back</Button>}
+          {step > 0 && (
+            <button type="button" className="wiz__back" onClick={() => goTo(step - 1)}>
+              <Icon name="back" size={20} /> Back
+            </button>
+          )}
           {stepId === 'review' ? (
             <>
               {/* A new medicine on its own can go straight into another. */}

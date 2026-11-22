@@ -1,0 +1,121 @@
+/* =====================================================================
+   Base: reset, type, links, focus, motion preferences, utilities.
+   ===================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Focused controls and anchors scroll clear of the bottom tab bar. */
+  scroll-padding-top: 24px;
+  scroll-padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+}
+/* Phones: no grey flash on tap, no double-tap zoom delay on controls. */
+button, a, [role='button'], select, input, label, summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body.no-scroll { overflow: hidden; }
+
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+/* ---------- type scale ---------- */
+h1, h2, h3 { font-family: var(--font-display); color: inherit; }
+h1 { font-size: var(--fs-large-title); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: var(--fs-headline); line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; }
+small { font-size: var(--fs-footnote); }
+
+/* ---------- links ---------- */
+a { color: var(--primary-text); text-underline-offset: 3px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
+
+/* ---------- focus: always visible for keyboards, never for taps ---------- */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main.content:focus, .tabpanel:focus, [tabindex='-1']:focus { outline: none; }
+
+/* ---------- utilities used across screens ---------- */
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.muted { color: var(--ink-soft); }
+.center { text-align: center; }
+.lead { margin: 0; font-size: var(--fs-body); color: var(--ink-soft); }
+.divider { height: 1px; margin: var(--sp-2) 0; background: var(--line); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Section headers above a card group: sentence case, quiet. */
+h2.section {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em;
+}
+h3.subsection {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-headline); line-height: 1.3; font-weight: 600;
+}
+.page-intro { margin: -4px 0 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft); }
+
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.section-title__l { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-headline); font-weight: 600; color: var(--ink); }
+.section-title__l svg { color: var(--primary-text); flex: none; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin: var(--sp-1) 0 0; }
+.section-head h3 { margin: 0; font-size: var(--fs-headline); font-weight: 600; }
+.section-head__link {
+  min-height: var(--tap); padding: 0 var(--sp-2); border: 0; background: none;
+  color: var(--primary-text); font: inherit; font-size: var(--fs-subhead); font-weight: 600;
+}
+
+/* Gentle entrance for revealed blocks (Profile, Guardian). */
+.reveal { animation: ac-rise var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes ac-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ac-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ac-fade-out { to { opacity: 0; } }
+@keyframes ac-spin { to { transform: rotate(360deg); } }
+
+/* ---------- easy-use settings (html[data-*], set in SettingsContext) ---------- */
+/* Bold text: one weight step heavier for readers who find thin type hard. */
+html[data-bold='1'] body { font-weight: 600; }
+html[data-bold='1'] :is(.muted, .lead, .card__meta, .field__hint, .page-intro) { font-weight: 600; }
+html[data-bold='1'] :is(h1, h2, h3, .btn, .card__title, .topbar__title) { font-weight: 800; }
+html[data-contrast-extra='1'] body { font-weight: 600; }
+html[data-contrast='1'] a { text-decoration: underline; }
+html[data-contrast='1'] :focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+
+/* Calmer screen and reduced motion: nothing moves. */
+html[data-motion='calm'] *, html[data-motion='calm'] *::before, html[data-motion='calm'] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Google Translate: keep its chrome from covering the app ---------- */
+body { top: 0 !important; position: static !important; }
+iframe.skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+.goog-text-highlight, font[style] { background: none !important; box-shadow: none !important; }
+
+/* ---------- loading screen before React mounts ---------- */
+.boot { display: grid; place-items: center; min-height: 100vh; background: var(--bg); }
+
+@media print {
+  html, body { background: #ffffff !important; color: #000000; zoom: 1 !important; }
+}

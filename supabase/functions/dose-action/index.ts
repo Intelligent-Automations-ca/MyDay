@@ -10,13 +10,11 @@
 // It deliberately cannot read anything, cannot touch another dose, and cannot
 // be replayed. A leaked payload is worth one dose marked taken, nothing more.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { corsHeaders } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const ALLOWED_ORIGINS = Deno.env.get('ALLOWED_ORIGINS') || '';
 
 const hex = (b: ArrayBuffer) =>
   Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -24,6 +22,8 @@ const sha256 = async (s: string) =>
   hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 
 Deno.serve(async (req) => {
+  // The service worker calls this from the app's own origin.
+  const CORS = corsHeaders(req.headers.get('origin'), ALLOWED_ORIGINS);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const json = (o: unknown, s = 200) =>
     new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   let body: any = {};
   try { body = await req.json(); } catch { /* handled below */ }
 
-  const token = String(body.token || '').trim();
+  const token = String(body.token || '').trim().slice(0, 256);
   const action = String(body.action || 'taken');
   if (!token || token.length < 20) return json({ ok: false, error: 'bad token' }, 400);
   if (action !== 'taken' && action !== 'snooze') return json({ ok: false, error: 'bad action' }, 400);

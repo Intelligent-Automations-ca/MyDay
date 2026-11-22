@@ -1,0 +1,265 @@
+/* =====================================================================
+   MyDay design tokens — "Apple Health calm" (docs/redesign/apple-calm-brief.md)
+
+   One neutral base (iOS grouped grey page, white cards, near-black ink) and
+   one accent. Named colour themes only swap the accent; Dark and High
+   contrast swap the neutral base. Every other stylesheet reads these names.
+
+   Legacy names (--good, --warn, --bad, --primary-fill, --primary-text,
+   --glass*, --rail-*, --tint-*, --radius, --r-card ...) are still read by
+   screen CSS that has not been migrated yet, so they are mapped onto the
+   new palette here rather than removed.
+   ===================================================================== */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---- neutral base ---- */
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;              /* pressed fill on --surface-2 */
+  --ink: #1c1c1e;                    /* 16.7:1 on white */
+  --ink-soft: #545458;               /* 7.5:1 on white, 6.7:1 on --bg */
+  --line: #e5e5ea;                   /* hairlines inside cards (decorative) */
+  --line-strong: #85858a;            /* control outlines, 3.7:1 on white */
+  --card-border: transparent;        /* light cards: no border, no shadow */
+
+  /* ---- the one accent ---- */
+  --primary: #0a60d0;                /* 5.8:1 white text on it, 5.2:1 on --bg */
+  --primary-hover: #0850ae;
+  --primary-soft: #e8f0fc;           /* 5.1:1 for --primary text on it */
+  --on-primary: #ffffff;
+
+  /* ---- status (always paired with an icon and words) ---- */
+  --success: #187233;  --success-soft: #e6f4ea;
+  --warning: #9a5b00;  --warning-soft: #fff4e0;
+  --danger: #c4271b;   --danger-soft: #fdecea;
+  --violet: #6e3fc4;
+
+  /* ---- elevation: only floating things (menus, sheets, toasts) ---- */
+  --shadow: none;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --scrim-rgb: 0, 0, 0;
+  --scrim-a: 0.38;
+  --bar-bg: rgba(255, 255, 255, 0.92);   /* tab bar, with backdrop blur */
+}
+
+/* Everything that does not change between light themes. */
+:root {
+  /* ---- type ---- */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --fs-large-title: 34px;
+  --fs-title-2: 22px;
+  --fs-headline: 19px;
+  --fs-body: 18px;
+  --fs-subhead: 16px;
+  --fs-footnote: 14px;              /* the minimum anywhere */
+
+  /* ---- spacing (4, 8, 12, 16, 20, 24, 32, 40) ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 40px;
+  --gutter: 16px;
+
+  /* ---- shape ---- */
+  --r-card: 20px;
+  --r-ctl: 14px;
+  --r-tile: 10px;
+  --r-pill: 999px;
+  --radius: var(--r-card);           /* legacy */
+  --radius-sm: var(--r-ctl);         /* legacy */
+
+  /* ---- targets ---- */
+  --tap: 48px;
+  --tap-lg: 56px;
+  --tap-sm: 48px;
+  --row-h: 56px;
+  --input-h: 52px;
+
+  /* ---- layout ---- */
+  --maxw: 600px;
+  --nav-h: 72px;
+  --rail-w: 264px;
+  --topbar-h: 64px;
+
+  /* ---- motion: quick, ease-out, no bounce ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: var(--ease-out);    /* legacy name; no overshoot any more */
+  --ease-settle: var(--ease-out);    /* legacy */
+  --dur-press: 90ms;
+  --dur: 200ms;
+
+  /* ---- derived from the palette (so each theme follows automatically) ---- */
+  --primary-fill: var(--primary);    /* legacy: filled buttons */
+  --primary-text: var(--primary);    /* legacy: accent-coloured text */
+  --primary-2: var(--primary);       /* legacy: old gradient stop */
+  --focus: var(--primary);
+
+  --good: var(--success);  --good-ink: var(--success);  --good-bg: var(--success-soft);  --good-fill: var(--success);  --on-good: #ffffff;
+  --warn: var(--warning);  --warn-ink: var(--warning);  --warn-bg: var(--warning-soft);
+  --bad: var(--danger);    --bad-ink: var(--danger);    --bad-bg: var(--danger-soft);
+
+  /* Soft tints used by screen CSS (icon tiles, row states). */
+  --tint-blue: var(--primary-soft);
+  --tint-green: var(--success-soft);
+  --tint-orange: var(--warning-soft);
+  --tint-red: var(--danger-soft);
+  --tint-violet: color-mix(in srgb, var(--violet) 11%, var(--surface));
+  --tint-grey: var(--surface-2);
+
+  /* Retired glass material: solid surfaces now. */
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --glass-edge: var(--line);
+  --glass-blur: none;
+  --lg-fill: var(--surface);
+  --lg-blur: none;
+
+  /* Sidebar (tablet / laptop): iPadOS style, no coloured rail. */
+  --rail-bg: var(--surface);
+  --rail-ink: var(--ink);
+  --rail-ink-soft: var(--ink-soft);
+  --rail-active-bg: var(--primary-soft);
+  --rail-active-ink: var(--primary);
+}
+
+/* ---------------------------------------------------------------------
+   Named light themes: the accent only, on the same neutral base.
+   Each accent keeps white text >= 5.5:1 and >= 4.8:1 as text on --bg.
+   --------------------------------------------------------------------- */
+[data-theme='green'],
+[data-theme='mint']     { --primary: #175c43; }
+[data-theme='ocean']    { --primary: #175cd3; }
+[data-theme='sky']      { --primary: #0a6a8f; }
+[data-theme='sage'],
+[data-theme='fresh']    { --primary: #3c6a53; }
+[data-theme='lavender'] { --primary: #6941c6; }
+[data-theme='rose'],
+[data-theme='ruby']     { --primary: #ad2f5c; }
+[data-theme='peach'],
+[data-theme='warm'],
+[data-theme='autumn']   { --primary: #a6411c; }
+[data-theme='sand'],
+[data-theme='sunshine'] { --primary: #85582a; }
+[data-theme='mint']     { --primary: #0f6e66; }
+
+:is([data-theme='green'], [data-theme='ocean'], [data-theme='sky'], [data-theme='sage'], [data-theme='fresh'],
+    [data-theme='lavender'], [data-theme='rose'], [data-theme='ruby'], [data-theme='peach'],
+    [data-theme='warm'], [data-theme='autumn'], [data-theme='sand'], [data-theme='sunshine'],
+    [data-theme='mint']) {
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, #000000);
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, #ffffff);
+}
+
+/* ---------------------------------------------------------------------
+   Dark (iOS dark). The retired night themes paint as Dark.
+   --------------------------------------------------------------------- */
+[data-theme='dark'],
+[data-theme='midnight'],
+[data-theme='forest-night'],
+[data-theme='plum-night'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --ink: #ffffff;
+  --ink-soft: #c7c7cc;               /* 10:1 on --surface */
+  --line: #38383a;
+  --line-strong: #8e8e93;            /* 5.2:1 on --surface */
+  --card-border: var(--line);
+
+  --primary: #4c9bff;                /* 6.0:1 on --surface */
+  --primary-hover: #6aaeff;
+  --primary-soft: #232e3e;           /* 4.9:1 for --primary text on it */
+  --on-primary: #000000;             /* 7.4:1 */
+
+  --success: #30d158;  --success-soft: #203d28;
+  --warning: #ffb340;  --warning-soft: #453724;
+  --danger: #ff6961;   --danger-soft: #452a2a;
+  --violet: #b59cff;
+  --on-good: #000000;
+
+  --shadow: none;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --scrim-a: 0.55;
+  --bar-bg: rgba(28, 28, 30, 0.92);
+}
+
+/* ---------------------------------------------------------------------
+   High contrast theme: pure black on white, every edge drawn.
+   --------------------------------------------------------------------- */
+[data-theme='contrast'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --surface-3: #dcdfe6;
+  --ink: #000000;
+  --ink-soft: #1c1c1e;
+  --line: #000000;
+  --line-strong: #000000;
+  --card-border: #000000;
+
+  --primary: #0a3aa6;                /* 9.7:1 white on it */
+  --primary-hover: #072b7d;
+  --primary-soft: #e3e9f7;
+  --on-primary: #ffffff;
+
+  --success: #0a6e27;  --success-soft: #ddf6e4;
+  --warning: #7a4200;  --warning-soft: #fdeccd;
+  --danger: #a30000;   --danger-soft: #fbdada;
+
+  --shadow: none;
+  --shadow-lg: 0 0 0 2px #000000;
+  --bar-bg: #ffffff;
+  --rail-active-bg: var(--primary);
+  --rail-active-ink: #ffffff;
+}
+
+/* ---------------------------------------------------------------------
+   "Higher contrast" setting, layered on any theme.
+   --------------------------------------------------------------------- */
+html[data-contrast='1'] {
+  --ink-soft: color-mix(in srgb, var(--ink) 82%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 55%, var(--surface));
+  --line-strong: var(--ink);
+  --card-border: var(--line);
+  --shadow: none;
+  --bar-bg: var(--surface);
+}
+html[data-contrast-extra='1'] {
+  --ink-soft: var(--ink);
+  --line: var(--ink);
+  --card-border: var(--ink);
+}
+
+/* ---------------------------------------------------------------------
+   Layout steps. The content column widens with the screen; the sidebar
+   replaces the tab bar from 1024px.
+   --------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  :root { --maxw: 720px; --gutter: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --maxw: 860px; }
+}
+@media (min-width: 1280px) {
+  :root { --maxw: 1080px; }
+}
+@media (max-height: 500px) and (max-width: 1023px) {
+  :root { --nav-h: 52px; }
+}
+
+/* "Bigger buttons" setting: taller targets everywhere. */
+html[data-buttons='large'] { --tap: 60px; --tap-lg: 68px; --input-h: 60px; --row-h: 64px; }
+
+/* ---------------------------------------------------------------------
+   Text size: the whole UI zooms (the tab bar and top bar compensate, see
+   shell.css). main.jsx divides --vvh by this zoom.
+   --------------------------------------------------------------------- */
+html[data-text='large'] { zoom: 1.12; }
+html[data-text='xlarge'] { zoom: 1.25; }
+html[data-text='huge'] { zoom: 1.4; }

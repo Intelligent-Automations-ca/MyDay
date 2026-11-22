@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useAsync } from '../hooks/useAsync.js';
-import { EmptyState, SkeletonCard, Button } from './ui.jsx';
+import { EmptyState, SkeletonCard, Button, SegmentedControl } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 import { doseHistory } from '../lib/db.js';
 import { prettyTime, prettyClock, prettyDate, localDateStr } from '../lib/format.js';
@@ -85,14 +85,9 @@ export function DoseHistory({ windowMinutes }) {
             </select>
           </span>
         </label>
-        <div className="chips" role="group" aria-label="Show doses">
-          {FILTERS.map((f) => (
-            <button key={f.id} type="button" className={`chip${filter === f.id ? ' is-on' : ''}`}
-              aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setLimit(PAGE); }}>
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="Show doses" value={filter}
+          onChange={(v) => { setFilter(v); setLimit(PAGE); }}
+          options={FILTERS.map((f) => ({ value: f.id, label: f.label }))} />
         {meds.length > 1 && (
           <span className="hist__sel">
             <Icon name="pill" size={20} />
@@ -159,8 +154,8 @@ function HistoryRow({ dose, opts }) {
   else if (st === 'skipped') detail = <div className="g-dose__note">{dose.skip_reason ? `Not today: ${dose.skip_reason}` : 'Marked as not needed'}</div>;
   return (
     <div className={`g-dose g-dose--${ui.tone}`}>
-      <span className="g-dose__chip" style={{ background: m.color || 'var(--primary)' }} aria-hidden="true">
-        <Icon name={medIcon(m)} size={18} />
+      <span className="g-dose__chip" style={{ '--med': m.color || '#2563a8' }} aria-hidden="true">
+        <Icon name={medIcon(m)} size={20} />
       </span>
       <div className="g-dose__main">
         <div className="g-dose__name" translate="no">{m.name || 'Medicine'}</div>
