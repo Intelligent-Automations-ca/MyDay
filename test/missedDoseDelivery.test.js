@@ -98,6 +98,11 @@ test('patient notification does not swallow a later guardian alert', async () =>
   const s = setup();
   s.db.myday_doses[0].status = 'missed';
   s.db.myday_doses[0].due_at = new Date(Date.now() - 70 * 60_000).toISOString();
+  // Put the patient where it is about midday now, so "70 minutes ago" and the
+  // 23:59 guardian alert fall on the same local day whatever the real clock
+  // says (with UTC this failed every night between 00:00 and 01:10).
+  const h = 12 - new Date().getUTCHours();
+  s.db.myday_profiles[0].timezone = h === 0 ? 'UTC' : h > 0 ? `Etc/GMT-${h}` : `Etc/GMT+${-h}`;
   s.db.myday_guardian_devices[0].alert_mode = 'time';
   s.db.myday_guardian_devices[0].alert_at = '23:59';
   s.db.myday_family_devices.push({ id: 'patient-phone', user_id: 'patient', push_enabled: true, subscription: {} });
