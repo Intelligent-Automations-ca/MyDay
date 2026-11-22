@@ -13,25 +13,32 @@ const LINKS = [
   { to: '/profile?section=howto', icon: 'help', title: 'How to use MyDay', desc: 'A step-by-step guide' },
 ];
 
+function Group({ label, links, navigate }) {
+  return (
+    <ul className="rd-list" aria-label={label}>
+      {links.map((l) => (
+        <li key={l.to}>
+          <button type="button" className="rd-row" onClick={() => navigate(l.to)}>
+            <span className="rd-row__ic" aria-hidden="true"><Icon name={l.icon} size={24} /></span>
+            <span className="rd-row__main">
+              <span className="rd-row__t">{l.title}</span>
+              <span className="rd-row__d">{l.desc}</span>
+            </span>
+            <Icon name="chevron" size={22} className="rd-row__chev" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function More() {
   const navigate = useNavigate();
   return (
     <div className="stack more-page">
       <p className="page-intro">Explore MyDay</p>
-      <ul className="rd-list" aria-label="More pages">
-        {LINKS.map((l) => (
-          <li key={l.to}>
-            <button type="button" className="rd-row" onClick={() => navigate(l.to)}>
-              <span className="rd-row__ic" aria-hidden="true"><Icon name={l.icon} size={24} /></span>
-              <span className="rd-row__main">
-                <span className="rd-row__t">{l.title}</span>
-                <span className="rd-row__d">{l.desc}</span>
-              </span>
-              <Icon name="chevron" size={22} className="rd-row__chev" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Group label="More pages" links={LINKS.slice(0, 4)} navigate={navigate} />
+      <Group label="Care, settings and help" links={LINKS.slice(4)} navigate={navigate} />
     </div>
   );
 }

@@ -217,6 +217,20 @@ export function AlertsSettings({ reveal }) {
         )}
       </Card>
 
+      {/* ---- master switch ---- */}
+      <Card>
+        <Row id="ns-master" title="All notifications" desc="One switch for everything below.">
+          <Toggle checked={!!prefs.master} onChange={(v) => update({ master: v })} labelledBy="ns-master-t" describedBy="ns-master-d" />
+        </Row>
+        {off && (
+          <p className="ns-warn" role="status">
+            <Icon name="bell" size={20} />
+            All notifications are off, including missed-dose alerts. You will only see reminders
+            inside the app.
+          </p>
+        )}
+      </Card>
+
       {/* ---- readiness: every link in the chain, separately. Open by default
           whenever something needs attention, so a problem is never folded away. ---- */}
       <Collapsible id="ns-ready" icon="check" title="Will reminders reach me?" defaultOpen={warnings > 0}
@@ -238,20 +252,6 @@ export function AlertsSettings({ reveal }) {
           actually see on your screen proves it arrived.
         </p>
       </Collapsible>
-
-      {/* ---- master switch ---- */}
-      <Card>
-        <Row id="ns-master" title="All notifications" desc="One switch for everything below.">
-          <Toggle checked={!!prefs.master} onChange={(v) => update({ master: v })} labelledBy="ns-master-t" describedBy="ns-master-d" />
-        </Row>
-        {off && (
-          <p className="ns-warn" role="status">
-            <Icon name="bell" size={20} />
-            All notifications are off, including missed-dose alerts. You will only see reminders
-            inside the app.
-          </p>
-        )}
-      </Card>
 
       {/* ---- per type ---- */}
       <Collapsible id="ns-types" defaultOpen={false} icon="bell" title="What to tell me about"

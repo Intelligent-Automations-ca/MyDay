@@ -12,12 +12,18 @@ import './styles/screens/medicines.css';
 import './styles/screens/home.css';
 import './styles/screens/landing.css';
 import './styles/screens/auth.css';
+import './styles/screens/games.css';
+import './styles/screens/settings.css';
+import './styles/screens/more.css';
+import './styles/screens/guardian.css';
+import './styles/screens/appointments.css';
+import './styles/screens/diary.css';
+import './styles/screens/health.css';
+import './styles/screens/reports.css';
 // Screen stylesheets still being migrated (see docs/redesign/css-inventory.md).
 import './index.css';
 import './phone.css';
 import './screens.css';
-import './games.css';
-import './pages.css';
 import './solid.css';
 import './redesign.css';
 

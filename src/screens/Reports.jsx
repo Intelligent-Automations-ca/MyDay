@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
-import { Card, Button, SkeletonCard } from '../components/ui.jsx';
+import { Card, Button, SkeletonCard, SegmentedControl } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { doseHistory, listHealthLogs, listDiary } from '../lib/db.js';
 import { buildReport, medicineHeadline, rangeDates, RANGES } from '../lib/report.js';
@@ -43,24 +43,22 @@ export default function Reports() {
     <div className="stack reports">
       <div className="report-controls stack">
         <p className="page-intro">Review your own records, choose what to include, then save or print the page.</p>
-        <div className="field">
-          <label className="field__label" htmlFor="rep-range">Period</label>
-          <select id="rep-range" className="input input--select" value={range} onChange={(e) => setRange(e.target.value)}>
-            {RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-          </select>
-        </div>
+        <SegmentedControl className="rep-period" label="Period" value={range} onChange={setRange}
+          options={RANGES.map((r) => ({ value: r.id, label: r.label }))} />
         <fieldset className="rep-include">
           <legend>Include in report</legend>
-          {[['medicines', 'Medicines'], ['health', 'Health logs'], ['diary', 'Diary notes']].map(([key, label]) => (
-            <label key={key} className="rep-check">
-              <input type="checkbox" checked={include[key]} onChange={() => toggle(key)} />
-              <span>{label}</span>
-            </label>
-          ))}
+          <div className="rep-list">
+            {[['medicines', 'Medicines'], ['health', 'Health logs'], ['diary', 'Diary notes']].map(([key, label]) => (
+              <label key={key} className="rep-check">
+                <input type="checkbox" checked={include[key]} onChange={() => toggle(key)} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
           <p className="rep-include__hint">Diary notes are personal, so they are left out unless you tick them.</p>
         </fieldset>
         <Button icon="download" size="lg" disabled={!report || nothingChosen} onClick={() => window.print()}>Save as PDF or print</Button>
-        <p className="health-note"><Icon name="lock" size={20} />
+        <p className="hnote"><Icon name="lock" size={20} />
           <span>Nothing is sent automatically. In the print window, choose “Save as PDF” to keep a file, then share it yourself if you want to.</span></p>
       </div>
 

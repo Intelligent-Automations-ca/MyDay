@@ -323,7 +323,7 @@ export default function Profile({ only = null }) {
           mark a dose as taken. MyDay never calls anyone for you.</span></p>
         {guardians.data?.length ? (
           <>
-            <h3 className="settings-group">Your guardians</h3>
+            <h3 className="rd-group">Your guardians</h3>
             <Card>
               <div className="guardian-list">
                 {guardians.data.map((g) => (
@@ -354,7 +354,7 @@ export default function Profile({ only = null }) {
           ))}
         </Card>
         <Button icon="plus" size="lg" onClick={() => setEditContact({ type: contactTab === 'medical' ? 'provider' : 'other' })}>Add a contact</Button>
-        {shownContacts.length > 0 && <h3 className="settings-group">{contactTab === 'medical' ? 'Saved medical team' : 'Saved family and others'}</h3>}
+        {shownContacts.length > 0 && <h3 className="rd-group">{contactTab === 'medical' ? 'Saved medical team' : 'Saved family and others'}</h3>}
         <Card>
         {contacts.loading ? <Spinner label="" /> : !shownContacts.length ? (
           <EmptyState>{contactTab === 'medical'
@@ -458,15 +458,13 @@ export default function Profile({ only = null }) {
         </Card>
       )}
 
-            <Card>
-        <div className="menu-list">
-          <MenuRow icon="user" title="About me" desc="Your name, birthday, health and goals — all on one page" onClick={() => setEditProfile(true)} />
-        </div>
+            <Card className="pref-list">
+              <MenuRow icon="user" title="About me" desc="Your name, birthday, health and goals — all on one page" onClick={() => setEditProfile(true)} />
             </Card>
           </>
         )}
 
-        {page === 'howto' && <Card><HowToGuide /></Card>}
+        {page === 'howto' && <HowToGuide />}
 
         {renderOverlays()}
       </div>
@@ -656,7 +654,7 @@ function HealthProfile({ profile, age, onEdit }) {
       {profile?.on_treatment && (
         <Card><h3 className="hp-h">Other medicines &amp; supplements</h3><p className="hp-p">{profile.on_treatment}</p></Card>
       )}
-      <p className="health-note"><Icon name="lock" size={20} />
+      <p className="settings-note"><Icon name="lock" size={20} />
         <span>Only you can see and change this. Guardians cannot see your health profile.</span></p>
     </>
   );
@@ -939,7 +937,7 @@ function ProfileForm({ profile, onClose, onSaved }) {
           <Input id="hp-height" inputMode="decimal" aria-label="Height in centimetres" value={heightCm} onChange={(e) => setHeightCm(e.target.value)}
             aria-invalid={errors.height ? 'true' : undefined} aria-describedby={errors.height ? 'hp-height-err' : undefined} placeholder="for example 165" />
         ) : (
-          <div className="hl-pair">
+          <div className="pf-pair">
             <Input id="hp-height" inputMode="numeric" aria-label="Height, feet" value={heightFt} onChange={(e) => setHeightFt(e.target.value)}
               aria-invalid={errors.height ? 'true' : undefined} aria-describedby={errors.height ? 'hp-height-err' : undefined} placeholder="feet" />
             <Input inputMode="numeric" aria-label="Height, inches" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} placeholder="inches" />
@@ -961,7 +959,7 @@ function ProfileForm({ profile, onClose, onSaved }) {
 
       <div className="field">
         <label className="field__label" htmlFor="hp-allergies">Allergies</label>
-        <label className="rep-check">
+        <label className="pf-check">
           <input type="checkbox" checked={allergiesNone} onChange={(e) => setAllergiesNone(e.target.checked)} />
           <span>No known allergies</span>
         </label>

@@ -1,0 +1,140 @@
+/* =====================================================================
+   Appointments — "Apple Health calm" (docs/redesign/apple-calm-brief.md)
+
+   Owns: screens/Appointments.jsx (Upcoming / Past tabs, the visit rows, Quick
+   add tiles, the visit detail sheet). Built on the tokens and foundation
+   components only; one accent (var(--primary)) on every page, no per-tab
+   colour. The tile tints below use the shared semantic tokens, so every
+   theme, dark mode and high contrast follow them.
+   ===================================================================== */
+
+.visits { gap: var(--sp-6); }
+.visits > section.stack { gap: var(--sp-2); }
+.visits .section-head { margin: 0 var(--sp-4); }
+.visits .section-head h3 { font-size: var(--fs-subhead); font-weight: 600; letter-spacing: 0.01em; color: var(--ink-soft); }
+.visits .section-head__link { margin-right: calc(-1 * var(--sp-2)); }
+
+/* ---------- tile tints (icon on a soft square) ---------- */
+.vtint--blue { --t-bg: var(--primary-soft); --t-ink: var(--primary-text); }
+.vtint--violet { --t-bg: var(--tint-violet); --t-ink: var(--violet); }
+.vtint--red,
+.vtint--orange { --t-bg: var(--warning-soft); --t-ink: var(--warning); }
+.vtint--grey { --t-bg: var(--surface-2); --t-ink: var(--ink-soft); }
+
+/* ---------- the list of visits: one white card, hairlines between rows ---------- */
+.vlist {
+  list-style: none; margin: 0; padding: 0; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.vlist > li { position: relative; }
+.vlist > li + li::before {
+  content: ''; position: absolute; top: 0; left: calc(var(--sp-4) + 56px + var(--sp-3)); right: 0; height: 1px; background: var(--line);
+}
+.vrow {
+  width: 100%; min-height: 88px; display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+.vrow:active { background: var(--surface-2); }
+@media (hover: hover) { .vrow:hover { background: var(--surface-2); } }
+.vrow:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--r-ctl); }
+
+/* The date: month over day, on a soft accent square. */
+.vrow__date {
+  flex: none; width: 56px; padding: 6px 0 7px; border-radius: 14px; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--primary-soft); color: var(--primary-text);
+}
+.vrow__m { font-size: var(--fs-footnote); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.vrow__d { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vrow__w { font-size: var(--fs-footnote); font-weight: 500; }
+/* The kind of visit, only where there is room beside the date. */
+.vrow__ic {
+  flex: none; display: none; width: 36px; height: 36px; border-radius: var(--r-tile); place-items: center;
+  background: var(--t-bg, var(--primary-soft)); color: var(--t-ink, var(--primary-text));
+}
+.vrow__ic svg { width: 22px; height: 22px; }
+.vrow__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vrow__t { font-size: var(--fs-headline); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.vrow__s { font-size: var(--fs-subhead); line-height: 1.35; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vrow__time {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 2px;
+  font-size: var(--fs-subhead); font-weight: 500; color: var(--ink-soft);
+}
+.vrow__time svg { flex: none; width: 17px; height: 17px; }
+/* Within two days: words and an accent, not only colour. */
+.vrow.is-soon .vrow__time { color: var(--primary-text); font-weight: 600; }
+.vrow__go { flex: none; color: var(--ink-soft); }
+@media (min-width: 560px) { .vrow__ic { display: grid; } }
+
+/* ---------- nothing booked ---------- */
+.vempty {
+  padding: var(--sp-6) var(--sp-4); text-align: center;
+  background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.vempty p { margin: 0; font-size: var(--fs-body); line-height: 1.45; color: var(--ink-soft); }
+
+/* ---------- quick add: six tiles ---------- */
+.vquick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.vquick__b {
+  min-height: 96px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: var(--sp-3) 6px; border: 1px solid var(--card-border); border-radius: var(--r-card);
+  background: var(--surface); color: var(--ink); font: inherit; text-align: center; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+}
+.vquick__b:active { transform: scale(0.97); }
+@media (hover: hover) { .vquick__b:hover { background: var(--surface-2); } }
+.vquick__ic {
+  flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--t-bg, var(--primary-soft)); color: var(--t-ink, var(--primary-text));
+}
+.vquick__t { font-size: var(--fs-subhead); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+@media (min-width: 560px) {
+  .vquick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+  .vquick__b { flex-direction: row; justify-content: flex-start; min-height: 72px; padding: var(--sp-3) var(--sp-4); text-align: left; gap: var(--sp-3); }
+}
+html[data-text='xlarge'] .vquick,
+html[data-text='huge'] .vquick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 339px) { .vquick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- the visit sheet ---------- */
+.vdetail { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.vdetail p { margin: 0; display: flex; align-items: flex-start; gap: var(--sp-3); font-size: var(--fs-body); line-height: 1.4; min-width: 0; }
+.vdetail p > span { min-width: 0; overflow-wrap: anywhere; }
+.vdetail svg { flex: none; margin-top: 2px; color: var(--primary-text); }
+.vdetail__when { font-weight: 600; font-size: 20px !important; }
+.vdetail__line--notes span { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The countdown, as a status pill with words. */
+.vdetail .g-badge {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: var(--r-pill);
+  font-size: var(--fs-footnote); font-weight: 600; text-transform: none; letter-spacing: 0;
+  background: var(--surface-2); color: var(--ink-soft);
+}
+.vdetail .g-badge--due { background: var(--primary-soft); color: var(--primary-text); }
+.vdetail .g-badge--overdue { background: var(--warning-soft); color: var(--warning); }
+/* Call, Directions, Add to calendar. */
+.appt__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.appt__act {
+  flex: 1 1 130px; min-width: 0; min-height: var(--tap-lg);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: 8px var(--sp-3); border: 0; border-radius: var(--r-ctl); text-align: center; text-decoration: none; cursor: pointer;
+  background: var(--primary-soft); color: var(--primary-text); font: inherit; font-size: var(--fs-body); font-weight: 600; line-height: 1.2;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.appt__act span { min-width: 0; overflow-wrap: anywhere; }
+.appt__act:active { transform: scale(0.98); }
+.appt__act:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html[data-contrast='1'] .appt__act { box-shadow: inset 0 0 0 2px var(--primary); }
+html[data-contrast='1'] .vquick__b,
+html[data-contrast='1'] .vempty,
+html[data-contrast='1'] .vlist { border: 2px solid var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vquick__b, .appt__act { transition: none; }
+  .vquick__b:active, .appt__act:active { transform: none; }
+}
+html[data-motion='calm'] .vquick__b,
+html[data-motion='calm'] .appt__act { transition: none; }

@@ -13,32 +13,14 @@
    ===================================================================== */
 
 /* ---------- hit areas ---------- */
-.topbar .install-btn { height: 44px; min-width: 44px; }
-.gdev__revoke { min-height: 44px; min-width: 64px; }
-.checklist__item, .menu-row { min-height: 52px; }
-.swatch { width: 48px; height: 48px; display: grid; place-items: center; color: #fff; }
-.swatch.is-active { box-shadow: 0 0 0 3px var(--surface) inset, 0 0 0 2px var(--ink); }
 
 /* ---------- readable baseline type ---------- */
-.menu-row__d,
-.setting-row__d,
 .row-card__d,
-.quick__sub,
-.progress-card__d,
-.tl__time,
-.account-card__sub { font-size: 15px; }
+.quick__sub { font-size: 15px; }
 .g-badge { font-size: 14px; }
 .stat__label, .glance__l, .reminder__kicker { font-size: 14px; }
-.contact__line { font-size: 16px; }
-.contact__type { font-size: 14px; margin-left: 0; }
 
 /* ---------- things that must wrap at large text ---------- */
-.theme-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-.theme-swatch__name { font-size: 14px; overflow-wrap: anywhere; text-align: center; }
-.type-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
-.type-chip { min-height: 72px; font-size: 15px; text-align: center; }
-.setting-row { flex-wrap: wrap; }
-.setting-row__main { flex: 1 1 150px; }
 .dose__head .g-badge { white-space: normal; }
 .g-badge { max-width: 100%; }
 .status__row { flex-wrap: wrap; }
@@ -46,32 +28,12 @@
 .hello__name { overflow-wrap: anywhere; }
 
 /* ---------- sheets: scrollable body, reachable footer, keyboard aware ---------- */
-.assist__send:disabled {
-  opacity: 1; background: var(--surface-2); color: var(--ink-soft);
-  border: 2px dashed var(--line); box-shadow: none; cursor: not-allowed;
-}
-.nchat__note > span { min-width: 0; overflow-wrap: anywhere; }
-.nchat__fail { overflow-wrap: anywhere; }
-.tl__card { min-width: 0; overflow-wrap: anywhere; }
-.tl__top { flex-wrap: wrap; }
 
 /* ---------- states, always with words and an icon ---------- */
 .g-badge--prn { background: var(--primary-soft); color: var(--primary); }
 
 /* ---------- lists that became real lists ---------- */
-.contact-list, .more-list, .g-list { list-style: none; margin: 0; padding: 0; }
-.more-list .menu-row { width: 100%; }
-.menu-row.is-current .menu-row__t { color: var(--primary); }
-
-/* Contacts */
-.contact__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-.contact__type--sos { background: var(--bad-bg); color: var(--bad-ink); }
-.contact__call { margin-top: 8px; width: auto; }
-.fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
-.account-card__btn {
-  display: flex; flex-direction: column; align-items: flex-start; min-height: 48px;
-  background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit;
-}
+.g-list { list-style: none; margin: 0; padding: 0; }
 
 /* Offline banner */
 
@@ -79,13 +41,6 @@
    long greeting pushes the avatar past the edge and the page scrolls sideways. */
 .hello > div:first-child { flex: 1 1 auto; min-width: 0; }
 .hello__avatar { flex: none; min-width: 48px; min-height: 48px; }
-
-/* Small visual buttons inside larger targets. */
-.avatar-edit__btn {
-  width: 44px; height: 44px; right: -10px; bottom: -10px; border: 0;
-  /* A 30px visible disc inside a 44px target. */
-  background: radial-gradient(circle, var(--primary) 0 15px, var(--surface) 15px 17px, transparent 17.5px);
-}
 
 /* A profile photo that fails to load (offline, expired link) must not spill
    its alt text out of the circle and widen the page. */
@@ -97,9 +52,7 @@
    white on blue in Dark 3.31:1, red text on tinted Remove buttons 4.29:1. */
 /* Dark filled buttons use the deeper --primary-fill (glass.css), so their text stays white. */
 .g-badge--prn,
-.g-badge--due,
-.menu-row.is-current .menu-row__t,
-.contact__type { color: var(--primary-text); }
+.g-badge--due { color: var(--primary-text); }
 
 /* ---- Calmer dashboards (Home, Appointments, Diary, Settings, Medication) ---- */
 
@@ -128,31 +81,7 @@
 .hero-empty .appt-tpl { margin-top: 18px; }
 .hero-empty .quickadd__tags { justify-content: center; }
 
-/* Diary: day headers, softer category words, and MyDay's replies as a bubble. */
-.tl-day { display: flex; flex-direction: column; gap: 10px; }
-.tl-day__h { margin: 6px 0 0; font-size: 18px; font-weight: 800; color: var(--ink); }
-.tl__cat { text-transform: none; letter-spacing: 0; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-.tl__cat--warm { color: var(--warn-ink); background: var(--warn-bg); }
-.tl__cat--good { background: var(--good-bg); }
-.tl__cat--primary { background: var(--primary-soft); color: var(--primary-text); }
-.tl__cat--violet { color: #6d28d9; background: color-mix(in srgb, #7c3aed 12%, var(--surface)); }
-.tl__dot--warm { background: var(--warn-bg); color: var(--warn-ink); }
-.tl__dot--violet { background: color-mix(in srgb, #7c3aed 12%, var(--surface)); color: #6d28d9; }
-[data-theme='dark'] .tl__cat--violet, [data-theme='midnight'] .tl__cat--violet,
-[data-theme='dark'] .tl__dot--violet, [data-theme='midnight'] .tl__dot--violet, [data-theme='forest-night'] .tl__cat--violet, [data-theme='plum-night'] .tl__cat--violet, [data-theme='forest-night'] .tl__dot--violet, [data-theme='plum-night'] .tl__dot--violet { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
-.tl__chat { margin-top: 10px; }
-.tl__chat summary {
-  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
-  font-size: 15px; font-weight: 700; color: var(--primary-text);
-}
-.tl__chat summary::-webkit-details-marker { display: none; }
-.tl__chat summary .nchat__av { width: 24px; height: 24px; }
-.tl__chat summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
-.tl__bubble {
-  margin: 8px 0 0 32px; padding: 10px 14px; border-radius: 18px; border-bottom-left-radius: 6px;
-  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
-  font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
-}
+/* Diary rules moved to styles/screens/diary.css. */
 
 /* Settings: group headings, and an outlined Guardians card while nobody is connected. */
 .settings-group { margin: 12px 4px 0; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }

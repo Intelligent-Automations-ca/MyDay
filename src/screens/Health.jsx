@@ -108,7 +108,7 @@ export default function Health() {
           </button>
 
           <Button icon="plus" size="lg" onClick={() => setChoosing(true)}>Log a measurement</Button>
-          <p className="health-note"><Icon name="info" size={20} />
+          <p className="hnote"><Icon name="info" size={20} />
             <span>MyDay shows what you enter. It does not set targets or judge a reading. Ask your doctor or pharmacist what your numbers mean for you.</span></p>
         </div>
       ) : (
@@ -221,7 +221,7 @@ function LogForm({ kind, row, weightUnit, onClose, onSaved }) {
         </>
       )}
       {kind === 'sleep' && (
-        <div className="hl-pair">
+        <div className="hpair">
           <label className="field"><span className="field__label">Hours</span>
             <Input inputMode="numeric" value={f.hours} onChange={(e) => set({ hours: e.target.value })} {...aria('hours')} />
             {err('hours')}</label>
@@ -240,7 +240,7 @@ function LogForm({ kind, row, weightUnit, onClose, onSaved }) {
       )}
       {kind === 'blood_pressure' && (
         <>
-          <div className="hl-pair">
+          <div className="hpair">
             <label className="field"><span className="field__label">Top number (systolic)</span>
               <Input inputMode="numeric" value={f.systolic} onChange={(e) => set({ systolic: e.target.value })} {...aria('systolic')} />
               {err('systolic')}</label>
@@ -248,7 +248,7 @@ function LogForm({ kind, row, weightUnit, onClose, onSaved }) {
               <Input inputMode="numeric" value={f.diastolic} onChange={(e) => set({ diastolic: e.target.value })} {...aria('diastolic')} />
               {err('diastolic')}</label>
           </div>
-          <p className="muted hl-unit">Measured in mmHg, as shown on your monitor.</p>
+          <p className="muted hunit">Measured in mmHg, as shown on your monitor.</p>
         </>
       )}
       {kind === 'heart_rate' && (
@@ -302,7 +302,7 @@ function MoodPicker({ current, onClose, onSaved }) {
   }
   return (
     <Modal title="How are you feeling today?" onClose={onClose}>
-      <div className="mood-grid" role="group" aria-label="Mood">
+      <div className="mood-grid hmood" role="group" aria-label="Mood">
         {MOODS.map((m) => (
           <button key={m.id} type="button" className={`mood mood--${m.id}${current?.mood.id === m.id ? ' is-on' : ''}`}
             aria-pressed={current?.mood.id === m.id} disabled={!!busy} onClick={() => pick(m)}>
@@ -394,22 +394,22 @@ function Trends({ logs, weightUnit, onEdit, onDelete, onLog }) {
       </section>
 
       <section className="stack" aria-labelledby="hist-t">
-        <h3 className="settings-group" id="hist-t">{k.label} entries</h3>
+        <h3 className="hsec" id="hist-t">{k.label} entries</h3>
         {rows.length ? (
-          <ul className="rd-list hist">
+          <ul className="hlog">
             {rows.map((r) => (
-              <li key={r.id} className="hist__row">
-                <div className="hist__main">
-                  <span className="hist__v">{formatLog(r, { weightUnit: kind === 'weight' ? weightUnit : undefined })}</span>
-                  <span className="hist__when">{prettyDate(dayOf(r.logged_at))}, {prettyClock(new Date(r.logged_at))}</span>
-                  {r.note && <span className="hist__note">{r.note}</span>}
+              <li key={r.id} className="hlog__row">
+                <div className="hlog__main">
+                  <span className="hlog__v">{formatLog(r, { weightUnit: kind === 'weight' ? weightUnit : undefined })}</span>
+                  <span className="hlog__when">{prettyDate(dayOf(r.logged_at))}, {prettyClock(new Date(r.logged_at))}</span>
+                  {r.note && <span className="hlog__note">{r.note}</span>}
                 </div>
                 <button type="button" className="icon-btn" aria-label={`Edit ${k.label.toLowerCase()} entry, ${formatLog(r)}, ${whenWords(r.logged_at)}`} onClick={() => onEdit(r)}><Icon name="edit" size={20} /></button>
                 <button type="button" className="icon-btn" aria-label={`Delete ${k.label.toLowerCase()} entry, ${formatLog(r)}, ${whenWords(r.logged_at)}`} onClick={() => onDelete(r)}><Icon name="trash" size={20} /></button>
               </li>
             ))}
           </ul>
-        ) : <p className="muted" style={{ margin: 0 }}>Nothing logged yet.</p>}
+        ) : <p className="hlog__none">Nothing logged yet.</p>}
       </section>
     </>
   );

@@ -1,0 +1,91 @@
+/* =====================================================================
+   More, How to use MyDay, Contacts — "Apple Health calm"
+   (docs/redesign/apple-calm-brief.md)
+
+   Owns: screens/More.jsx, screens/HowTo.jsx (shown inside Settings) and
+   the Contacts page (Profile only="contacts") with its add/edit sheet.
+   More is two grouped lists on the foundation .rd-list / .rd-row; the
+   rules below are the guide's accordion and the contacts.
+   ===================================================================== */
+
+.more-page .page-intro { margin: 0; }
+
+/* ---------- How to use MyDay: one grouped card of topics ---------- */
+.howto-list { overflow: hidden; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--card-border); }
+.howto + .howto { border-top: 1px solid var(--line); }
+.howto__head {
+  width: 100%; min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 10px var(--sp-4);
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--dur-press) var(--ease-out);
+}
+.howto__head:active { background: var(--surface-2); }
+@media (hover: hover) { .howto__head:hover { background: var(--surface-2); } }
+.howto__head:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 12px; }
+.howto__n {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-size: var(--fs-footnote); font-weight: 600; background: var(--surface-2); color: var(--ink-soft);
+}
+.howto__ic {
+  flex: none; width: 36px; height: 36px; border-radius: var(--r-tile); display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary-text);
+}
+.howto__t { flex: 1; min-width: 0; font-size: var(--fs-headline); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.howto__chev { flex: none; color: var(--ink-soft); transition: transform var(--dur) var(--ease-out); }
+.howto.is-open .howto__chev { transform: rotate(90deg); }
+.howto__body { padding: 0 var(--sp-4) var(--sp-5); }
+.howto__like {
+  display: flex; gap: var(--sp-2); align-items: flex-start; margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-ctl); background: var(--primary-soft); color: var(--ink); font-size: var(--fs-body); font-weight: 500; line-height: 1.45; text-align: left;
+}
+.howto__like > svg { flex: none; margin-top: 4px; color: var(--primary-text); }
+.howto__steps { list-style: none; counter-reset: step; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-4); font-size: var(--fs-body); line-height: 1.5; text-align: left; }
+.howto__steps li { counter-increment: step; position: relative; padding-left: 44px; overflow-wrap: anywhere; }
+.howto__steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--on-primary); background: var(--primary);
+}
+html[data-contrast='1'] .howto-list { border: 2px solid var(--ink); }
+html:is([data-text='xlarge'], [data-text='huge']) .howto__n { display: none; }
+
+/* ---------- Contacts ---------- */
+.kind-row__ic--blue { background: var(--primary-soft); color: var(--primary-text); }
+.kind-row__ic--teal { background: color-mix(in srgb, #0e7490 13%, var(--surface)); color: #0b6178; }
+.kind-row__ic--red { background: var(--danger-soft); color: var(--danger); }
+.kind-row__ic--rose { background: color-mix(in srgb, #be185d 12%, var(--surface)); color: #a3144f; }
+.kind-row__ic--grey { background: var(--surface-2); color: var(--ink-soft); }
+[data-theme='dark'] .kind-row__ic--teal, [data-theme='midnight'] .kind-row__ic--teal,
+[data-theme='forest-night'] .kind-row__ic--teal, [data-theme='plum-night'] .kind-row__ic--teal { color: #5fd3ee; }
+[data-theme='dark'] .kind-row__ic--rose, [data-theme='midnight'] .kind-row__ic--rose,
+[data-theme='forest-night'] .kind-row__ic--rose, [data-theme='plum-night'] .kind-row__ic--rose { color: #ff8fbd; }
+
+.contact-list { margin: 0; padding: 0; list-style: none; gap: 0; }
+.contact { position: relative; display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.contact + .contact { border-top: 1px solid var(--line); }
+.contact__icon {
+  flex: none; width: 40px; height: 40px; border-radius: var(--r-tile); display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary-text);
+}
+.contact__main { flex: 1; min-width: 0; }
+.contact__name { font-size: var(--fs-headline); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.contact__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.contact__type {
+  display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--ink-soft); font-size: var(--fs-footnote); font-weight: 500; line-height: 1.5;
+}
+.contact__type--sos { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+.contact__line { margin-top: 4px; font-size: var(--fs-subhead); line-height: 1.4; overflow-wrap: anywhere; }
+.contact__call { margin-top: var(--sp-3); }
+.contact__actions { flex: none; display: flex; flex-direction: column; }
+
+/* the type picker in the add / edit sheet */
+.type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--sp-2); }
+.type-chip {
+  min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: var(--sp-2); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: var(--fs-subhead); font-weight: 600; text-align: center; cursor: pointer; overflow-wrap: anywhere;
+}
+.type-chip:active { transform: scale(0.97); }
+.type-chip.is-active { border: 3px solid var(--primary); padding: calc(var(--sp-2) - 1.5px); background: var(--primary-soft); color: var(--primary-text); }
+@media (hover: hover) { .type-chip:not(.is-active):hover { background: var(--surface-2); } }
+html[data-contrast='1'] .type-chip { border-width: 2.5px; }
+@media (max-width: 359px) { .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
