@@ -1,0 +1,87 @@
+/* =====================================================================
+   Reports — "Apple Health calm" (docs/redesign/apple-calm-brief.md)
+
+   Owns: screens/Reports.jsx. The controls (period, what to include, Save as
+   PDF or print) sit above; the preview below is the page that gets printed:
+   on screen it is a stack of white cards, in print it is flat black on white.
+   ===================================================================== */
+
+.reports { gap: var(--sp-6); }
+.report-controls { gap: var(--sp-4); }
+.report-controls > .page-intro { margin-top: calc(-1 * var(--sp-2)); }
+.reports .field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.reports .field__label { margin: 0 var(--sp-4); font-size: var(--fs-subhead); font-weight: 600; letter-spacing: 0.01em; color: var(--ink-soft); }
+.reports .health-note, .reports .hnote { margin: 0 var(--sp-1); display: flex; gap: var(--sp-3); align-items: flex-start; font-size: var(--fs-subhead); line-height: 1.45; color: var(--ink-soft); }
+.reports .health-note svg, .reports .hnote svg { flex: none; margin-top: 2px; }
+
+/* ---------- what to include: a grouped list of checkboxes ---------- */
+.rep-include { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.rep-include legend { float: left; width: 100%; margin: 0 0 var(--sp-2); padding: 0 var(--sp-4); font-size: var(--fs-subhead); font-weight: 600; letter-spacing: 0.01em; color: var(--ink-soft); }
+.rep-include legend + * { clear: both; }
+.rep-list {
+  overflow: hidden; background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.rep-check { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--row-h); padding: 6px var(--sp-4); font-size: var(--fs-body); cursor: pointer; }
+.rep-check + .rep-check::before { content: ''; position: absolute; top: 0; left: var(--sp-4); right: 0; height: 1px; background: var(--line); }
+.rep-check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--primary); }
+.rep-check input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.rep-include__hint { margin: 0 var(--sp-4); font-size: var(--fs-footnote); line-height: 1.4; color: var(--ink-soft); }
+
+/* ---------- the report (screen) ---------- */
+.report { display: flex; flex-direction: column; gap: var(--sp-4); }
+.report__head, .report__sec {
+  padding: var(--sp-5); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.report__title { margin: 0 0 var(--sp-3); font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.report__meta { margin: 0; display: flex; flex-direction: column; }
+.report__meta div { display: flex; flex-wrap: wrap; gap: 2px var(--sp-3); padding: 10px 0; font-size: var(--fs-body); line-height: 1.35; }
+.report__meta div + div { border-top: 1px solid var(--line); }
+.report__meta dt { min-width: 76px; color: var(--ink-soft); }
+.report__meta dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.report__disclaimer { margin: var(--sp-3) 0 0; font-size: var(--fs-subhead); line-height: 1.4; color: var(--ink-soft); }
+.report__gap { margin: 0; padding: 0 var(--sp-1); font-size: var(--fs-body); }
+.report__sec h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.report__big { margin: 0 0 var(--sp-3); font-size: var(--fs-headline); line-height: 1.35; font-weight: 600; }
+/* The three counts as small summary tiles. */
+.report__counts { margin: 0 0 var(--sp-3); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.report__counts li { padding: var(--sp-3); border-radius: 14px; background: var(--surface-2); font-size: var(--fs-subhead); line-height: 1.3; color: var(--ink-soft); overflow-wrap: anywhere; }
+.report__counts b { display: block; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+@media (max-width: 359px) { .report__counts { grid-template-columns: 1fr; } }
+html[data-text='xlarge'] .report__counts, html[data-text='huge'] .report__counts { grid-template-columns: 1fr; }
+.report__fine { margin: var(--sp-2) 0; font-size: var(--fs-subhead); line-height: 1.45; color: var(--ink-soft); }
+.report__scroll { overflow-x: auto; margin-top: var(--sp-3); }
+.report__table { width: 100%; border-collapse: collapse; font-size: var(--fs-subhead); }
+.report__table caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.report__table th, .report__table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.report__table thead th { font-size: var(--fs-footnote); color: var(--ink-soft); font-weight: 600; }
+.report__table tbody th { font-weight: 600; }
+.report__table tbody tr:last-child > * { border-bottom: 0; }
+.report__none { color: var(--ink-soft); font-style: normal; }
+.report__notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); font-size: var(--fs-body); }
+.report__notes p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+html[data-contrast='1'] .rep-list, html[data-contrast='1'] .report__head, html[data-contrast='1'] .report__sec { border: 2px solid var(--ink); }
+
+/* ---------- printing: only the report, black on white, no app chrome ---------- */
+@media print {
+  .app-shell[data-page='/reports'] .topbar,
+  .app-shell[data-page='/reports'] .subbar,
+  .app-shell[data-page='/reports'] .bottom-nav,
+  .app-shell[data-page='/reports'] .report-controls,
+  .app-shell[data-page='/reports'] .offline-bar { display: none !important; }
+  .app-shell[data-page='/reports'] { padding: 0 !important; }
+  .app-shell[data-page='/reports'] .content { max-width: none; padding: 0 !important; margin: 0; }
+  .report { display: block; color: #000; }
+  .report__head, .report__sec { padding: 0; background: none; border: 0; border-radius: 0; }
+  .report__sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid #999; }
+  .report * { color: #000 !important; }
+  .report__counts li { background: none; border: 1px solid #999; }
+  .report__scroll { overflow: visible; }
+  .report__sec, .report__table tr { break-inside: avoid; }
+  .report__table th, .report__table td { border-bottom: 1px solid #999; }
+}
+
+/* Three periods side by side, even on a narrow phone. */
+.rep-period { flex-wrap: nowrap; }
+.rep-period .segmented__item { min-width: 0; padding: 6px 4px; font-size: var(--fs-subhead); text-align: center; white-space: normal; }
+html[data-text='xlarge'] .rep-period, html[data-text='huge'] .rep-period { flex-wrap: wrap; }

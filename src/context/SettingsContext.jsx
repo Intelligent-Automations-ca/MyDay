@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { setClockPreference } from '../lib/format.js';
 
 // Easy-use settings, kept on the device (localStorage) so they work offline
-// and apply instantly. Visual ones become html[data-*] attributes in index.css.
+// and apply instantly. Visual ones become html[data-*] attributes styled in src/styles/tokens.css.
 export const SETTINGS_DEFAULTS = {
   bold: false,          // thicker text everywhere
   bigButtons: false,    // taller tap targets

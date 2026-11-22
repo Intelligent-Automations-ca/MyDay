@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   isAllowedPushEndpoint, isValidPushSubscription, isCronAuthorized, timingSafeEqual,
-  corsHeaders, clientKey, validateSignup,
+  corsHeaders, clientKey, validateSignup, readJsonBody,
 } from '../supabase/functions/_shared/security.js';
 import { clearPrivateDeviceData, isPrivateKey } from '../src/lib/privateData.js';
 import { authorizeCode } from '../supabase/functions/_shared/guardianAccess.js';
@@ -128,4 +128,20 @@ test('signing out removes personal health data and borrowed credentials, keeps d
 test('clearing never throws when storage is blocked', () => {
   const broken = { get length() { throw new Error('SecurityError'); } };
   assert.deepEqual(clearPrivateDeviceData(broken), []);
+});
+
+test('readJsonBody enforces the byte cap while streaming, even without Content-Length', async () => {
+  const mk = (body, h = {}) => new Request('https://x.test/', { method: 'POST', body, headers: h });
+  assert.deepEqual((await readJsonBody(mk('{"a":1}'), 100)).body, { a: 1 });
+  assert.deepEqual((await readJsonBody(mk(''), 100)).body, {});
+  assert.deepEqual((await readJsonBody(mk('null'), 100)).body, {});
+  assert.deepEqual((await readJsonBody(mk('[1]'), 100)).body, {});
+  assert.equal((await readJsonBody(mk('{bad'), 100)).status, 400);
+  assert.equal((await readJsonBody(mk(JSON.stringify({ a: 'x'.repeat(500) })), 100)).status, 413);
+  // chunked: no content-length, body arrives in pieces
+  const stream = new ReadableStream({ start(c) { for (let i = 0; i < 20; i++) c.enqueue(new TextEncoder().encode('x'.repeat(50))); c.close(); } });
+  const chunked = new Request('https://x.test/', { method: 'POST', body: stream, duplex: 'half' });
+  assert.equal((await readJsonBody(chunked, 200)).status, 413);
+  const lying = { headers: new Headers({ 'content-length': '999999' }), body: null };
+  assert.equal((await readJsonBody(lying, 100)).status, 413);
 });

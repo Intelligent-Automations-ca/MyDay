@@ -12,14 +12,16 @@ import './styles/screens/medicines.css';
 import './styles/screens/home.css';
 import './styles/screens/landing.css';
 import './styles/screens/auth.css';
-// Screen stylesheets still being migrated (see docs/redesign/css-inventory.md).
-import './index.css';
-import './phone.css';
-import './screens.css';
-import './games.css';
-import './pages.css';
-import './solid.css';
-import './redesign.css';
+import './styles/screens/games.css';
+import './styles/screens/settings.css';
+import './styles/screens/more.css';
+import './styles/screens/guardian.css';
+import './styles/screens/appointments.css';
+import './styles/screens/diary.css';
+import './styles/screens/health.css';
+import './styles/screens/reports.css';
+// Rules shared by several screens, carried over from the old stylesheets.
+import './styles/shared.css';
 
 // iOS Safari only shows :active (the pressed look) while the page listens for
 // touches. Without this, buttons gave no feedback until the finger lifted.

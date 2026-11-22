@@ -117,7 +117,7 @@ export default function Updates() {
   if (error) return <Card className="center"><p className="lead">Could not load.</p><Button onClick={reload}>Try again</Button></Card>;
 
   return (
-    <div className="stack">
+    <div className="stack diary">
       <SegmentedControl label="Diary section" value="notes" onChange={(v) => { if (v === 'health') navigate('/health'); }} options={[
         { value: 'notes', label: 'Notes' },
         { value: 'health', label: 'Health tracker' },
@@ -200,15 +200,15 @@ function DiaryItem({ entry: e, first, onChat, onEdit, onDelete }) {
             {replies.map((r, i) => <p key={i} className="tl__bubble">{r}</p>)}
           </details>
         )}
-        <button type="button" className="tl__talk" onClick={onChat}>
-          <Icon name="chat" size={22} /> Chat with MyDay
-        </button>
         {tools && (
           <div className="btn-row tl__tools" id={toolsId}>
             <Button variant="ghost" size="sm" icon="edit" onClick={onEdit}>Edit</Button>
             <Button variant="danger" size="sm" icon="trash" onClick={onDelete}>Delete</Button>
           </div>
         )}
+        <button type="button" className="tl__talk" onClick={onChat}>
+          <Icon name="chat" size={22} /> Chat with MyDay
+        </button>
       </Card>
     </li>
   );

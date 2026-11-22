@@ -1,0 +1,473 @@
+/* Shared rules still used by several screens, carried over from the
+   pre-redesign stylesheets (unused rules removed Nov 2026). Loaded last so
+   the cascade is unchanged. Candidates to fold into components.css. */
+
+/* ---- formerly src/index.css ---- */
+/* =====================================================================
+   MyDay design system — modern, calm, senior-friendly. Light + dark themes.
+   ===================================================================== */
+
+/* ---------- app shell ---------- */
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- loading / empty ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- bottom sheet / dialog ---------- */
+@keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+
+/* Home rules moved to styles/screens/home.css. */
+
+/* "How are you feeling today?" */
+.mood-card__q { font-size: 21px; margin: 0 0 2px; }
+.mood-card__d { margin: 0 0 14px; }
+.mood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mood {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 84px; padding: 10px 6px; border-radius: 18px; border: 2px solid transparent;
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: 16px; font-weight: 750; cursor: pointer;
+  transition: transform 0.25s var(--ease-spring, ease), border-color 0.15s ease, background 0.15s ease;
+}
+.mood:active:not(:disabled) { transform: scale(0.94); }
+.mood:disabled { cursor: progress; opacity: 0.75; }
+.mood.is-on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.mood__ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface); color: var(--mood, var(--primary)); }
+.mood__l { overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
+.mood--great { --mood: #b7791f; } .mood--good { --mood: #18774c; } .mood--okay { --mood: #2563a8; }
+.mood--tired { --mood: #6d3fd1; } .mood--unwell { --mood: #a1520e; } .mood--pain { --mood: #b3261e; }
+[data-theme='dark'] .mood__ic, [data-theme='midnight'] .mood__ic, [data-theme='forest-night'] .mood__ic, [data-theme='plum-night'] .mood__ic { filter: brightness(1.5); }
+@media (max-width: 340px) { .mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.reminder { text-align: center; background: linear-gradient(160deg, var(--warn-bg), var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.quick { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); cursor: pointer; box-shadow: var(--shadow); text-align: left; }
+.quick:active { transform: scale(0.985); }
+
+/* Bigger buttons: taller tap targets everywhere for unsteady hands. */
+
+/* ---- skeleton loaders ---- */
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---- Updates: "how are you feeling" prompt ---- */
+.feeling { text-align: center; }
+
+/* =====================================================================
+   HOVER & FOCUS POLISH (pointer devices only)
+   ===================================================================== */
+@media (hover: hover) {
+  .quick { transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+  .quick:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--primary) 35%, var(--line)); }
+  .feeling__tag:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+}
+
+/* ---------- entrance + nav micro-animations ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes navpop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* =====================================================================
+   ACCESSIBILITY — high-contrast mode that layers on top of ANY theme.
+   Turned on from Profile → Accessibility. Strengthens text, borders and
+   focus rings, and removes translucency so everything reads clearly.
+   ===================================================================== */
+
+/* ==================================================================
+   Guardian pairing, install gate, and a six-tab bottom nav.
+   ================================================================== */
+
+/* --- six tabs on a phone ---
+   Five tabs were comfortable; six need the labels to give a little. Tap
+   targets stay above 44px tall, and the nav still scrolls sideways as a last
+   resort on very narrow screens rather than squeezing text to nothing. */
+
+/* "Brain Games" and "Appointments" were wrapping onto two lines in the top bar
+   and pushing the theme button out of alignment. The title shrinks to fit
+   rather than truncating — a screen called "Brain Ga…" answers "where am I?"
+   worse than a slightly smaller one that reads properly. Long titles tighten
+   their tracking as they would at any display size. */
+
+/* Guardian dashboard rules moved to styles/screens/guardian.css; the .g-list,
+   .g-dose*, .g-badge*, .g-day* and .g-more rules below are shared with
+   Appointments and the dose history. */
+/* ---- lists, doses, appointments ---- */
+.g-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.g-dose, .g-appt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.g-dose--taken { border-left: 5px solid var(--good); }
+.g-dose--missed { border-left: 5px solid var(--bad); }
+.g-dose--overdue { border-left: 5px solid var(--warn); }
+.g-dose--due { border-left: 5px solid var(--primary); }
+.g-dose--upcoming { border-left: 5px solid var(--line); }
+.g-dose__chip {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center; color: #fff;
+}
+.g-dose__main { flex: 1; min-width: 0; }
+.g-dose__name { font-size: 18px; font-weight: 700; }
+.g-dose__meta {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px;
+  font-size: 15px; color: var(--ink-soft);
+}
+.g-dose__when { margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--good-ink); }
+.g-dose__note {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 5px; font-size: 15px; color: var(--ink-soft);
+}
+.g-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 999px; font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+.g-badge--taken { background: var(--good-bg); color: var(--good-ink); }
+.g-badge--missed { background: var(--bad-bg); color: var(--bad-ink); }
+.g-badge--overdue { background: var(--warn-bg); color: var(--warn-ink); }
+.g-badge--due { background: var(--primary-soft); color: var(--primary); }
+.g-badge--upcoming { background: var(--surface-2); color: var(--ink-soft); }
+/* Deliberately neutral: "not today" is a decision, not a warning. */
+.g-badge--skipped { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); }
+
+/* ---- history ---- */
+.g-day__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 8px; }
+.g-day__title { font-size: 17px; margin: 0; }
+/* ---- alerts, notices ---- */
+.g-field { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; }
+.g-field > span { font-size: 16px; font-weight: 700; }
+
+/* "Show more days" in the guardian history list. */
+.g-more {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  width: 100%; min-height: 56px; padding: 14px; margin-top: 4px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); color: var(--primary); font: inherit; font-weight: 800;
+}
+.g-more svg { transform: rotate(90deg); }
+.g-more__rest { width: 100%; text-align: center; font-weight: 600; font-size: 14px; color: var(--ink-soft); }
+
+/* Medicines (wizard, time picker, medicine list, alerts settings) moved to
+   styles/screens/medicines.css. */
+
+/* ---- scroll reveal ---- */
+@keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* ---- Home: the greeting waves once{
+  display: inline-block; transform-origin: 70% 70%;
+  animation: wave 1.6s ease-in-out 1;
+}
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20%, 40% { transform: rotate(-8deg); }
+}
+@keyframes count-pop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* ---- "Done - I took it": press, then the card eases to its taken state ---- */
+@keyframes settle {
+  from { background: var(--good-bg); }
+  to { background: var(--surface); }
+}
+/* A missed state fades in once, calmly. It never flashes or repeats. */
+.g-dose--missed { animation: calm-in 0.5s ease both; }
+@keyframes calm-in { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ---- segmented control + bottom nav: sliding active indicator ---- */
+@keyframes seg-in { from { transform: scale(0.94); } to { transform: none; } }
+
+/* ---- sheets scale up rather than appearing ---- */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- "Not today": skipping a dose with a reason (H3) ---------- */
+/* Quiet enough that it never competes with "Done - I took it",
+but still a
+   44px+ target,
+because the people using this have unsteady hands. */
+
+/* Stands where "Done - I took it" will be,
+at the same height{ margin: 0; }
+/* Left-aligned here{ justify-content: flex-start; margin-top: 0; }
+
+/* The chat sheet (.nchat*{
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  letter-spacing: -0.022em;
+}
+
+/* ---------- ambient colour fields ---------- */
+@keyframes drift-a { to { transform: translate(18vmax, 12vmax) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-16vmax, 18vmax) scale(0.9); } }
+@keyframes drift-c { to { transform: translate(14vmax, -14vmax) scale(1.1); } }
+
+/* ---------- glass surfaces ---------- */
+.quick {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow);
+}
+.quick {
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease, background-color 0.3s ease;
+}
+.quick:active {
+  transform: scale(0.97); transition-duration: 0.12s;
+}
+@media (hover: hover) {
+  .quick:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--glass-edge);
+  }
+}
+
+/* Dose state: a slim glowing edge instead of a thick border, so the rounded
+   glass shape stays intact. Same meaning, same colours. */
+@keyframes settle-glass { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 35%, transparent), var(--shadow); } }
+
+/* ---------- app shell: large title bar ---------- */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-glass { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ---------- floating tab bar ---------- */
+@keyframes nav-bounce { 0% { transform: scale(0.8) translateY(2px); } 100% { transform: none; } }
+
+/* ---------- FAB ---------- */
+/* The labelled Home button is a pill,
+squeezing "Add" off-centre and hiding the plus. */
+@keyframes fab-in{ from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- sheets ---------- */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { to { transform: translateY(105%); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+/* ---------- + button menu ---------- */
+@keyframes menu-pop { from { opacity: 0; transform: translateY(12px) scale(0.9); } to { opacity: 1; transform: none; } }
+
+/* ---------- toasts: banners that drop from the top ---------- */
+@keyframes toast-in { from { opacity: 0; transform: translateY(-120%) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-110%) scale(0.92); } }
+@keyframes tick { from { transform: scale(0); } to { transform: none; } }
+
+/* ---------- Apple alert ---------- */
+@keyframes alert-in { from { opacity: 0; transform: scale(1.14); } to { opacity: 1; transform: none; } }
+@keyframes alert-out { to { opacity: 0; transform: scale(0.94); } }
+.reminder {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--warn) 22%, transparent), transparent 60%),
+    var(--glass);
+  border-color: color-mix(in srgb, var(--warn) 30%, var(--glass-edge));
+}
+.reminder .btn--good { animation: breathe 2.8s ease-in-out 1s infinite; }
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 6px 18px color-mix(in srgb, var(--good) 30%, transparent), 0 0 0 0 color-mix(in srgb, var(--good) 35%, transparent); }
+  50% { box-shadow: 0 6px 18px color-mix(in srgb, var(--good) 30%, transparent), 0 0 0 8px color-mix(in srgb, var(--good) 0%, transparent); }
+}
+.quick { padding: 14px; border-radius: 20px; }
+
+/* ---------- dose rows ---------- */
+.g-badge { font-size: 12.5px; font-weight: 700; padding: 4px 10px; gap: 4px; }
+.g-badge svg { width: 14px; height: 14px; }
+
+@keyframes flip-in { from { transform: rotateY(90deg); } to { transform: none; } }
+
+/* ---------- empty states & tips ---------- */
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+/* ---------- skeletons shimmer like glass ---------- */
+
+/* ---- formerly src/phone.css ---- */
+/* =====================================================================
+   phone.css — loaded last. Phone-first fixes from the accessibility and
+   layout audit, gathered in one place so they can be reviewed together.
+
+   Principles:
+   * Every control is at least 44x44 CSS px; primary phone actions 48px+.
+     Comfortable targets do not depend on the "Bigger buttons" preference.
+   * Body and form text 16–17px; secondary text never below 14px.
+   * At large text sizes things WRAP (grids, rows, segmented controls,
+     badges) instead of overflowing sideways or truncating names.
+   * Nothing fixed (nav, Add button) may permanently cover content: the page
+     reserves room for them and focused controls scroll clear of them.
+   ===================================================================== */
+.g-badge { font-size: 14px; }
+.glance__l{ font-size: 14px; }
+.g-badge { max-width: 100%; }
+
+/* ---------- sheets: scrollable body, reachable footer, keyboard aware ---------- */
+
+/* ---------- states, always with words and an icon ---------- */
+.g-badge--prn { background: var(--primary-soft); color: var(--primary); }
+
+/* ---------- lists that became real lists ---------- */
+.g-list { list-style: none; margin: 0; padding: 0; }
+
+/* Offline banner */
+
+/* Greeting row: the name block must be allowed to shrink and wrap{ flex: 1 1 auto; min-width: 0; }
+
+/* A profile photo that fails to load (offline, expired link) must not spill
+   its alt text out of the circle and widen the page. */
+
+/* ---------- contrast (measured with axe-core across all 8 themes) ----------
+   Failures found before this block: grey secondary text on the page
+   background 4.43:1, primary-coloured text on tinted buttons 3.5–4.4:1,
+   white on the green "Done" button 3.27:1 (Light) and 2.29:1 (Midnight),
+   white on blue in Dark 3.31:1, red text on tinted Remove buttons 4.29:1. */
+/* Dark filled buttons use the deeper --primary-fill (glass.css), so their text stays white. */
+.g-badge--prn,
+.g-badge--due { color: var(--primary-text); }
+
+/* ---- Calmer dashboards (Home,
+Appointments,
+Diary,
+Settings,
+Medication) ---- */
+
+/* Home: missed doses get their own big,
+coloured{
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 12px 14px;
+  border: 2px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 16px;
+  background: var(--bad-bg); color: var(--bad-ink); text-align: left; cursor: pointer; font: inherit;
+}
+
+/* Diary rules moved to styles/screens/diary.css. */
+
+/* Settings: group headings{ margin: 12px 4px 0; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ---- formerly src/screens.css ---- */
+/* =====================================================================
+   screens.css — Home, Medicine and Updates as designed (October 2026).
+   Loaded last. Built on the shared tokens, so every theme, dark mode, More
+   contrast and the text sizes all still apply. Phone first: every target is
+   44px or more, and grids wrap at large text instead of overflowing.
+   ===================================================================== */
+
+/* ---------- top bar ---------- */
+/* Measured on the bar itself, so it also holds at 200% zoom: when space runs
+   out, labels and the photo go (Profile is still in More) and the bar stays
+   one row instead of growing over the page. */
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+/* Home rules moved to styles/screens/home.css. The mood buttons below are
+   shared with the Health mood picker. */
+.mood-grid { gap: 10px; }
+.mood {
+  min-height: 112px; border-radius: 18px; border: 1px solid transparent; gap: 10px;
+  background: var(--mood-bg, var(--tint-grey)); color: var(--ink); font-weight: 700; font-size: 17px;
+}
+.mood__ic { width: 48px; height: 48px; background: transparent; }
+.mood__ic svg { width: 44px; height: 44px; stroke-width: 2.3; }
+.mood--great { --mood: var(--good); --mood-bg: var(--tint-green); }
+.mood--good { --mood: var(--primary); --mood-bg: var(--tint-blue); }
+.mood--okay { --mood: color-mix(in srgb, var(--primary) 70%, var(--ink-soft)); --mood-bg: var(--tint-grey); }
+.mood--tired { --mood: var(--violet); --mood-bg: var(--tint-violet); }
+.mood--unwell { --mood: var(--warn); --mood-bg: var(--tint-orange); }
+.mood--pain { --mood: var(--bad); --mood-bg: var(--tint-red); }
+.mood.is-on { border-color: var(--mood); background: var(--mood-bg); box-shadow: 0 0 0 2px var(--mood) inset; }
+[data-theme='dark'] .mood__ic, [data-theme='midnight'] .mood__ic, [data-theme='forest-night'] .mood__ic, [data-theme='plum-night'] .mood__ic { filter: none; }
+
+/* ---------- small phones and the largest text sizes: stack, never squeeze ---------- */
+@media (max-width: 379px) {
+  html[data-text='huge'] .tmeds .drow { padding: 10px; }
+}
+
+/* ---------- response: feedback on touch-down,
+never only on release ---------- */
+.mood{
+  -webkit-user-select: none; user-select: none;
+  transition: transform 0.35s var(--ease-settle), background-color 0.2s ease, opacity 0.2s ease;
+}
+/* Small things press in a little more than big ones,
+so both read the same. */
+.mood:active:not(:disabled){ transform: scale(0.95); transition-duration: 0.1s; }
+
+/* ---------- motion: things arrive, critically damped (no bounce on a tap) ---------- */
+@keyframes settle-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes taken-in { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+@keyframes tick-draw { from { stroke-dasharray: 24; stroke-dashoffset: 24; } to { stroke-dasharray: 24; stroke-dashoffset: 0; } }
+.mood-card__d { animation: settle-in 0.28s var(--ease-settle) both; }
+
+html[data-motion='calm'] .mood-card__d { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+.mood-card__d { animation: none; }
+.mood{ transition: background-color 0.2s ease, opacity 0.2s ease; }
+}
+
+/* ---------- materials: never glass on glass; solid when asked ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .dayhero__today {
+    background-color: var(--surface);
+  }
+  .dayhero__scene { opacity: 0.5; }
+}
+html[data-contrast='1'] .mood{ border: 2px solid var(--ink-soft);
+}
+
+/* ---------- full-screen "Time for your medicine" alarm ---------- */
+@keyframes due-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* Medicine waiting to be taken: first on Home{ border: 3px solid var(--bad); }
+
+/* ---- formerly src/solid.css ---- */
+/* =====================================================================
+   solid.css — loaded last. No see-through "liquid glass" anywhere:
+   seniors found blurred, translucent surfaces hard to read, so every
+   card, bar and control is drawn solid, in any theme.
+   ===================================================================== */
+
+/* Home (Today) rules moved to styles/screens/home.css. */
+
+/* The Add menu drops down from the top-bar button. */
+/* A narrow phone keeps the page title whole: Add on Today and Health diary
+   becomes its icon (its name, "Add" / "Add health note", stays for screen readers). */
+
+/* Medicines rules (calendar, day split, reminders, wizard footer) moved to
+   styles/screens/medicines.css. */
+
+/* =====================================================================
+   Navigation (green design, November 2026)
+   ===================================================================== */
+/* One label per screen size: the full name in the side rail, the short one
+   ("Diary") in the phone bar. The hidden one is out of the accessibility
+   tree, so the name read out is always the one on screen. */
+@media (max-width: 1023px) {
+  /* The page you are on: a solid pill in the theme colour, white words. */
+}
+
+/* ---- formerly src/redesign.css ---- */
+/* =====================================================================
+   redesign.css — loaded last. The November 2026 green-and-white look:
+   white cards on a very light green page, forest green actions, pale mint
+   surfaces, calm line icons, no glass and no drifting colour.
+
+   Tokens first (so the other colour themes, Dark and High contrast keep
+   working through the same variables), then the shell (top bar, profile
+   chip, bottom bar, Quick settings), then shared pieces and the pages.
+
+   Measured contrast for the Green theme (WCAG 2): text #172C23 on the
+   page 13.9:1 and on white 14.8:1; secondary text #46594F on white 7.3:1;
+   white on the primary #175C43 8.1:1; primary on mint #EAF5EE 7.2:1.
+   ===================================================================== */
+
+/* ---------- Quick settings ---------- */
+@keyframes qs-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   Home
+   ===================================================================== */
+/* Home rules moved to styles/screens/home.css. The mood buttons below are
+   shared with the Health mood picker. */
+.mood { border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); min-height: 76px; }
+.mood.is-on { border-color: var(--primary-fill); background: var(--primary-soft); }
+
+/* =====================================================================
+   Phase 2 — Health tracker,
+Health profile,
+Reports
+   ===================================================================== */
+
+/* The Health tracker (.hgrid,
+.hcard2,
+.htrend,
+.bars{ margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.hl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+html[data-text='xlarge'] .hl-pair, html[data-text='huge'] .hl-pair { grid-template-columns: 1fr; }
+.hl-unit { margin: -4px 0 12px; font-size: 16px; }
+
+/* Reports moved to styles/screens/reports.css. */

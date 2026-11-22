@@ -330,16 +330,16 @@ function HowToPlay({ game, onStart, onBack }) {
   const steps = GAME_HOWTO[game] || [];
   return (
     <div className="stack">
-      <div className="howto">
-        <div className="howto__ic"><Icon name={GAME_ICONS[game] || 'brain'} size={30} /></div>
-        <h2 className="howto__title">{GAME_NAMES[game]}</h2>
-        <p className="howto__sub">{GAME_SUB[game]}</p>
-        <ol className="howto__steps">
+      <div className="ghow">
+        <div className="ghow__ic"><Icon name={GAME_ICONS[game] || 'brain'} size={30} /></div>
+        <h2 className="ghow__title">{GAME_NAMES[game]}</h2>
+        <p className="ghow__sub">{GAME_SUB[game]}</p>
+        <ol className="ghow__steps">
           {steps.map((step, i) => (
-            <li key={i}><span className="howto__n">{i + 1}</span><span>{step}</span></li>
+            <li key={i}><span className="ghow__n">{i + 1}</span><span>{step}</span></li>
           ))}
         </ol>
-        <p className="howto__calm">
+        <p className="ghow__calm">
           <Icon name="clock" size={18} /> There is no time limit. Take as long as you like.
         </p>
       </div>

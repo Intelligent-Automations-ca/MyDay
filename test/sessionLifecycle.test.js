@@ -139,3 +139,19 @@ test('recovery events are preserved and cleanup ignores pending results and wake
   assert.deepEqual(h.sessions, [session]);
   assert.equal(h.timers.size, 0);
 });
+
+test('a SIGNED_OUT event from any source triggers onSignedOut (shared-device cleanup)', async () => {
+  let cb; let cleared = 0;
+  const auth = {
+    getSession: async () => ({ data: { session: null }, error: null }),
+    onAuthStateChange: (fn) => { cb = fn; return { data: { subscription: { unsubscribe() {} } } }; },
+  };
+  const win = { addEventListener() {}, removeEventListener() {}, setTimeout: () => 0, clearTimeout() {} };
+  const doc = { visibilityState: 'hidden', addEventListener() {}, removeEventListener() {} };
+  const w = watchSession(auth, { onSession() {}, onError() {}, onRecovery() {}, onSignedOut: () => { cleared++; } }, { window: win, document: doc });
+  cb('TOKEN_REFRESHED', { user: { id: 'u' } });
+  assert.equal(cleared, 0);
+  cb('SIGNED_OUT', null);
+  assert.equal(cleared, 1);
+  w.unsubscribe();
+});

@@ -9,7 +9,7 @@
 //   * user_metadata limited to a clipped display name,
 //   * generic error messages — internal Auth errors are logged, not returned.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { clientKey, corsHeaders, validateSignup } from '../_shared/security.js';
+import { clientKey, corsHeaders, readJsonBody, validateSignup } from '../_shared/security.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -24,10 +24,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-  if (Number(req.headers.get('content-length') || 0) > 10_000) return json({ error: 'Bad request.' }, 413);
-
-  let body: any = {};
-  try { body = await req.json(); } catch {}
+  const parsed = await readJsonBody(req, 10_000);
+  if (parsed.error) return json({ error: 'Bad request.' }, parsed.status);
+  const body: any = parsed.body;
   const invalid = validateSignup(body || {});
   if (invalid) return json({ error: invalid }, 400);
   const email = String(body.email).trim().toLowerCase();

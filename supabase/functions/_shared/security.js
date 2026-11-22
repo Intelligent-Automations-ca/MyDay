@@ -109,6 +109,44 @@ export function clientKey(headers) {
   return (ip || 'unknown').slice(0, 64);
 }
 
+/**
+ * Reads a JSON request body with a HARD byte cap, enforced while streaming.
+ * A Content-Length check alone is not enough: a chunked request has no
+ * Content-Length, so it must be counted as it arrives. Always resolves:
+ *   { body: object }                      (empty body, arrays and scalars -> {})
+ *   { error: 'too_large'|'bad_request', status: 413|400 }
+ */
+export async function readJsonBody(req, maxBytes) {
+  const declared = Number(req?.headers?.get?.('content-length') || 0);
+  if (declared > maxBytes) return { error: 'too_large', status: 413 };
+  let text = '';
+  try {
+    const reader = req.body?.getReader?.();
+    if (!reader) return { body: {} };
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch { /* already closed */ }
+        return { error: 'too_large', status: 413 };
+      }
+      chunks.push(value);
+    }
+    const all = new Uint8Array(total);
+    let o = 0;
+    for (const c of chunks) { all.set(c, o); o += c.length; }
+    text = new TextDecoder().decode(all);
+  } catch { return { error: 'bad_request', status: 400 }; }
+  if (!text.trim()) return { body: {} };
+  try {
+    const b = JSON.parse(text);
+    return { body: b && typeof b === 'object' && !Array.isArray(b) ? b : {} };
+  } catch { return { error: 'bad_request', status: 400 }; }
+}
+
 /** Basic sign-up input validation. Returns an error message or null. */
 export function validateSignup({ email, password, full_name }) {
   const e = String(email || '').trim().toLowerCase();

@@ -72,26 +72,26 @@ function LinkDevice({ onLinked }) {
   }
 
   return (
-    <div className="mkt ob">
+    <div className="ob">
       <div className="ob__top">
-        <a className="mkt-btn mkt-btn--link" href="/?home=1" onClick={forgetGuardianMode}><Icon name="back" size={20} /> Back</a>
-        <div className="mkt-brand" style={{ fontSize: 20 }}>
-          <span className="mkt-brand__mark" style={{ width: 30, height: 30 }}><Icon name="pulse" size={16} /></span>MyDay
+        <a className="ob-back" href="/?home=1" onClick={forgetGuardianMode}><Icon name="back" size={20} /> Back</a>
+        <div className="g-brand">
+          <span className="g-brand__mark"><Icon name="pulse" size={16} /></span>MyDay
         </div>
         <span style={{ width: 70 }} />
       </div>
       <div className="ob__body">
         <div className="ob__card">
           <h2 className="ob__q" style={{ marginBottom: 6 }}>Enter your code</h2>
-          <p style={{ color: 'var(--m-soft)', marginTop: 0, marginBottom: 18 }}>
+          <p className="muted">
             Ask the person you're helping to open MyDay, tap <b>Profile</b>, then <b>Invite a guardian</b>.
             They'll read you a 6-digit code. It lasts 15 minutes.
           </p>
 
 
-          <div className="ob-field">
-            <label htmlFor="g-name">Choose your name</label>
-            <input id="g-name" className="ob-input" value={name} onChange={(e) => setName(e.target.value)}
+          <div className="field">
+            <label className="field__label" htmlFor="g-name">Choose your name</label>
+            <input id="g-name" className="input" value={name} onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Sarah" maxLength={60} autoComplete="name" />
           </div>
 
@@ -234,8 +234,8 @@ function GuardianFrame({ children, onRefresh, refreshing, phase, pull, accountMo
   return (
     <div className="g-shell" {...(pull?.handlers || {})}>
       <header className="g-top">
-        <div className="mkt-brand" style={{ fontSize: 19 }}>
-          <span className="mkt-brand__mark" style={{ width: 28, height: 28 }}><Icon name="pulse" size={15} /></span>MyDay
+        <div className="g-brand">
+          <span className="g-brand__mark"><Icon name="pulse" size={16} /></span>MyDay
         </div>
         {accountMode && <a className="g-account-home" href="/">My day</a>}
         <button className="g-refresh" onClick={onRefresh} disabled={refreshing}
@@ -826,8 +826,8 @@ function GuardianSkeleton() {
   return (
     <div className="g-shell">
       <header className="g-top">
-        <div className="mkt-brand" style={{ fontSize: 19 }}>
-          <span className="mkt-brand__mark" style={{ width: 28, height: 28 }}><Icon name="pulse" size={15} /></span>MyDay
+        <div className="g-brand">
+          <span className="g-brand__mark"><Icon name="pulse" size={16} /></span>MyDay
         </div>
       </header>
       <main className="g-content" role="status" aria-label="Loading the dashboard">

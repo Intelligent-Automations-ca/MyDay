@@ -1,8 +1,8 @@
 /* =====================================================================
    Public account screens: Sign in, Forgot / Reset password, Onboarding
    (Get started), Guardian join (+ GuardianCodeEntry, GoogleButton).
-   Guardian.jsx's guest "Enter your code" page and App.jsx's reconnect
-   button reuse the same frame classes (.ob*, .mkt-btn*, .mkt-brand).
+   Guardian.jsx's guest "Enter your code" page reuses the same frame
+   classes (.ob*, .ob-back); .mkt-brand is the wordmark Landing uses.
 
    Layout: the grey grouped page, one centred column (max 440px), the app
    mark, a large title, then a white card holding labelled 52px inputs and
@@ -12,8 +12,6 @@
 
 /* ---------- page frame ---------- */
 .ob {
-  /* Guardian.jsx still writes style={{ color: 'var(--m-soft)' }} inline. */
-  --m-soft: var(--ink-soft);
   min-height: 100vh;
   min-height: 100dvh;
   display: flex; flex-direction: column;
@@ -34,16 +32,15 @@
 }
 
 /* Plain "‹ Back" control in the top bar: tertiary text button, 48px tall. */
-.ob-back,
-.mkt-btn--link {
+.ob-back {
   display: inline-flex; align-items: center; gap: 2px;
   min-height: var(--tap); padding: 0 var(--sp-3) 0 var(--sp-1);
   border: 0; border-radius: var(--r-ctl); background: none;
   color: var(--primary); font: inherit; font-size: var(--fs-body); font-weight: 600;
   text-decoration: none; cursor: pointer;
 }
-.ob-back:active, .mkt-btn--link:active { opacity: 0.6; }
-@media (hover: hover) { .ob-back:hover, .mkt-btn--link:hover { background: var(--primary-soft); } }
+.ob-back:active { opacity: 0.6; }
+@media (hover: hover) { .ob-back:hover { background: var(--primary-soft); } }
 
 /* ---------- the app mark ---------- */
 .ob__mark {
@@ -110,22 +107,9 @@
 /* ---------- fields (foundation .field / .input inside) ---------- */
 .ob__card .field:last-of-type { margin-bottom: 0; }
 .ob__card .field__label { font-size: 17px; }
-/* Legacy aliases for Guardian.jsx's guest page: same look as .field / .input. */
-.ob-field { margin-bottom: var(--sp-4); }
-.ob-field > label { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 600; color: var(--ink); }
-.ob-input {
-  width: 100%; min-height: var(--input-h); padding: 12px 14px;
-  font: inherit; font-size: var(--fs-body); line-height: 1.35; color: var(--ink);
-  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r-ctl);
-}
-.ob-input::placeholder { color: var(--ink-soft); opacity: 1; }
-.ob-input:focus { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--primary); }
-html[data-contrast='1'] .ob-input { border-width: 2.5px; }
-
 /* Password with a show / hide control inside the field. */
 .ob-passwrap { position: relative; }
-.ob-passwrap .input,
-.ob-passwrap .ob-input { padding-right: 60px; }
+.ob-passwrap .input { padding-right: 60px; }
 .ob-passwrap .eye {
   position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
   width: 48px; height: 48px; display: grid; place-items: center;
@@ -171,14 +155,6 @@ html:is([data-text='xlarge'], [data-text='huge']) .ob__actions--step > .btn--pri
 .ob__switch + .ob__switch { margin-top: 0; }
 @media (hover: hover) { .ob__switch :is(button, a):hover { text-decoration: underline; } }
 .ob__col > .ob__switch { margin-top: var(--sp-4); }
-
-/* App.jsx's "Try again" on the reconnect page. */
-.mkt-btn--primary {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: var(--tap-lg); padding: 0 var(--sp-5);
-  border: 0; border-radius: var(--r-ctl); background: var(--primary); color: var(--on-primary);
-  font: inherit; font-size: var(--fs-body); font-weight: 600; cursor: pointer;
-}
 
 /* ---------- "or" + Continue with Google ---------- */
 .ob-or {

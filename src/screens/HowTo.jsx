@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button } from '../components/ui.jsx';
+import { Button } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 
 // "How to use MyDay": the whole app explained one part at a time, for someone
@@ -127,10 +127,11 @@ export function HowToGuide() {
     <div className="stack">
       <p className="muted" style={{ margin: 0 }}>Tap any topic to see simple steps. You can’t break anything — every change can be undone.</p>
 
+      <div className="howto-list">
       {TOPICS.map((t, i) => {
         const isOpen = open === t.id;
         return (
-          <Card key={t.id} className={`howto${isOpen ? ' is-open' : ''}`}>
+          <section key={t.id} className={`howto${isOpen ? ' is-open' : ''}`}>
             <button type="button" className="howto__head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : t.id)}>
               <span className="howto__n">{i + 1}</span>
               <span className="howto__ic"><Icon name={t.icon} size={24} /></span>
@@ -146,9 +147,10 @@ export function HowToGuide() {
                 <Button icon="chevron" onClick={() => navigate(t.go, t.state ? { state: t.state } : undefined)}>{t.goLabel || 'Show me'}</Button>
               </div>
             )}
-          </Card>
+          </section>
         );
       })}
+      </div>
 
       <p className="muted" style={{ margin: 0 }}>
         MyDay keeps your medicines, visits and health notes in one simple place, reminds you when it

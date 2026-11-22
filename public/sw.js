@@ -1,6 +1,6 @@
 // MyDay service worker: offline app-shell + web-push handling.
 // Vite emits hashed asset filenames, so we cache at runtime rather than precache.
-const CACHE = 'myday-v20';
+const CACHE = 'myday-v21';
 // '/guardian' and its manifest are precached too: a guardian's installed app
 // starts there, and it has to open with no signal (they may be in a clinic
 // basement). The navigate handler below falls back to the cached index.html,
@@ -36,15 +36,20 @@ self.addEventListener('fetch', (e) => {
   // Never cache API traffic (it carries health data and auth headers): only
   // same-origin static files below are ever stored.
   if (url.origin !== location.origin) return;
-  if (url.origin === location.origin) {
-    e.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  // The service worker script itself is never stored by us.
+  if (url.pathname === '/sw.js') return;
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      // Only keep a complete, same-origin, successful response. Caching a 404,
+      // a 5xx or a redirect page would pin an error (or a captive-portal page)
+      // as the app's file until the next cache version.
+      if (res.ok && res.status === 200 && res.type === 'basic') {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => hit))
-    );
-  }
+      }
+      return res;
+    }).catch(() => hit))
+  );
 });
 
 // ---------- web push ----------

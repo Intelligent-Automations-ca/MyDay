@@ -1,0 +1,120 @@
+/* =====================================================================
+   Health tracker — "Apple Health calm" (docs/redesign/apple-calm-brief.md)
+
+   Owns: screens/Health.jsx (a card per measure with its newest value, the
+   Log forms, Trends & history). The tracker only shows what the person
+   entered: an empty day is a dashed slot, never a zero.
+
+   The global .mood / .mood-grid rules are shared with Home (which scopes its
+   own look under .today). The mood picker sheet here is scoped under .hmood.
+   ===================================================================== */
+
+.health { gap: var(--sp-6); }
+.health > [role='tabpanel'] { gap: var(--sp-4); }
+.hsec {
+  margin: 0 var(--sp-4); font-size: var(--fs-subhead); font-weight: 600; letter-spacing: 0.01em; color: var(--ink-soft);
+}
+.hnote { margin: 0 var(--sp-1); display: flex; gap: var(--sp-3); align-items: flex-start; font-size: var(--fs-subhead); line-height: 1.45; color: var(--ink-soft); }
+.hnote svg { flex: none; margin-top: 2px; }
+.hunit { margin: -4px 0 var(--sp-3); font-size: var(--fs-subhead); }
+.hpair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
+html[data-text='xlarge'] .hpair, html[data-text='huge'] .hpair { grid-template-columns: 1fr; }
+.health .field, .health .input--select { display: block; width: 100%; }
+
+/* ---------- one card per measurement ---------- */
+.hgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (min-width: 768px) { .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 339px) { .hgrid { grid-template-columns: 1fr; } }
+html[data-text='xlarge'] .hgrid, html[data-text='huge'] .hgrid { grid-template-columns: 1fr; }
+.hcard2 {
+  min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.hcard2__ic {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--primary-soft); color: var(--primary-text);
+}
+.hcard2__main { flex: 1; min-width: 0; }
+.hcard2__t { margin: 0; font-size: var(--fs-subhead); line-height: 1.3; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+.hcard2__v { margin: 2px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; }
+.hcard2__none { font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; color: var(--ink-soft); }
+.hcard2__when { margin: 4px 0 0; font-size: var(--fs-footnote); line-height: 1.3; color: var(--ink-soft); }
+.hcard2__log {
+  align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-ctl);
+  background: var(--primary-soft); color: var(--primary-text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+}
+.hcard2__log:active { transform: scale(0.98); }
+.hcard2__log:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .hcard2__log:hover { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); } }
+html[data-contrast='1'] .hcard2__log { box-shadow: inset 0 0 0 2px var(--primary); }
+
+/* ---------- trends ---------- */
+.htrend { padding: var(--sp-5); }
+.htrend__t { margin: 0; font-size: var(--fs-title-2); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.htrend__sub { margin: 2px 0 var(--sp-4); font-size: var(--fs-subhead); line-height: 1.4; color: var(--ink-soft); }
+.htrend__key, .htrend__avg { margin: var(--sp-3) 0 0; font-size: var(--fs-subhead); line-height: 1.4; color: var(--ink-soft); }
+.htrend__avg b { color: var(--ink); }
+.htrend__empty p { margin: 0 0 var(--sp-3); font-size: var(--fs-body); color: var(--ink-soft); }
+
+.bars { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 6px; height: 210px; }
+.bars__col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bars__v {
+  flex: none; min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center;
+  font-size: var(--fs-footnote); font-weight: 600; line-height: 1.15; text-align: center; color: var(--ink); overflow-wrap: anywhere;
+}
+.bars__track { flex: 1; width: 100%; max-width: 44px; display: flex; align-items: flex-end; border-radius: 8px; background: var(--surface-2); }
+.bars__fill { width: 100%; border-radius: 8px; background: var(--primary); }
+/* No entry: a dashed, empty slot, so it never looks like a bar of zero. */
+.bars__col.is-empty .bars__track { background: none; border: 1.5px dashed var(--line-strong); }
+.bars__col.is-empty .bars__v { color: var(--ink-soft); font-weight: 400; }
+.bars__d { font-size: var(--fs-footnote); line-height: 1.2; color: var(--ink-soft); }
+.bars--30 { gap: 2px; }
+.bars--30 .bars__v { display: none; }
+.bars--30 .bars__d { font-size: var(--fs-footnote); }
+.bars--30 .bars__col:not(:nth-child(5n+1)) .bars__d { visibility: hidden; }
+@media (max-width: 359px) { .bars { gap: 3px; } }
+
+/* ---------- the entries, one grouped card ---------- */
+.hlog {
+  list-style: none; margin: 0; padding: 0; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r-card);
+}
+.hlog__row { position: relative; display: flex; align-items: center; gap: 2px; min-height: var(--row-h); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); }
+.hlog__row + .hlog__row::before { content: ''; position: absolute; top: 0; left: var(--sp-4); right: 0; height: 1px; background: var(--line); }
+.hlog__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hlog__v { font-size: var(--fs-headline); line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.hlog__when, .hlog__note { font-size: var(--fs-subhead); line-height: 1.35; color: var(--ink-soft); overflow-wrap: anywhere; }
+.hlog__none { margin: 0; padding: var(--sp-4); font-size: var(--fs-body); color: var(--ink-soft); background: var(--surface); border-radius: var(--r-card); }
+.hlog__row .icon-btn { width: var(--tap); height: var(--tap); min-width: var(--tap); min-height: var(--tap); color: var(--primary-text); }
+
+/* ---------- the mood picker sheet (scoped: Home owns the global .mood) ---------- */
+.hmood.mood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.hmood .mood {
+  --mood: var(--primary-text);
+  min-height: 88px; padding: var(--sp-3) 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: 16px; background: var(--surface-2); color: var(--ink); box-shadow: none;
+  font: inherit; font-size: var(--fs-subhead); font-weight: 600; line-height: 1.2; cursor: pointer;
+}
+.hmood .mood:active:not(:disabled) { transform: scale(0.97); }
+.hmood .mood:disabled { cursor: progress; }
+.hmood .mood .mood__ic { width: 32px; height: 32px; display: grid; place-items: center; background: none; color: var(--mood); filter: none; }
+.hmood .mood .mood__ic svg { width: 28px; height: 28px; stroke-width: 2; }
+.hmood .mood--great { --mood: var(--success); }
+.hmood .mood--good { --mood: var(--primary-text); }
+.hmood .mood--okay { --mood: var(--ink-soft); }
+.hmood .mood--tired { --mood: var(--violet); }
+.hmood .mood--unwell, .hmood .mood--pain { --mood: var(--warning); }
+.hmood .mood.is-on { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+@media (hover: hover) { .hmood .mood:not(:disabled):not(.is-on):hover { background: var(--surface-3); } }
+@media (max-width: 340px) { .hmood.mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-text='huge'] .hmood.mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-contrast='1'] .hmood .mood { box-shadow: inset 0 0 0 2px var(--line); }
+html[data-contrast='1'] .hmood .mood.is-on { box-shadow: inset 0 0 0 3px var(--primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hcard2__log { transition: none; }
+  .hcard2__log:active, .hmood .mood:active:not(:disabled) { transform: none; }
+}
+html[data-motion='calm'] .hcard2__log { transition: none; }

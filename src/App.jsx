@@ -50,7 +50,7 @@ function Root() {
       <main className="content" aria-labelledby="reconnect-title">
         <h1 id="reconnect-title">Let’s reconnect</h1>
         <p role="status">{sessionError}</p>
-        <button type="button" className="mkt-btn mkt-btn--primary" onClick={retrySession}>Try again</button>
+        <button type="button" className="btn btn--primary" onClick={retrySession}>Try again</button>
       </main>
     );
   }

@@ -58,6 +58,7 @@ export function AppProvider({ children }) {
         if (error) setLoading(false);
       },
       onRecovery: setRecovery,
+      onSignedOut: () => { clearPrivateDeviceData(); },
     });
     sessionWatcher.current = watcher;
     return () => { watcher.unsubscribe(); sessionWatcher.current = null; };

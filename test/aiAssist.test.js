@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { transform } from 'esbuild';
-import * as safety from '../supabase/functions/_shared/chatSafety.js';
+import * as chatSafety from '../supabase/functions/_shared/chatSafety.js';
+import { corsHeaders, readJsonBody } from '../supabase/functions/_shared/security.js';
+const safety = { ...chatSafety, corsHeaders, readJsonBody };
 const { CHAT_BOUNDARY, MEDICINE_BOUNDARY, MEDICINE_DISCLAIMER } = safety;
 import { CHAT_UNAVAILABLE } from '../src/lib/aiErrors.js';
 
@@ -16,7 +18,7 @@ function setup({ configured = true, gemini = false, status = 200, result = { rep
   const calls = [];
   const urls = [];
   const deno = { env: { get: (key) => key === 'OPENAI_API_KEY' ? (configured ? 'synthetic-test-key' : '') : key === 'GEMINI_API_KEY' ? (gemini && configured ? 'synthetic-gemini-key' : '') : key === 'OPENAI_MODEL' || key === 'GEMINI_MODEL' ? '' : 'synthetic' }, serve: (fn) => { handler = fn; } };
-  const shared = ['CHAT_BOUNDARY', 'clinicalRequest', 'safeChatResult', 'urgentChatResult', 'MEDICINE_BOUNDARY', 'MEDICINE_DISCLAIMER', 'dosingRequest', 'safeMedicineResult'];
+  const shared = ['CHAT_BOUNDARY', 'clinicalRequest', 'safeChatResult', 'urgentChatResult', 'MEDICINE_BOUNDARY', 'MEDICINE_DISCLAIMER', 'dosingRequest', 'safeMedicineResult', 'corsHeaders', 'readJsonBody'];
   new Function('createClient', 'Deno', 'fetch', ...shared, code)(
     () => ({ auth: { getUser: async () => ({ data: { user: { id: 'synthetic-user' } } }) } }), deno,
     async (url, options) => {
