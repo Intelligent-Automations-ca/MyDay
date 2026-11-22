@@ -1,4 +1,4 @@
-// Appearance options. Each theme id maps to a [data-theme] block in solid.css;
+// Appearance options. Each theme id maps to a [data-theme] block in src/styles/tokens.css;
 // the swatch colors here are just for the picker preview. Nine light themes,
 // each checked for contrast (text at least 12:1 on its background, white at
 // least 5.5:1 on its buttons), plus Dark and High contrast. "light" is the
