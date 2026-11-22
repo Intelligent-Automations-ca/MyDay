@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openApp } from './harness.js';
+import { openApp, BASE } from './harness.js';
 
 test('a morning completion survives reopening and evening has its own dose', async ({ browser }) => {
   const { page, mock, context } = await openApp(browser, { path: '/medication' });
@@ -79,7 +79,7 @@ test('guardian can choose every delay, save a set time, and filter history by da
     };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) });
   });
-  await page.goto('http://localhost:4173/guardian');
+  await page.goto(`${BASE}/guardian`);
   await page.getByRole('button', { name: 'Check on Test patient' }).click();
   const delay = page.getByLabel('How long after the dose is due?');
   for (const minutes of [15, 30, 45, 60]) {
@@ -119,7 +119,7 @@ test('a signed-in guardian tapping "Set up medication alerts" stays on the dashb
       };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) });
   });
-  await page.goto('http://localhost:4173/guardian');
+  await page.goto(`${BASE}/guardian`);
   await page.getByRole('button', { name: 'Check on Test patient' }).click();
   await page.getByRole('button', { name: 'Set up medication alerts' }).click();
   await page.waitForTimeout(400);
