@@ -39,6 +39,21 @@ test('Quick settings changes text size and never claims alerts work', async ({ b
   await context.close();
 });
 
+test('Quick settings tiles: the Screen tile cycles mode in words, the status line shows a count, shortcuts go places', async ({ browser }) => {
+  const { page, context } = await openApp(browser);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Quick settings' });
+  // A dose count and connection state, never a medicine name.
+  await expect(panel.locator('.qs__who-role')).toHaveText(/(dose|All done|My profile|Not connected)/);
+  const screen = panel.getByRole('button', { name: /^Screen: / });
+  const before = await screen.getAttribute('aria-label');
+  await screen.click();
+  await expect(screen).not.toHaveAttribute('aria-label', before);
+  await panel.getByRole('button', { name: 'Add medicine' }).click();
+  await expect(page).toHaveURL(/\/medication$/);
+  await context.close();
+});
+
 test('Quick settings fits a 320px phone at the largest text without sideways scrolling', async ({ browser }) => {
   const { page, context } = await openApp(browser, { width: 320, height: 568, text: 'huge' });
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

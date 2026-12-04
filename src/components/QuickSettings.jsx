@@ -6,7 +6,10 @@ import { Avatar } from './ui.jsx';
 import { useDialog } from '../hooks/useDialog.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
-import { TEXT_SIZES } from '../lib/appearance.js';
+import { TEXT_SIZES, modeOf, nextMode, themeForMode } from '../lib/appearance.js';
+import { todaysDoses } from '../lib/db.js';
+import { summarise } from '../lib/doseState.js';
+import { useOnline } from '../hooks/useOnline.js';
 import { deliveryStatus } from '../lib/notifications.js';
 import { pushSupported } from '../lib/push.js';
 import { platformTag } from '../lib/guardian.js';
@@ -43,15 +46,70 @@ function useSubscribed() {
   return subscribed;
 }
 
-// Quick settings: a panel that drops from the top Settings button. The things
-// people change most (text size), the one status they must not be wrong about
-// (phone alerts), and the way into everything else. No health details here.
+// The Mode tile names the mode in words, so nobody has to read an icon.
+// "System" is the stored id; people see "Match phone".
+const MODE_UI = {
+  system: { word: 'Match phone', icon: 'monitor' },
+  light: { word: 'Light', icon: 'sun' },
+  dark: { word: 'Dark', icon: 'moon' },
+};
+export function modeTile(theme) {
+  const mode = modeOf(theme);
+  return { mode, ...MODE_UI[mode], next: MODE_UI[nextMode(theme)].word };
+}
+
+// The short line under the person's name: how the day is going and whether
+// this device is online. `day` is summarise() output, or null while loading or
+// when today's doses could not be read. Counts only: never a medicine name,
+// because this panel can be seen over someone's shoulder.
+export function dayStatus(day, online) {
+  const net = online ? 'Online' : 'Not connected';
+  // No medicine today: no dose line. Only a lost connection is worth a word.
+  if (!day || day.total === 0) return online ? '' : net;
+  const doses = (n) => `${n} dose${n === 1 ? '' : 's'}`;
+  let line;
+  if (day.overdue > 0) line = `${doses(day.overdue)} overdue`;
+  else if (day.allTaken || day.toTake === 0) line = 'All done for today';
+  else line = `${doses(day.toTake)} left today`;
+  return `${line} · ${net}`;
+}
+
+// Today's doses, summarised. null until loaded, and stays null if loading
+// fails (offline, signed out) so the panel simply leaves the count out.
+function useToday(windowMinutes) {
+  const [day, setDay] = useState(null);
+  useEffect(() => {
+    let live = true;
+    todaysDoses().then((d) => { if (live) setDay(summarise(d, { windowMinutes })); }).catch(() => {});
+    return () => { live = false; };
+  }, [windowMinutes]);
+  return day;
+}
+
+function Tile({ icon, title, sub, tone, onClick, label }) {
+  return (
+    <li>
+      <button type="button" className={`qs__tile${tone ? ` qs__tile--${tone}` : ''}`} onClick={onClick} aria-label={label}>
+        <span className="qs__tile-ic" aria-hidden="true"><Icon name={icon} size={26} /></span>
+        <span className="qs__tile-t">{title}</span>
+        {sub && <span className="qs__tile-sub">{sub}</span>}
+      </button>
+    </li>
+  );
+}
+
+// Quick settings: a panel that drops from the top Settings button. Text size
+// (changed most), a grid of big labelled tiles for the next most common
+// things, and the way into everything else. The only health detail is a dose
+// count; no medicine names.
 export function QuickSettings({ onClose }) {
   const ref = useRef(null);
   const navigate = useNavigate();
-  const { profile, textSize, setTextSize } = useApp();
+  const { profile, textSize, setTextSize, theme, setTheme } = useApp();
   const { installed } = useInstallPrompt();
   const subscribed = useSubscribed();
+  const online = useOnline();
+  const day = useToday(profile?.alert_window_minutes ?? 60);
   const [watching, setWatching] = useState([]);
   useDialog(ref, { onEscape: onClose });
   useEffect(() => { listAccountGuardians().then((w) => setWatching(w || [])).catch(() => {}); }, []);
@@ -63,6 +121,9 @@ export function QuickSettings({ onClose }) {
     permission: typeof Notification !== 'undefined' ? Notification.permission : 'default',
     installed, platform: platformTag(), subscribed,
   });
+  const mode = modeTile(theme);
+  const status = dayStatus(day, online);
+  const hasMeds = !!day && day.total > 0;
   const firstName = (profile?.full_name || 'You').split(' ')[0];
 
   return createPortal(
@@ -75,13 +136,16 @@ export function QuickSettings({ onClose }) {
           </button>
         </div>
 
-        <div className="qs__who">
+        <button type="button" className="qs__who"
+          onClick={() => (hasMeds ? go('/medication') : go('/profile', { editProfile: true }))}
+          aria-label={`${firstName}${status ? `. ${status}` : ''}. Open ${hasMeds ? 'Medication' : 'my profile'}`}>
           <Avatar name={profile?.full_name} color={profile?.avatar_color} size={44} src={profile?.avatar_url} />
           <span className="qs__who-main">
             <span className="qs__who-name" translate="no">{firstName}</span>
-            <span className="qs__who-role">My profile</span>
+            <span className={`qs__who-role${online ? '' : ' qs__who-role--off'}`}>{status || 'My profile'}</span>
           </span>
-        </div>
+          <Icon name="chevron" size={20} />
+        </button>
 
         <div className="qs__group" role="group" aria-labelledby="qs-text">
           <h3 className="qs__label" id="qs-text">Text size</h3>
@@ -94,32 +158,29 @@ export function QuickSettings({ onClose }) {
           </div>
         </div>
 
-        <div className="qs__alerts">
-          <span className="qs__ic" aria-hidden="true"><Icon name="bell" size={24} /></span>
-          <span className="qs__alerts-main">
-            <span className="qs__alerts-t">Phone alerts</span>
-            <span className={`qs__status qs__status--${alerts.tone}`}>
-              <Icon name={alerts.tone === 'ok' ? 'check' : alerts.tone === 'warn' ? 'alert' : 'clock'} size={16} stroke={2.6} /> {alerts.label}
-            </span>
-          </span>
-          <button type="button" className="qs__setup" aria-label={`${alerts.action}: phone alerts, ${alerts.label}`}
-            onClick={() => go('/profile', { open: 'alerts' })}>{alerts.action}</button>
-        </div>
+        <ul className="qs__grid">
+          <Tile icon={mode.icon} title={mode.word} sub="Screen"
+            label={`Screen: ${mode.word}. Tap for ${mode.next}`}
+            onClick={() => setTheme(themeForMode(nextMode(theme), theme))} />
+          <Tile icon="bell" title="Alerts" tone={alerts.tone}
+            sub={alerts.tone === 'ok' ? '✓ On' : alerts.label}
+            label={`Phone alerts: ${alerts.label}. ${alerts.action}`}
+            onClick={() => go('/profile', { open: 'alerts' })} />
+          <Tile icon="plus" title="Add medicine" onClick={() => go('/medication', { add: 'med' })} />
+          <Tile icon="chat" title="Ask about a medicine" onClick={() => go('/medication/ask')} />
+          <Tile icon="help" title="Help" onClick={() => go('/help')} />
+          <Tile icon="user" title="Edit profile" onClick={() => go('/profile', { editProfile: true })} />
+        </ul>
 
-        <ul className="qs__links">
-          <li>
-            <button type="button" className="qs__link" onClick={() => go('/profile', { editProfile: true })}>
-              <Icon name="user" size={24} /> <span>Edit profile</span> <Icon name="chevron" size={20} />
-            </button>
-          </li>
-          {watching.length > 0 && (
+        {watching.length > 0 && (
+          <ul className="qs__links">
             <li>
               <button type="button" className="qs__link" onClick={() => go('/guardian')}>
                 <Icon name="users" size={24} /> <span>Caregiver dashboard</span> <Icon name="chevron" size={20} />
               </button>
             </li>
-          )}
-        </ul>
+          </ul>
+        )}
 
         <button type="button" className="qs__all" onClick={() => go('/profile')}>
           <Icon name="gear" size={22} /> All settings

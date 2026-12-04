@@ -5,6 +5,7 @@ import { Icon } from './Icon.jsx';
 import { QuickSettings } from './QuickSettings.jsx';
 import { DueAlarm } from './DueAlarm.jsx';
 import { useApp } from '../context/AppContext.jsx';
+import { useOnline } from '../hooks/useOnline.js';
 
 const TITLES = {
   '/': 'MyDay',
@@ -200,18 +201,6 @@ function AddMenu({ anchor, onPick, onClose }) {
       </div>
     </>
   );
-}
-
-function useOnline() {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
-  }, []);
-  return online;
 }
 
 // Soft colour fields drifting slowly behind the glass. Purely decorative, so
