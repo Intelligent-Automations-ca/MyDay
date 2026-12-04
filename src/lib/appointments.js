@@ -164,6 +164,75 @@ export function buildIcs(appt, { now = new Date() } = {}) {
   return lines.join('\r\n');
 }
 
+// ---------- "Add to calendar" links (Google, Outlook) ----------
+// Pure URL builders: the screen only has to open the result. Same title,
+// location, notes and one-hour default as buildIcs, and the same FLOATING
+// local times (no Z) so the event lands at 10:30 wherever the person is.
+
+/** The words that go in a calendar entry, shared by every link below. */
+function calendarFields(appt) {
+  const title = appt.doctor_name || appt.reason || 'Appointment';
+  const details = [
+    appt.reason && appt.doctor_name ? appt.reason : '',
+    appt.notes ? `Notes: ${appt.notes}` : '',
+  ].filter(Boolean).join('\n');
+  return { title, details, location: appt.location || '' };
+}
+
+/** `YYYY-MM-DD` of the day after `isoDate`. */
+function nextIsoDay(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const end = new Date(y, m - 1, d + 1);
+  return `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`;
+}
+
+/** `YYYY-MM-DDTHH:MM:SS`, one hour after the start (rolls past midnight). */
+function addHourIso(isoDate, time) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const end = new Date(y, m - 1, d, hh + 1, mm);
+  return `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`
+    + `T${pad(end.getHours())}:${pad(end.getMinutes())}:00`;
+}
+
+/** Google Calendar "add event" page, prefilled. Null without a date. */
+export function googleCalendarUrl(appt) {
+  if (!appt?.appt_date) return null;
+  const { title, details, location } = calendarFields(appt);
+  const start = icsLocal(appt.appt_date, appt.appt_time);
+  // All-day: DATE/DATE+1 (exclusive end). Timed: floating local, 1 hour.
+  const end = appt.appt_time ? addHour(appt.appt_date, appt.appt_time) : nextDay(appt.appt_date);
+  const q = [['action', 'TEMPLATE'], ['text', title], ['dates', `${start}/${end}`]];
+  if (details) q.push(['details', details]);
+  if (location) q.push(['location', location]);
+  return `https://calendar.google.com/calendar/render?${q.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
+}
+
+/** Outlook.com "add event" page, prefilled. Null without a date. */
+export function outlookCalendarUrl(appt) {
+  if (!appt?.appt_date) return null;
+  const { title, details, location } = calendarFields(appt);
+  const allDay = !appt.appt_time;
+  const startdt = allDay ? appt.appt_date : `${appt.appt_date}T${appt.appt_time.slice(0, 5)}:00`;
+  const enddt = allDay ? nextIsoDay(appt.appt_date) : addHourIso(appt.appt_date, appt.appt_time);
+  const q = [
+    ['path', '/calendar/action/compose'], ['rru', 'addevent'], ['subject', title],
+    ['startdt', startdt], ['enddt', enddt], ['allday', allDay ? 'true' : 'false'],
+  ];
+  if (details) q.push(['body', details]);
+  if (location) q.push(['location', location]);
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${q.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
+}
+
+/** Apple devices (iPhone, iPad, Mac) get Apple Calendar listed first. */
+export function isApplePlatform(nav = typeof navigator !== 'undefined' ? navigator : {}) {
+  const ua = String(nav.userAgent || '');
+  const platform = String(nav.platform || '');
+  // iPadOS reports "MacIntel" but has touch points; a real Mac has none.
+  return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua) || /^(Mac|iP)/.test(platform)
+    || (platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
+}
+
 /** Filename a person will recognise in their downloads. */
 export function icsFilename(appt) {
   const name = (appt?.doctor_name || appt?.reason || 'appointment')

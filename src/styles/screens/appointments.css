@@ -138,3 +138,25 @@ html[data-contrast='1'] .vlist { border: 2px solid var(--ink); }
 }
 html[data-motion='calm'] .vquick__b,
 html[data-motion='calm'] .appt__act { transition: none; }
+
+/* "Add to calendar" chooser: an action-sheet list of big rows. */
+.calpick { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); }
+.calpick__row {
+  width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--r-ctl); cursor: pointer; text-align: left;
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-body);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.calpick__row:active { transform: scale(0.98); }
+.calpick__row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.calpick__ic {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 12px; background: var(--primary-soft); color: var(--primary-text);
+}
+.calpick__txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.calpick__txt b { font-weight: 700; }
+.calpick__txt small { color: var(--ink-soft); font-size: var(--fs-subhead); }
+.calpick__go { flex: none; color: var(--ink-soft); }
+html[data-contrast='1'] .calpick__row { box-shadow: inset 0 0 0 2px var(--ink); }
+@media (prefers-reduced-motion: reduce) { .calpick__row { transition: none; } .calpick__row:active { transform: none; } }
+html[data-motion='calm'] .calpick__row { transition: none; }

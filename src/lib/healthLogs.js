@@ -207,6 +207,130 @@ export function dailySeries(rows, kind, { endIso, days = 7, dayOf, unit } = {}) 
   return { points: list, otherUnit, daysWithData: list.filter((p) => p.value != null).length };
 }
 
+// ---------- charts: Day / Week / Month / Year ----------
+export const RANGES = [
+  { id: 'day', label: 'Day', unitName: 'hour' },
+  { id: 'week', label: 'Week', unitName: 'day' },
+  { id: 'month', label: 'Month', unitName: 'day' },
+  { id: 'year', label: 'Year', unitName: 'month' },
+];
+// How each measurement is drawn. Totals are bars from zero; blood pressure is
+// a bar floating from the lower number to the upper one; single readings are
+// dots, joined only between neighbours that both have a reading.
+export const chartShape = (kind) => (kind === 'sleep' || kind === 'water' ? 'bar' : kind === 'blood_pressure' ? 'range' : 'line');
+const isTotal = (kind) => kind === 'sleep' || kind === 'water';
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+
+/**
+ * Buckets for one chart. Never fills a gap: a bucket with no reading has
+ * value null. Year buckets are the average of the days logged that month.
+ *   bucket: { key, value, value2, low, high, count }  (low/high: blood pressure)
+ *   summary: { label, value, value2 } for the header, from the same readings.
+ */
+export function chartSeries(rows, kind, { range = 'week', endIso, dayOf, hourOf, unit } = {}) {
+  const shape = chartShape(kind);
+  const finish = (b) => {
+    if (shape === 'range' && b.value != null) { b.low ??= b.value2; b.high ??= b.value; }
+    return b;
+  };
+
+  if (range === 'day') {
+    const buckets = Array.from({ length: 24 }, (_, h) => ({ key: `${endIso}T${String(h).padStart(2, '0')}`, value: null, value2: null, count: 0 }));
+    let otherUnit = 0;
+    const sorted = (rows || []).filter((r) => r?.kind === kind && dayOf(r.logged_at) === endIso)
+      .sort((a, b) => new Date(a.logged_at) - new Date(b.logged_at));
+    for (const r of sorted) {
+      if (kind === 'water' && r.unit !== (unit || 'glass')) { otherUnit += 1; continue; }
+      const b = buckets[hourOf(r.logged_at)];
+      if (isTotal(kind)) b.value = round1((b.value || 0) + Number(r.value));
+      else { b.value = Number(r.value); b.value2 = r.value2 == null ? null : Number(r.value2); }
+      b.count += 1;
+    }
+    buckets.forEach(finish);
+    const got = buckets.filter((b) => b.value != null);
+    const summary = isTotal(kind)
+      ? { label: 'Total', value: got.length ? round1(got.reduce((a, b) => a + b.value, 0)) : null, value2: null }
+      : { label: 'Average', value: got.length ? round1(avg(got.map((b) => b.value))) : null, value2: got.length && kind === 'blood_pressure' ? Math.round(avg(got.map((b) => b.value2))) : null };
+    if (kind === 'blood_pressure' && summary.value != null) summary.value = Math.round(summary.value);
+    return { buckets, summary, otherUnit, withData: got.length, daysWithData: got.length ? 1 : 0, totalDays: 1 };
+  }
+
+  // Week, month and year all start from one point per day.
+  const end = new Date(`${endIso}T12:00:00`);
+  let days = range === 'month' ? 30 : 7;
+  if (range === 'year') {
+    const first = new Date(end.getFullYear(), end.getMonth() - 11, 1, 12);
+    days = Math.round((end - first) / 86400000) + 1;
+  }
+  const daily = dailySeries(rows, kind, { endIso, days, dayOf, unit });
+  const logged = daily.points.filter((p) => p.value != null);
+  let buckets;
+  if (range === 'year') {
+    buckets = [];
+    for (let i = 11; i >= 0; i--) {
+      const m = new Date(end.getFullYear(), end.getMonth() - i, 1, 12);
+      const key = iso(m).slice(0, 7);
+      const inMonth = logged.filter((p) => p.day.startsWith(key));
+      const b = { key, value: null, value2: null, count: inMonth.length };
+      if (inMonth.length) {
+        b.value = round1(avg(inMonth.map((p) => p.value)));
+        if (kind === 'blood_pressure') {
+          b.value = Math.round(b.value);
+          b.value2 = Math.round(avg(inMonth.map((p) => p.value2)));
+          b.low = Math.min(...inMonth.map((p) => p.value2));
+          b.high = Math.max(...inMonth.map((p) => p.value));
+        }
+      }
+      buckets.push(finish(b));
+    }
+  } else {
+    buckets = daily.points.map((p) => finish({ key: p.day, value: p.value, value2: p.value2, count: p.count }));
+  }
+  const summary = {
+    label: isTotal(kind) ? 'Daily average' : 'Average',
+    value: logged.length ? round1(avg(logged.map((p) => p.value))) : null,
+    value2: logged.length && kind === 'blood_pressure' ? Math.round(avg(logged.map((p) => p.value2))) : null,
+  };
+  if (kind === 'blood_pressure' && summary.value != null) summary.value = Math.round(summary.value);
+  return {
+    buckets, summary, otherUnit: daily.otherUnit,
+    withData: buckets.filter((b) => b.value != null).length,
+    daysWithData: daily.daysWithData, totalDays: days,
+  };
+}
+
+/**
+ * Gridline values for a chart axis: a few round numbers, ascending, whose
+ * first and last values cover every value from `min` to `max`. The chart
+ * uses the first and last tick as the bottom and top of the plot.
+ * @param {number} min  smallest value to show (0 for bar charts)
+ * @param {number} max  largest value to show
+ * @param {number} [count=4] roughly how many lines to aim for
+ * @returns {number[]}
+ */
+export function niceTicks(min, max, count = 4) {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
+  if (min > max) [min, max] = [max, min];
+  // One reading (or all the same): open a small window around it, so the
+  // step is never zero and the point sits mid-chart, not on an edge.
+  if (min === max) {
+    const pad = Math.abs(min) * 0.1 || 1;
+    min = min === 0 ? 0 : min - pad; max += pad;
+  }
+  // Round the raw step up to 1, 2, 2.5 or 5 × a power of ten.
+  const raw = (max - min) / Math.max(1, count);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const clean = (n) => Number(n.toFixed(6)); // 0.1 + 0.2 is not 0.3 in floats
+  const ticks = [];
+  for (let t = Math.floor(min / step) * step; ; t += step) {
+    ticks.push(clean(t));
+    if (t >= max - step * 1e-9) break;
+  }
+  return ticks;
+}
+
 /** Plain average of the days that have a reading; null when none do. */
 export function averageOf(points) {
   const vals = (points || []).map((p) => p.value).filter((v) => v != null);

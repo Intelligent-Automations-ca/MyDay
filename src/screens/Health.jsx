@@ -6,11 +6,12 @@ import { useAsync } from '../hooks/useAsync.js';
 import { Card, Button, Modal, Field, Input, Textarea, SegmentedControl, SkeletonCard } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { listHealthLogs, saveHealthLog, deleteHealthLog, listDiary, saveDiary } from '../lib/db.js';
-import { KINDS, kindInfo, validateLog, formatLog, latestByKind, waterForDay, dailySeries, averageOf, sleepWords, kgToLb } from '../lib/healthLogs.js';
+import { KINDS, kindInfo, validateLog, formatLog, latestByKind, waterForDay, chartSeries, chartShape, niceTicks, RANGES, sleepWords, kgToLb } from '../lib/healthLogs.js';
 import { MOODS, todaysMood } from '../lib/homeWidgets.js';
 import { localDateStr, prettyClock, prettyDate } from '../lib/format.js';
 
 const dayOf = (iso) => localDateStr(undefined, new Date(iso));
+const hourOf = (iso) => new Date(iso).getHours();
 // "Today, 9:10 AM" / "Yesterday, 9:10 AM" / "Sat, Nov 7, 9:10 AM"
 function whenWords(iso) {
   const d = new Date(iso);
@@ -39,8 +40,8 @@ export default function Health() {
   const [moodOpen, setMoodOpen] = useState(false);
   const weightUnit = profile?.weight_unit === 'lb' ? 'lb' : 'kg';
   const { data, loading, error, reload } = useAsync(async () => {
-    const from = new Date(); from.setDate(from.getDate() - 92);
-    const [logs, diary] = await Promise.all([listHealthLogs({ fromIso: from.toISOString() }), listDiary(40).catch(() => [])]);
+    const from = new Date(); from.setDate(from.getDate() - 372); // a full Year chart, back to the 1st of the month
+    const [logs, diary] = await Promise.all([listHealthLogs({ fromIso: from.toISOString(), limit: 5000 }), listDiary(40).catch(() => [])]);
     return { logs, diary };
   }, []);
 
@@ -316,35 +317,26 @@ function MoodPicker({ current, onClose, onSaved }) {
   );
 }
 
-// Trends: one measurement at a time, one bar per day. A day with no entry is
-// an empty slot labelled "No entry" — never a zero-height bar that reads as
-// a value. Every bar's number is written out, so the chart is not needed to
-// read it, and the full list below can be corrected or deleted.
+// Trends: one measurement at a time, as a chart over a Day, Week, Month or
+// Year. A bucket with no entry draws nothing — never a zero-height bar that
+// reads as a value — and the full list below can be corrected or deleted.
 function Trends({ logs, weightUnit, onEdit, onDelete, onLog }) {
   const [kind, setKind] = useState('sleep');
-  const [days, setDays] = useState(7);
+  const [range, setRange] = useState('week');
   const k = kindInfo(kind);
   const today = localDateStr();
   const waterUnit = useMemo(() => {
     const w = logs.filter((r) => r.kind === 'water');
     return w.filter((r) => r.unit === 'ml').length > w.length / 2 ? 'ml' : 'glass';
   }, [logs]);
-  const series = dailySeries(logs, kind, { endIso: today, days, dayOf, unit: waterUnit });
-  const max = Math.max(1, ...series.points.map((p) => p.value || 0));
+  const series = chartSeries(logs, kind, { range, endIso: today, dayOf, hourOf, unit: waterUnit });
   const rows = logs.filter((r) => r.kind === kind).slice(0, 60);
-  const label = (p) => {
-    if (p.value == null) return null;
-    if (kind === 'sleep') return sleepWords(p.value);
-    if (kind === 'water') return waterUnit === 'ml' ? `${p.value} ml` : `${p.value}`;
-    if (kind === 'blood_pressure') return `${p.value}/${p.value2}`;
-    if (kind === 'weight') return weightUnit === 'lb' ? `${kgToLb(p.value)}` : `${p.value}`;
-    return `${p.value}`;
-  };
-  const unitWords = kind === 'sleep' ? 'time asleep, total per day'
-    : kind === 'water' ? `${waterUnit === 'ml' ? 'millilitres' : 'glasses'}, total per day`
-      : kind === 'blood_pressure' ? 'mmHg, last reading of the day'
-        : kind === 'weight' ? `${weightUnit}, last reading of the day` : 'beats per minute, last reading of the day';
-  const avg = kind === 'sleep' ? averageOf(series.points) : null;
+  const unitWords = kind === 'sleep' ? 'Time asleep'
+    : kind === 'water' ? (waterUnit === 'ml' ? 'Millilitres' : 'Glasses')
+      : kind === 'blood_pressure' ? 'mmHg' : kind === 'weight' ? weightUnit : 'Beats per minute';
+  const loggedWords = range === 'day'
+    ? `${series.buckets.reduce((a, b) => a + b.count, 0)} logged today`
+    : `Logged on ${series.daysWithData} of ${series.totalDays} days`;
 
   return (
     <>
@@ -354,40 +346,21 @@ function Trends({ logs, weightUnit, onEdit, onDelete, onLog }) {
           {KINDS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
         </select>
       </div>
-      <SegmentedControl label="Period" value={String(days)} onChange={(v) => setDays(Number(v))} options={[
-        { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' },
-      ]} />
+      <SegmentedControl label="Period" value={range} onChange={setRange}
+        options={RANGES.map((r) => ({ value: r.id, label: r.label }))} />
 
       <section className="card htrend" aria-labelledby="trend-t">
         <h3 className="htrend__t" id="trend-t">{k.label}</h3>
-        <p className="htrend__sub">{unitWords}. Logged on {series.daysWithData} of {days} days.</p>
-        {series.daysWithData === 0 ? (
+        <p className="htrend__sub">{unitWords}. {loggedWords}.</p>
+        {series.withData === 0 ? (
           <div className="htrend__empty">
             <p>No {k.label.toLowerCase()} entries in this period.</p>
             <Button variant="ghost" icon="plus" onClick={() => onLog(kind)}>{k.logLabel}</Button>
           </div>
         ) : (
-          <ol className={`bars bars--${days}`} aria-label={`${k.label}, one item per day`}>
-            {series.points.map((p) => {
-              const d = new Date(`${p.day}T12:00:00`);
-              const dayLabel = d.toLocaleDateString([], { weekday: 'short' });
-              const full = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-              const v = label(p);
-              return (
-                <li key={p.day} className={`bars__col${p.value == null ? ' is-empty' : ''}`}>
-                  <span className="sr-only">{full}: {v ? `${v}${kind === 'blood_pressure' ? ' mmHg' : ''}` : 'no entry'}</span>
-                  <span className="bars__v" aria-hidden="true">{v || '—'}</span>
-                  <span className="bars__track" aria-hidden="true">
-                    {p.value != null && <span className="bars__fill" style={{ height: `${Math.max(8, Math.round((p.value / max) * 100))}%` }} />}
-                  </span>
-                  <span className="bars__d" aria-hidden="true">{days <= 7 ? dayLabel : d.getDate()}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <HealthChart key={`${kind}-${range}`} kind={kind} label={k.label} range={range} series={series}
+            weightUnit={weightUnit} waterUnit={waterUnit} />
         )}
-        {series.daysWithData > 0 && <p className="htrend__key">A dash (—) means no entry that day. Nothing is filled in for you.</p>}
-        {avg != null && <p className="htrend__avg">Average on the {series.daysWithData} day{series.daysWithData === 1 ? '' : 's'} logged: <b>{sleepWords(avg)}</b></p>}
         {kind === 'water' && series.otherUnit > 0 && (
           <p className="htrend__key">{series.otherUnit} entr{series.otherUnit === 1 ? 'y' : 'ies'} in {waterUnit === 'ml' ? 'glasses' : 'millilitres'} {series.otherUnit === 1 ? 'is' : 'are'} in the list below but not in the chart, because the two units cannot be added together.</p>
         )}
@@ -412,5 +385,129 @@ function Trends({ logs, weightUnit, onEdit, onDelete, onLog }) {
         ) : <p className="hlog__none">Nothing logged yet.</p>}
       </section>
     </>
+  );
+}
+
+// One chart, laid out the way a health app does it: the summary as one big
+// number on top, light gridlines with their values on the right, and the
+// marks. Hovering or tapping a mark puts that bucket's value in the big
+// number instead; tapping it again (or Escape) goes back to the summary.
+// Screen readers get the same thing as a list, one item per bucket.
+function HealthChart({ kind, label, range, series, weightUnit, waterUnit }) {
+  const [picked, setPicked] = useState(null);
+  const [hover, setHover] = useState(null);
+  const shape = chartShape(kind);
+  const { buckets, summary } = series;
+  const r = RANGES.find((x) => x.id === range);
+
+  // Everything is drawn in the units the person reads: pounds, hours.
+  const show = (v) => (v == null ? null : kind === 'weight' && weightUnit === 'lb' ? kgToLb(v) : v);
+  const axisScale = kind === 'sleep' ? 60 : 1; // sleep is stored in minutes, axis in hours
+  const words = (v, v2) => {
+    if (v == null) return null;
+    if (kind === 'sleep') return sleepWords(Math.round(v));
+    if (kind === 'water') return waterUnit === 'ml' ? `${Math.round(v)} ml` : `${v} ${v === 1 ? 'glass' : 'glasses'}`;
+    if (kind === 'blood_pressure') return `${Math.round(v)}/${Math.round(v2)} mmHg`;
+    if (kind === 'weight') return `${show(v)} ${weightUnit}`;
+    return `${Math.round(v)} bpm`;
+  };
+
+  // The y axis: bars start at zero, the others fit their readings.
+  const lows = buckets.filter((b) => b.value != null).map((b) => show(shape === 'range' ? b.low : b.value) / axisScale);
+  const highs = buckets.filter((b) => b.value != null).map((b) => show(shape === 'range' ? b.high : b.value) / axisScale);
+  const ticks = niceTicks(shape === 'bar' ? 0 : Math.min(...lows), Math.max(...highs));
+  const lo = ticks[0]; const hi = ticks[ticks.length - 1];
+  const pct = (v) => (hi === lo ? 50 : ((show(v) / axisScale - lo) / (hi - lo)) * 100);
+  const tickWords = (t) => (kind === 'sleep' ? `${t} h` : `${t}`);
+
+  const dateOf = (b) => {
+    if (range === 'day') {
+      const h = Number(b.key.slice(11));
+      const t = (x) => new Date(2000, 0, 1, x).toLocaleTimeString([], { hour: 'numeric' });
+      return `${t(h)} – ${t((h + 1) % 24)}`;
+    }
+    if (range === 'year') return new Date(`${b.key}-15T12:00:00`).toLocaleDateString([], { month: 'long', year: 'numeric' });
+    return new Date(`${b.key}T12:00:00`).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  };
+  const xLabel = (b, i) => {
+    const n = buckets.length;
+    if (range === 'day') return i % 6 === 0 ? new Date(2000, 0, 1, i).toLocaleTimeString([], { hour: 'numeric' }) : '';
+    if (range === 'week') return new Date(`${b.key}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
+    if (range === 'month') return (n - 1 - i) % 7 === 0 ? String(new Date(`${b.key}T12:00:00`).getDate()) : '';
+    return new Date(`${b.key}-15T12:00:00`).toLocaleDateString([], { month: 'narrow' });
+  };
+  const periodWords = () => {
+    const a = buckets[0].key; const z = buckets[buckets.length - 1].key;
+    if (range === 'day') return 'Today';
+    const fmt = (k, o) => new Date(`${k.length === 7 ? `${k}-15` : k}T12:00:00`).toLocaleDateString([], o);
+    if (range === 'year') return `${fmt(a, { month: 'short', year: 'numeric' })} – ${fmt(z, { month: 'short', year: 'numeric' })}`;
+    return `${fmt(a, { month: 'short', day: 'numeric' })} – ${fmt(z, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  };
+
+  const focus = hover ?? picked;
+  const fb = focus != null ? buckets[focus] : null;
+  const head = fb
+    ? { label: range === 'year' ? (kind === 'sleep' || kind === 'water' ? 'Daily average' : 'Average') : kind === 'sleep' || kind === 'water' ? 'Total' : 'Reading',
+      value: words(fb.value, fb.value2), when: dateOf(fb) }
+    : { label: summary.label, value: words(summary.value, summary.value2), when: periodWords() };
+
+  // Line charts join a dot only to a neighbour that also has a reading.
+  const segments = [];
+  if (shape === 'line') {
+    let run = [];
+    buckets.forEach((b, i) => {
+      if (b.value == null) { if (run.length > 1) segments.push(run); run = []; return; }
+      run.push(`${((i + 0.5) / buckets.length) * 100},${100 - pct(b.value)}`);
+    });
+    if (run.length > 1) segments.push(run);
+  }
+
+  return (
+    <div className={`hchart hchart--${shape} hchart--${range}${focus != null ? ' has-focus' : ''}`}
+      onKeyDown={(e) => { if (e.key === 'Escape') setPicked(null); }}>
+      <div className="hchart__head" aria-live="polite">
+        <span className="hchart__label">{head.label}</span>
+        <span className="hchart__value">{head.value}</span>
+        <span className="hchart__when">{head.when}</span>
+      </div>
+      <div className="hchart__plot">
+        <div className="hchart__grid" aria-hidden="true">
+          {ticks.map((t) => (
+            <span key={t} className="hchart__tick" style={{ bottom: `${hi === lo ? 50 : ((t - lo) / (hi - lo)) * 100}%` }}>
+              <span className="hchart__tick-v">{tickWords(t)}</span>
+            </span>
+          ))}
+        </div>
+        {shape === 'line' && segments.length > 0 && (
+          <svg className="hchart__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {segments.map((pts) => <polyline key={pts[0]} points={pts.join(' ')} vectorEffect="non-scaling-stroke" />)}
+          </svg>
+        )}
+        <ol className="hchart__cols" aria-label={`${label}, one item per ${r.unitName}`}>
+          {buckets.map((b, i) => {
+            const v = words(b.value, b.value2);
+            const text = `${dateOf(b)}: ${v || 'no entry'}`;
+            if (b.value == null) return <li key={b.key} className="hchart__col is-empty"><span className="sr-only">{text}</span></li>;
+            const mark = shape === 'bar' ? { bottom: 0, height: `${Math.max(1.5, pct(b.value))}%` }
+              : shape === 'range' ? { bottom: `${pct(b.low)}%`, height: `${Math.max(3, pct(b.high) - pct(b.low))}%` }
+                : { bottom: `${pct(b.value)}%` };
+            return (
+              <li key={b.key} className={`hchart__col${focus === i ? ' is-focus' : ''}`}>
+                <button type="button" className="hchart__hit" aria-pressed={picked === i}
+                  onClick={() => setPicked(picked === i ? null : i)}
+                  onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(i); }}
+                  onPointerLeave={() => setHover(null)}>
+                  <span className="sr-only">{text}</span>
+                  <span className="hchart__mark" style={mark} aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div className="hchart__x" aria-hidden="true">
+        {buckets.map((b, i) => <span key={b.key}>{xLabel(b, i)}</span>)}
+      </div>
+    </div>
   );
 }

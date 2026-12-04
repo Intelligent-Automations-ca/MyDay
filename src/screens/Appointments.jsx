@@ -8,6 +8,7 @@ import { upcomingAppointments, pastAppointments, saveAppointment, deleteAppointm
 import { prettyDate, prettyTime, localDateStr } from '../lib/format.js';
 import {
   countdownLabel, daysUntil, groupAppointments, directionsUrl, telHref, contactForAppointment, buildIcs, icsFilename, apptKind,
+  googleCalendarUrl, outlookCalendarUrl, isApplePlatform,
 } from '../lib/appointments.js';
 
 export default function Appointments() {
@@ -165,21 +166,47 @@ function ApptDetail({ appt: a, contacts, onClose, onEdit, onRemove }) {
   const tel = telHref(contactForAppointment(a, contacts)?.phone);
   const maps = directionsUrl(a.location);
 
-  function addToCalendar() {
-    const ics = buildIcs(a);
-    if (!ics) { ui.toast('Could not create the calendar file.', 'bad'); return; }
-    // A Blob download rather than a data: URL — iOS Safari refuses to open a
-    // data: URL for a file type it wants to hand to the Calendar app.
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = icsFilename(a);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    ui.toast('Saved. Open it to add it to your calendar.', 'info');
+  const [choosing, setChoosing] = useState(false);
+  const apple = isApplePlatform();
+  const options = [
+    { id: 'apple', icon: 'calendar', title: 'Apple Calendar', sub: 'iPhone, iPad and Mac' },
+    { id: 'google', icon: 'globe', title: 'Google Calendar', sub: 'Opens in your browser' },
+    { id: 'outlook', icon: 'mail', title: 'Outlook', sub: 'Outlook.com and Microsoft 365' },
+  ];
+  if (!apple) options.unshift(options.splice(1, 1)[0]); // Google first elsewhere
+
+  function addTo(id) {
+    setChoosing(false);
+    if (id === 'apple') {
+      const ics = buildIcs(a);
+      if (!ics) { ui.toast('Could not create the calendar file.', 'bad'); return; }
+      // iPhone and iPad: an <a download> of a blob often does nothing, most of
+      // all in an installed home-screen app. Navigating to a data:text/calendar
+      // URL is what makes iOS show its own "Add Event" sheet.
+      // Everywhere else (Mac, Android, desktop) a normal file download is
+      // reliable, and the file opens in the calendar app.
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) {
+        window.location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+        ui.toast('Opening Apple Calendar…', 'info');
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = icsFilename(a);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      ui.toast('Saved. Open it to add it to your calendar.', 'info');
+      return;
+    }
+    const url = id === 'google' ? googleCalendarUrl(a) : outlookCalendarUrl(a);
+    if (!url) { ui.toast('Could not open the calendar.', 'bad'); return; }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    ui.toast(`Opening ${id === 'google' ? 'Google Calendar' : 'Outlook'}…`, 'info');
   }
 
   return (
@@ -205,7 +232,7 @@ function ApptDetail({ appt: a, contacts, onClose, onEdit, onRemove }) {
               <Icon name="pin" size={20} /><span>Directions</span>
             </a>
           )}
-          <button type="button" className="appt__act" onClick={addToCalendar}>
+          <button type="button" className="appt__act" onClick={() => setChoosing(true)} aria-haspopup="dialog">
             <Icon name="calendar" size={20} /><span>Add to calendar</span>
           </button>
         </div>
@@ -214,6 +241,22 @@ function ApptDetail({ appt: a, contacts, onClose, onEdit, onRemove }) {
         <Button variant="ghost" size="sm" icon="edit" onClick={onEdit}>Edit</Button>
         <Button variant="danger" size="sm" icon="trash" onClick={onRemove}>Remove</Button>
       </div>
+      {choosing && (
+        <Modal title="Add to calendar" onClose={() => setChoosing(false)}>
+          <ul className="calpick" role="list">
+            {options.map((o) => (
+              <li key={o.id}>
+                <button type="button" className="calpick__row" onClick={() => addTo(o.id)}>
+                  <span className="calpick__ic" aria-hidden="true"><Icon name={o.icon} size={24} /></span>
+                  <span className="calpick__txt"><b>{o.title}</b><small>{o.sub}</small></span>
+                  <Icon name="chevron" size={20} className="calpick__go" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Button variant="ghost" onClick={() => setChoosing(false)}>Cancel</Button>
+        </Modal>
+      )}
     </Modal>
   );
 }

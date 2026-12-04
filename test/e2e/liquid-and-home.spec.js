@@ -84,6 +84,25 @@ test('a visit with no doctor never offers to call a contact’s number', async (
   await context.close();
 });
 
+test('Add to calendar opens a chooser with Apple, Google and Outlook; Google opens a prefilled link', async ({ browser }) => {
+  const { page, mock, context } = await openApp(browser, { path: '/' });
+  await page.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
+  mock.db.myday_appointments.push({ id: 'a-cal', user_id: mock.db.myday_profiles[0].user_id, appt_date: mock.db.myday_appointments[0].appt_date, appt_time: '15:00', doctor_name: 'Dr. Cal', location: 'Lab', reason: 'Blood test' });
+  await page.goto('/appointments');
+  await page.locator('.appt', { hasText: 'Dr. Cal' }).click();
+  await page.getByRole('dialog', { name: 'Dr. Cal' }).getByRole('button', { name: 'Add to calendar' }).click();
+  const chooser = page.getByRole('dialog', { name: 'Add to calendar' });
+  for (const name of [/Apple Calendar/, /Google Calendar/, /Outlook/]) await expect(chooser.getByRole('button', { name })).toBeVisible();
+  await expect(chooser.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await chooser.getByRole('button', { name: /Google Calendar/ }).click();
+  await expect(chooser).toHaveCount(0);
+  const opened = await page.evaluate(() => window.__opened);
+  expect(opened).toHaveLength(1);
+  expect(opened[0]).toContain('calendar.google.com');
+  expect(opened[0]).toContain('text=Dr.%20Cal');
+  await context.close();
+});
+
 test('the guide’s "Open Guardians" opens and scrolls to Guardians', async ({ browser }) => {
   const { page, context } = await openApp(browser, { path: '/profile' });
   await page.getByRole('button', { name: /^How to use MyDay/ }).click();

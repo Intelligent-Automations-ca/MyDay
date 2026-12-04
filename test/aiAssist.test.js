@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { transform } from 'esbuild';
 import * as chatSafety from '../supabase/functions/_shared/chatSafety.js';
+import * as howto from '../supabase/functions/_shared/howtoGuide.js';
 import { corsHeaders, readJsonBody } from '../supabase/functions/_shared/security.js';
-const safety = { ...chatSafety, corsHeaders, readJsonBody };
+const safety = { ...chatSafety, ...howto, corsHeaders, readJsonBody };
 const { CHAT_BOUNDARY, MEDICINE_BOUNDARY, MEDICINE_DISCLAIMER } = safety;
 import { CHAT_UNAVAILABLE } from '../src/lib/aiErrors.js';
 
@@ -18,7 +19,7 @@ function setup({ configured = true, gemini = false, status = 200, result = { rep
   const calls = [];
   const urls = [];
   const deno = { env: { get: (key) => key === 'OPENAI_API_KEY' ? (configured ? 'synthetic-test-key' : '') : key === 'GEMINI_API_KEY' ? (gemini && configured ? 'synthetic-gemini-key' : '') : key === 'OPENAI_MODEL' || key === 'GEMINI_MODEL' ? '' : 'synthetic' }, serve: (fn) => { handler = fn; } };
-  const shared = ['CHAT_BOUNDARY', 'clinicalRequest', 'safeChatResult', 'urgentChatResult', 'MEDICINE_BOUNDARY', 'MEDICINE_DISCLAIMER', 'dosingRequest', 'safeMedicineResult', 'corsHeaders', 'readJsonBody'];
+  const shared = ['CHAT_BOUNDARY', 'clinicalRequest', 'safeChatResult', 'urgentChatResult', 'MEDICINE_BOUNDARY', 'MEDICINE_DISCLAIMER', 'dosingRequest', 'safeMedicineResult', 'corsHeaders', 'readJsonBody', 'sanitizeGuide', 'guideForPrompt', 'safeHowtoResult', 'personalMedicalQuestion', 'howtoNotCovered', 'HOWTO_MEDICAL_REPLY', 'MAX_GUIDE_BYTES'];
   new Function('createClient', 'Deno', 'fetch', ...shared, code)(
     () => ({ auth: { getUser: async () => ({ data: { user: { id: 'synthetic-user' } } }) } }), deno,
     async (url, options) => {
@@ -111,4 +112,30 @@ test('a generated "safe together" claim is replaced before it reaches the browse
   assert.equal((await (await s.run({ ...medBody, message: 'Do these work together?' })).json()).result.reply, MEDICINE_BOUNDARY);
   const empty = await setup().run({ mode: 'medicine_chat', meds: [], message: 'hi' });
   assert.equal(empty.status, 400);
+});
+
+const guide = [
+  { id: 'add', title: 'Adding a medicine', steps: ['Open Medicines and tap "Add".'], go: '/medication', goLabel: 'Add a medicine now' },
+  { id: 'games', title: 'Brain games', steps: ['Open Games.'], go: '/games', goLabel: 'Open Brain Games' },
+];
+
+test('howto_chat answers from the supplied guide and only keeps a topicId that is in it', async () => {
+  const s = setup({ result: { steps: ['Open Medicines.', 'Tap "Add".'], topicId: 'add', notCovered: false } });
+  const body = await (await s.run({ mode: 'howto_chat', message: 'how do I add a medicine?', guide })).json();
+  assert.deepEqual(body.result, { steps: ['Open Medicines.', 'Tap "Add".'], topicId: 'add', notCovered: false });
+  assert.match(s.calls[0].messages[0].content, /\[add\] Adding a medicine/);
+  assert.equal(s.calls[0].response_format.json_schema.name, 'howto_chat_turn');
+  const bad = setup({ result: { steps: ['Do it.'], topicId: 'invented', notCovered: false } });
+  assert.equal((await (await bad.run({ mode: 'howto_chat', message: 'x', guide })).json()).result.topicId, null);
+});
+
+test('howto_chat rejects a missing or oversized guide, refuses dosing questions and never calls the model for them', async () => {
+  const s = setup();
+  assert.equal((await s.run({ mode: 'howto_chat', message: 'hi' })).status, 400);
+  const huge = [{ id: 'a', title: 't', steps: ['x'.repeat(45_000)] }];
+  assert.equal((await s.run({ mode: 'howto_chat', message: 'hi', guide: huge })).status, 400);
+  const dose = await (await s.run({ mode: 'howto_chat', message: 'How much should I take?', guide })).json();
+  assert.equal(dose.result.notCovered, true);
+  assert.equal(dose.result.topicId, null);
+  assert.equal(s.calls.length, 0);
 });

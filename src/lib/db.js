@@ -631,8 +631,7 @@ export async function recentResults(limit = 40) {
 // ---------- family devices (push) ----------
 export async function saveFamilyDevice(label, subscription) {
   const sub = subscription.toJSON ? subscription.toJSON() : subscription;
-  const { error } = await supabase.from('myday_family_devices')
-    .upsert({ label, endpoint: sub.endpoint, subscription: sub }, { onConflict: 'endpoint' });
+  const { error } = await supabase.rpc('myday_register_device', { p_label: label, p_subscription: sub });
   if (error) throw error;
 }
 export async function listFamilyDevices() {
@@ -768,15 +767,16 @@ export async function forgetNotificationDevice(id) {
 // both of which change whether alerts can be delivered at all.
 export async function registerThisDevice(label, subscription, meta = {}) {
   const sub = subscription.toJSON ? subscription.toJSON() : subscription;
-  const { error } = await supabase.from('myday_family_devices').upsert({
-    label,
-    endpoint: sub.endpoint,
-    subscription: sub,
-    platform: meta.platform || null,
-    installed: meta.installed ?? null,
-    push_enabled: true,
-    last_error: null,
-  }, { onConflict: 'endpoint' });
+  // Through a function, not a plain upsert: the same browser may still be
+  // registered under another MyDay account, and row-level security rightly
+  // stops one account editing another's row. The function hands the device
+  // to whoever is signed in now (migration 20261203120000).
+  const { error } = await supabase.rpc('myday_register_device', {
+    p_label: label,
+    p_subscription: sub,
+    p_platform: meta.platform || null,
+    p_installed: meta.installed ?? null,
+  });
   if (error) throw error;
 }
 

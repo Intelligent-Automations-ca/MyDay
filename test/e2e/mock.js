@@ -290,6 +290,17 @@ function rpc(db, fn, a, now) {
   const doses = db.myday_doses;
   const meds = db.myday_medications;
   if (fn === 'myday_refresh_doses' || fn === 'myday_sync_medication_doses') return null;
+  // Migration 20261203120000: the signed-in account takes the endpoint over.
+  if (fn === 'myday_register_device') {
+    const ep = a.p_subscription?.endpoint;
+    const list = db.myday_family_devices;
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].endpoint === ep && list[i].user_id !== USER_ID) list.splice(i, 1);
+    const fields = { label: a.p_label, subscription: a.p_subscription, platform: a.p_platform ?? null, installed: a.p_installed ?? null, push_enabled: true, last_error: null };
+    const row = list.find((r) => r.endpoint === ep);
+    if (row) Object.assign(row, fields);
+    else list.push({ id: `fd${list.length + 1}`, user_id: USER_ID, endpoint: ep, created_at: new Date(now).toISOString(), last_delivered_at: null, last_notified_at: null, ...fields });
+    return null;
+  }
   if (fn === 'myday_take_dose') {
     const d = doses.find((x) => x.id === a.p_dose_id);
     if (!d) return { outcome: 'not_found' };

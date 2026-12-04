@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysUntil, countdownLabel, groupAppointments, directionsUrl, telHref, contactForAppointment,
-  icsEscape, buildIcs, icsFilename, apptKind,
+  icsEscape, buildIcs, icsFilename, apptKind, googleCalendarUrl, outlookCalendarUrl, isApplePlatform,
 } from '../src/lib/appointments.js';
 
 const NOW = new Date('2026-09-18T12:00:00');
@@ -138,4 +138,68 @@ test('an all-day appointment ends on the next day (DATE ends are exclusive)', ()
   assert.match(ics, /DTEND;VALUE=DATE:20260921/);
   // Month and year boundaries roll over too.
   assert.match(buildIcs({ id: 'x4', appt_date: '2026-12-31', reason: 'Lab' }, { now: NOW }), /DTEND;VALUE=DATE:20270101/);
+});
+
+test('Google link: a timed visit uses floating local times and a one-hour end', () => {
+  const url = googleCalendarUrl({ appt_date: '2026-09-20', appt_time: '10:30', doctor_name: 'Dr. Patel', reason: 'Check-up', location: 'Riverside Clinic' });
+  const q = new URL(url).searchParams;
+  assert.equal(new URL(url).origin + new URL(url).pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(q.get('action'), 'TEMPLATE');
+  assert.equal(q.get('text'), 'Dr. Patel');
+  assert.equal(q.get('dates'), '20260920T103000/20260920T113000');
+  assert.equal(q.get('details'), 'Check-up');
+  assert.equal(q.get('location'), 'Riverside Clinic');
+  assert.doesNotMatch(q.get('dates'), /Z/);
+});
+
+test('Google link: an all-day visit uses DATE/DATE+1, and the title falls back', () => {
+  const q = new URL(googleCalendarUrl({ appt_date: '2026-12-31', reason: 'Flu shot' })).searchParams;
+  assert.equal(q.get('text'), 'Flu shot');
+  assert.equal(q.get('dates'), '20261231/20270101');
+  assert.equal(q.get('details'), null);
+  assert.equal(q.get('location'), null);
+  assert.equal(new URL(googleCalendarUrl({ appt_date: '2026-09-20' })).searchParams.get('text'), 'Appointment');
+  assert.equal(googleCalendarUrl({}), null);
+  assert.equal(googleCalendarUrl(null), null);
+});
+
+test('Outlook link: timed and all-day forms', () => {
+  const t = new URL(outlookCalendarUrl({ appt_date: '2026-09-20', appt_time: '09:05', doctor_name: 'Dr. Lee', location: 'Lab', notes: 'Bring card' }));
+  assert.equal(t.origin + t.pathname, 'https://outlook.live.com/calendar/0/deeplink/compose');
+  assert.equal(t.searchParams.get('path'), '/calendar/action/compose');
+  assert.equal(t.searchParams.get('rru'), 'addevent');
+  assert.equal(t.searchParams.get('subject'), 'Dr. Lee');
+  assert.equal(t.searchParams.get('startdt'), '2026-09-20T09:05:00');
+  assert.equal(t.searchParams.get('enddt'), '2026-09-20T10:05:00');
+  assert.equal(t.searchParams.get('allday'), 'false');
+  assert.equal(t.searchParams.get('body'), 'Notes: Bring card');
+  assert.equal(t.searchParams.get('location'), 'Lab');
+  const a = new URL(outlookCalendarUrl({ appt_date: '2026-02-28', reason: 'Lab' })).searchParams;
+  assert.equal(a.get('startdt'), '2026-02-28');
+  assert.equal(a.get('enddt'), '2026-03-01');
+  assert.equal(a.get('allday'), 'true');
+  assert.equal(outlookCalendarUrl({}), null);
+});
+
+test('calendar links encode special characters so nothing splits the query', () => {
+  const appt = { appt_date: '2026-09-20', appt_time: '10:00', doctor_name: 'Dr. A & B, "MD"', location: '12 Main St #4, Unit=2', reason: 'Back pain/knee?' };
+  for (const url of [googleCalendarUrl(appt), outlookCalendarUrl(appt)]) {
+    const q = new URL(url).searchParams;
+    assert.equal(q.get(url.includes('google') ? 'text' : 'subject'), 'Dr. A & B, "MD"');
+    assert.equal(q.get('location'), '12 Main St #4, Unit=2');
+    assert.ok(!url.includes(' ') && !url.includes('#'));
+  }
+});
+
+test('a one-hour visit at 23:30 ends after midnight in both links', () => {
+  const appt = { appt_date: '2026-12-31', appt_time: '23:30', reason: 'Late call' };
+  assert.equal(new URL(googleCalendarUrl(appt)).searchParams.get('dates'), '20261231T233000/20270101T003000');
+  assert.equal(new URL(outlookCalendarUrl(appt)).searchParams.get('enddt'), '2027-01-01T00:30:00');
+});
+
+test('Apple devices are recognised, others are not', () => {
+  assert.equal(isApplePlatform({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', platform: 'iPhone' }), true);
+  assert.equal(isApplePlatform({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }), true);
+  assert.equal(isApplePlatform({ userAgent: 'Mozilla/5.0 (Linux; Android 14)', platform: 'Linux armv8l' }), false);
+  assert.equal(isApplePlatform({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', platform: 'Win32' }), false);
 });

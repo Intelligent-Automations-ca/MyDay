@@ -6,6 +6,7 @@ import { compressImage } from './db.js';
 import { describeSchedule } from './schedule.js';
 import { prettyTime } from './format.js';
 import { aiFailure } from './aiErrors.js';
+import { compactGuide } from './howtoTopics.js';
 
 async function call(body) {
   const { data, error } = await supabase.functions.invoke('ai-assist', { body });
@@ -98,5 +99,19 @@ export async function askAboutMedicines({ meds, insights, history = [], message 
     } : null,
     history,
     message,
+  });
+}
+
+/**
+ * One question on the "How to use MyDay" screen. The app's own guide goes with
+ * it: the server answers only from that. Returns the raw
+ * { steps, topicId, notCovered } — pass it through normaliseHowtoReply.
+ */
+export async function askHowTo(question, history = []) {
+  return call({
+    mode: 'howto_chat',
+    message: question,
+    history: history.slice(-12).map((h) => ({ role: h.role, content: h.content })),
+    guide: compactGuide(),
   });
 }

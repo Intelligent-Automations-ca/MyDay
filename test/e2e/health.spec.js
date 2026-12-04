@@ -90,7 +90,23 @@ test('trends leave a day without an entry empty, and an entry can be corrected o
   await expect(bars.getByRole('listitem')).toHaveCount(7);
   await expect(bars.getByText('Wednesday, October 7: 7 h 20 min')).toHaveCount(1);
   await expect(bars.getByText('Tuesday, October 6: no entry')).toHaveCount(1);
-  await expect(page.getByText(/Average on the 2 days logged/)).toContainText('7 h');
+  const head = page.locator('.hchart__head');
+  await expect(head).toContainText('Daily average');
+  await expect(head.locator('.hchart__value')).toContainText('7 h');
+  // Tapping a bar puts that day in the big number; tapping again goes back.
+  const wed = bars.getByRole('button', { name: 'Wednesday, October 7: 7 h 20 min' });
+  await wed.click();
+  await expect(head).toContainText('Total');
+  await expect(head.locator('.hchart__value')).toHaveText('7 h 20 min');
+  await wed.click();
+  await page.mouse.move(0, 0); // a mouse still over the bar keeps showing it
+  await expect(head).toContainText('Daily average');
+  // The other periods draw too.
+  for (const p of ['Day', 'Month', 'Year']) {
+    await page.getByRole('radio', { name: p, exact: true }).click();
+    await expect(page.locator('.htrend')).toBeVisible();
+  }
+  await page.getByRole('radio', { name: 'Week', exact: true }).click();
   // Correct the older entry.
   await page.getByRole('button', { name: /^Edit sleep entry, 6 h 40 min/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit sleep' });

@@ -245,8 +245,10 @@ test('push-service acceptance never claims receipt, and a disabled current subsc
   await page.getByRole('button', { name: 'Send a test alert' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Yes, I saw it' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('myday_test_alert_seen_at'))).not.toBeNull();
+  // With notifications allowed here, the setup card no longer takes up space
+  // on the Medication screen; the settings live in Profile.
   await page.goto('/medication');
-  await expect(page.locator('.remind-card')).toContainText('This device: Allowed');
-  await expect(page.locator('.remind-card')).toContainText('Test alert: Seen');
+  await expect(page.locator('main').first()).toBeVisible();
+  await expect(page.locator('.remind-card')).toHaveCount(0);
   await context.close();
 });

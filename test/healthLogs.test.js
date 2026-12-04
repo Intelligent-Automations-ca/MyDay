@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validateLog, formatLog, latestByKind, waterForDay, dailySeries, averageOf, sleepWords,
+  validateLog, formatLog, latestByKind, waterForDay, dailySeries, averageOf, chartSeries, chartShape, niceTicks, sleepWords,
   kgToLb, lbToKg, cmToFtIn, ftInToCm, allergyState, validateBody, heightWords, weightWords, parseNumber,
 } from '../src/lib/healthLogs.js';
 
@@ -117,6 +117,60 @@ test('daily series leaves days without a reading empty, never zero', () => {
   assert.equal(water.points[0].value, 2);
   assert.equal(water.otherUnit, 1);
   assert.equal(averageOf(dailySeries([], 'sleep', { endIso: '2026-11-10', days: 3, dayOf }).points), null);
+});
+
+test('chart series: day, week, month and year buckets, with gaps left empty', () => {
+  const hourOf = (iso) => Number(iso.slice(11, 13));
+  const rows = [
+    { kind: 'water', value: 1, unit: 'glass', logged_at: '2026-11-10T08:10:00Z' },
+    { kind: 'water', value: 2, unit: 'glass', logged_at: '2026-11-10T08:40:00Z' },
+    { kind: 'water', value: 250, unit: 'ml', logged_at: '2026-11-10T09:00:00Z' },
+    { kind: 'water', value: 1, unit: 'glass', logged_at: '2026-11-10T15:00:00Z' },
+    { kind: 'blood_pressure', value: 130, value2: 85, logged_at: '2026-10-02T07:00:00Z' },
+    { kind: 'blood_pressure', value: 120, value2: 78, logged_at: '2026-10-20T07:00:00Z' },
+    { kind: 'blood_pressure', value: 124, value2: 80, logged_at: '2026-11-10T07:00:00Z' },
+    { kind: 'sleep', value: 420, unit: 'min', logged_at: '2026-11-04T07:00:00Z' },
+    { kind: 'sleep', value: 480, unit: 'min', logged_at: '2026-11-10T07:00:00Z' },
+  ];
+  const opts = { endIso: '2026-11-10', dayOf, hourOf };
+
+  const day = chartSeries(rows, 'water', { ...opts, range: 'day' });
+  assert.equal(day.buckets.length, 24);
+  assert.equal(day.buckets[8].value, 3);
+  assert.equal(day.buckets[9].value, null, 'other unit is left out, not converted');
+  assert.equal(day.otherUnit, 1);
+  assert.deepEqual(day.summary, { label: 'Total', value: 4, value2: null });
+
+  const week = chartSeries(rows, 'sleep', { ...opts, range: 'week' });
+  assert.equal(week.buckets.length, 7);
+  assert.deepEqual(week.buckets.map((b) => b.value), [420, null, null, null, null, null, 480]);
+  assert.deepEqual(week.summary, { label: 'Daily average', value: 450, value2: null });
+  assert.equal(chartSeries(rows, 'sleep', { ...opts, range: 'month' }).buckets.length, 30);
+
+  const year = chartSeries(rows, 'blood_pressure', { ...opts, range: 'year' });
+  assert.equal(year.buckets.length, 12);
+  assert.equal(year.buckets[0].key, '2025-12');
+  const oct = year.buckets[10];
+  assert.deepEqual([oct.key, oct.value, oct.value2, oct.low, oct.high, oct.count], ['2026-10', 125, 82, 78, 130, 2]);
+  assert.equal(year.buckets[9].value, null);
+  assert.equal(year.summary.label, 'Average');
+  assert.deepEqual(chartSeries(rows, 'blood_pressure', { ...opts, range: 'week' }).buckets[6].low, 80);
+
+  assert.deepEqual(['sleep', 'water', 'blood_pressure', 'weight', 'heart_rate'].map(chartShape), ['bar', 'bar', 'range', 'line', 'line']);
+});
+
+test('axis ticks are round numbers that cover the data', () => {
+  assert.deepEqual(niceTicks(0, 7 + 1 / 3), [0, 2, 4, 6, 8]); // sleep in hours
+  assert.deepEqual(niceTicks(78, 130), [60, 80, 100, 120, 140]);
+  assert.deepEqual(niceTicks(0, 0.3), [0, 0.1, 0.2, 0.3]);
+  const one = niceTicks(72, 72); // a single reading
+  assert.ok(one[0] < 72 && one.at(-1) > 72 && one.length >= 2);
+  assert.deepEqual(niceTicks(0, 0), [0, 0.25, 0.5, 0.75, 1]);
+  for (const [lo, hi] of [[0, 3], [61.2, 63.9], [0, 2400], [45, 180]]) {
+    const t = niceTicks(lo, hi);
+    assert.ok(t[0] <= lo && t.at(-1) >= hi, `${lo}-${hi} covered`);
+    assert.ok(t.length >= 2 && t.length <= 7, `${lo}-${hi}: ${t.length} ticks`);
+  }
 });
 
 test('unit conversions round-trip sensibly', () => {

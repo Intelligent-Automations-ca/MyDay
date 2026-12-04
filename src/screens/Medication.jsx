@@ -598,6 +598,10 @@ function RemindersCard() {
     permission: typeof Notification !== 'undefined' ? Notification.permission : 'default',
     installed, platform: platformTag(),
   });
+  // Once this device allows notifications the card has done its job: it is
+  // only here to get someone set up. Turning reminders off, or sending a test,
+  // lives in Profile → Alerts & reminders from then on.
+  if (status.ok) return null;
   let testSeenAt = null;
   try { testSeenAt = localStorage.getItem(TEST_SEEN_KEY); } catch {}
   const { lines, next, prefOn } = reminderSummary({ prefs, status, testSeenAt, formatDate: (iso) => prettyDate(iso.slice(0, 10)) });

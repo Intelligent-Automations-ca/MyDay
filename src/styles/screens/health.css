@@ -58,23 +58,62 @@ html[data-contrast='1'] .hcard2__log { box-shadow: inset 0 0 0 2px var(--primary
 .htrend__avg b { color: var(--ink); }
 .htrend__empty p { margin: 0 0 var(--sp-3); font-size: var(--fs-body); color: var(--ink-soft); }
 
-.bars { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 6px; height: 210px; }
-.bars__col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.bars__v {
-  flex: none; min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center;
-  font-size: var(--fs-footnote); font-weight: 600; line-height: 1.15; text-align: center; color: var(--ink); overflow-wrap: anywhere;
+/* The chart: summary on top, gridlines with values on the right, marks.
+   Nothing is drawn for a bucket with no entry. */
+.hchart { --plot-h: 220px; --axis-w: 44px; }
+.hchart__head { display: flex; flex-direction: column; gap: 2px; min-height: 92px; margin-bottom: var(--sp-4); }
+.hchart__label { font-size: var(--fs-footnote); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.hchart__value { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hchart__when { font-size: var(--fs-subhead); color: var(--ink-soft); }
+
+.hchart__plot { position: relative; height: var(--plot-h); margin-right: var(--axis-w); }
+.hchart__grid { position: absolute; inset: 0; pointer-events: none; }
+.hchart__tick { position: absolute; left: 0; right: calc(-1 * var(--axis-w)); height: 0; border-top: 1px solid var(--line); }
+.hchart__tick:first-child { border-top-color: var(--line-strong); }
+.hchart__tick-v {
+  position: absolute; right: 0; top: 0; transform: translateY(-50%); width: calc(var(--axis-w) - 8px);
+  font-size: var(--fs-footnote); line-height: 1; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: clip;
 }
-.bars__track { flex: 1; width: 100%; max-width: 44px; display: flex; align-items: flex-end; border-radius: 8px; background: var(--surface-2); }
-.bars__fill { width: 100%; border-radius: 8px; background: var(--primary); }
-/* No entry: a dashed, empty slot, so it never looks like a bar of zero. */
-.bars__col.is-empty .bars__track { background: none; border: 1.5px dashed var(--line-strong); }
-.bars__col.is-empty .bars__v { color: var(--ink-soft); font-weight: 400; }
-.bars__d { font-size: var(--fs-footnote); line-height: 1.2; color: var(--ink-soft); }
-.bars--30 { gap: 2px; }
-.bars--30 .bars__v { display: none; }
-.bars--30 .bars__d { font-size: var(--fs-footnote); }
-.bars--30 .bars__col:not(:nth-child(5n+1)) .bars__d { visibility: hidden; }
-@media (max-width: 359px) { .bars { gap: 3px; } }
+.hchart { overflow: hidden; }
+
+.hchart__cols { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; display: flex; }
+.hchart__col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; }
+.hchart__hit {
+  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 6px;
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.hchart__hit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.hchart__col.is-focus .hchart__hit { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+
+.hchart__mark { position: absolute; left: 50%; transform: translateX(-50%); background: var(--primary); transition: opacity 150ms ease; }
+/* Bars: rounded on top, thin on dense charts. */
+.hchart--bar .hchart__mark, .hchart--range .hchart__mark { width: 62%; max-width: 28px; min-width: 3px; border-radius: 6px 6px 2px 2px; }
+.hchart--range .hchart__mark { border-radius: 999px; min-height: 8px; }
+.hchart--month .hchart__mark, .hchart--day .hchart__mark { width: 58%; border-radius: 3px 3px 1px 1px; }
+.hchart--range.hchart--month .hchart__mark, .hchart--range.hchart--day .hchart__mark { border-radius: 999px; }
+/* Dots: round whatever the column width, centred on the value. */
+.hchart--line .hchart__mark {
+  width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, 50%);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.hchart--line.hchart--month .hchart__mark, .hchart--line.hchart--day .hchart__mark { width: 8px; height: 8px; }
+.hchart__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hchart__line polyline { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.55; }
+
+/* With one bucket picked, the rest step back. */
+.hchart.has-focus .hchart__col:not(.is-focus) .hchart__mark { opacity: 0.35; }
+
+.hchart__x { display: flex; margin-right: var(--axis-w); padding-top: 6px; }
+.hchart__x span {
+  flex: 1 1 0; min-width: 0; overflow: visible; white-space: nowrap; text-align: center;
+  font-size: var(--fs-footnote); line-height: 1.2; color: var(--ink-soft);
+}
+.hchart--day .hchart__x span, .hchart--month .hchart__x span { text-align: left; }
+
+@media (max-width: 359px) { .hchart { --plot-h: 180px; --axis-w: 38px; } .hchart__value { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { .hchart__mark { transition: none; } }
+html[data-contrast='1'] .hchart__tick { border-top-color: var(--line-strong); }
 
 /* ---------- the entries, one grouped card ---------- */
 .hlog {

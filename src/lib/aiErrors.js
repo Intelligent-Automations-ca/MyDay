@@ -1,6 +1,8 @@
 export const CHAT_UNAVAILABLE = 'Chat is unavailable right now. You can still use your health diary.';
 export const MEDICINE_CHAT_UNAVAILABLE = 'Questions are unavailable right now. Your pharmacist can answer them too — and the summary on the Medicine page is still there.';
 
+export const HOWTO_UNAVAILABLE = 'The helper is unavailable right now. You can still tap any topic below to see the steps.';
+
 // Never render an upstream exception or provider/configuration details. Retry
 // only a known temporary failure; older servers may expose only an error string.
 export function aiFailure({ status = 0, code = '', retryable, error = '', mode = 'note_chat' } = {}) {
@@ -10,6 +12,7 @@ export function aiFailure({ status = 0, code = '', retryable, error = '', mode =
   return {
     message: mode === 'note_chat' ? CHAT_UNAVAILABLE
       : mode === 'medicine_chat' ? MEDICINE_CHAT_UNAVAILABLE
+        : mode === 'howto_chat' ? HOWTO_UNAVAILABLE
         : 'This helper is unavailable right now. You can still use MyDay.',
     retryable: !permanent && retryable !== false && (retryable === true || temporary || status === 0),
   };
