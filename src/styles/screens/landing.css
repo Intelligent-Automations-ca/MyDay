@@ -241,3 +241,5 @@ html:is([data-text='xlarge'], [data-text='huge']) .lp-nav { display: none; }
   html[data-text='huge'] .lp-h1 { font-size: 30px; }
   html[data-text='huge'] .lp-h2 { font-size: 26px; }
 }
+.lp-footer__links { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-4); font-size: var(--fs-subhead); }
+.lp-footer__links a { color: var(--ink-soft); }

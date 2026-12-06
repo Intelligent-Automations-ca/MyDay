@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
@@ -95,6 +96,7 @@ export default function Profile({ only = null }) {
   }
   const contacts = useAsync(() => listContacts(), []);
   const guardians = useAsync(() => listGuardians(), []);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState('');
   const [createdInvite, setCreatedInvite] = useState(null);
@@ -517,6 +519,8 @@ export default function Profile({ only = null }) {
       <InstallButton className="btn btn--soft btn--md btn--full" label="Add MyDay to this device" iconSize={20} />
 
       <Button variant="danger" icon="logout" onClick={onSignOut}>Sign out</Button>
+      <button type="button" className="delete-account-link" onClick={() => setDeleteOpen(true)}>Delete account</button>
+      {deleteOpen && <DeleteAccountSheet onClose={() => setDeleteOpen(false)} signOut={signOut} navigate={navigate} ui={ui} />}
       {renderOverlays()}
     </div>
   );
@@ -569,6 +573,46 @@ export default function Profile({ only = null }) {
 
 // Three generations around a bell: a grandparent, a parent and a grandchild.
 // Drawn here rather than shipped as an image, so it suits every theme.
+// Permanent account deletion (Google Play requirement). Two deliberate steps:
+// this sheet, then typing DELETE. The server (delete-account function) takes
+// the user id from the session, never from the request.
+function DeleteAccountSheet({ onClose, signOut, navigate, ui }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = typed.trim().toUpperCase() === 'DELETE';
+
+  async function onDelete() {
+    if (!ready || busy) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account');
+      if (error || !data?.ok) throw error || new Error('failed');
+    } catch {
+      ui.toast('Could not delete your account. Nothing was removed. Check your connection and try again.', 'bad');
+      setBusy(false);
+      return;
+    }
+    try { await signOut(); } catch { /* the login is already gone; the session just needs clearing */ }
+    navigate('/', { replace: true });
+  }
+
+  return (
+    <Modal title="Delete account" onClose={busy ? undefined : onClose}
+      footer={(
+        <>
+          <Button variant="danger-solid" icon="trash" disabled={!ready || busy} onClick={onDelete}>{busy ? 'Deleting...' : 'Delete my account forever'}</Button>
+          <Button variant="soft" disabled={busy} onClick={onClose}>Keep my account</Button>
+        </>
+      )}>
+      <p><strong>This cannot be undone.</strong></p>
+      <p>Deleting your account permanently removes your medicines, dose history, appointments, diary, health information, contacts and photos, and disconnects your guardians. They will stop getting alerts.</p>
+      <Field label="Type DELETE to confirm">
+        <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} disabled={busy} aria-label="Type DELETE to confirm" />
+      </Field>
+    </Modal>
+  );
+}
+
 function FamilyPicture() {
   const face = '#f3c9a6';
   return (

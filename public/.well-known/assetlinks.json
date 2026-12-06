@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "ca.intelligentautomations.myday",
+        "sha256_cert_fingerprints": ["74:22:1D:87:1C:13:29:70:B0:29:9F:97:B3:C6:21:5D:45:4F:35:AF:28:98:07:17:5C:AF:33:A4:50:EE:27:75"]
+      }
+    }]

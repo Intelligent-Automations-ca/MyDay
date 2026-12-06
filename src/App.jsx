@@ -27,6 +27,13 @@ const AccountGuardian = lazy(() => import('./screens/AccountGuardian.jsx'));
 const MedicineAsk = lazy(() => import('./screens/MedicineAsk.jsx'));
 const ForgotPassword = lazy(() => import('./screens/ForgotPassword.jsx'));
 const ResetPassword = lazy(() => import('./screens/ResetPassword.jsx'));
+const Privacy = lazy(() => import('./screens/Privacy.jsx'));
+const Terms = lazy(() => import('./screens/Terms.jsx'));
+const DeleteAccount = lazy(() => import('./screens/DeleteAccount.jsx'));
+
+// Public policy pages. Google Play reviewers open these from the store listing,
+// so they render the same signed in or out and never wait on the session.
+const LEGAL_PAGES = { '/privacy': Privacy, '/terms': Terms, '/delete-account': DeleteAccount };
 
 function Root() {
   const { user, loading, recovery, endRecovery, sessionError, retrySession } = useApp();
@@ -43,6 +50,11 @@ function Root() {
   // over the normal routes until they've actually chosen a new password.
   if (pathname === '/reset-password' || recovery) {
     return <Suspense fallback={publicFallback}><ResetPassword ready={recovery || !!user} onDone={endRecovery} /></Suspense>;
+  }
+
+  const LegalScreen = LEGAL_PAGES[pathname.replace(/\/+$/, '')];
+  if (LegalScreen) {
+    return <Suspense fallback={publicFallback}><LegalScreen /></Suspense>;
   }
 
   if (sessionError && !user) {

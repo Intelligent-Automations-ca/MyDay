@@ -306,3 +306,10 @@ html:is([data-text='xlarge'], [data-text='huge']) .about-add { flex-wrap: wrap; 
 html:is([data-text='xlarge'], [data-text='huge']) .rd-row__v { max-width: 38%; }
 html[data-contrast='1'] .choice-tile { border: 2px solid var(--line-strong); }
 html[data-contrast='1'] .install-card, html[data-contrast='1'] .guardian__devices { border: 2px solid var(--ink); }
+
+/* ---------- delete account: a quiet text action under Sign out ---------- */
+.delete-account-link {
+  display: block; margin: var(--sp-2) auto 0; padding: 12px 16px; min-height: var(--tap);
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: var(--fs-subhead); font-weight: 600; color: var(--danger); text-decoration: underline;
+}

@@ -189,6 +189,11 @@ export default function Landing() {
             <span className="mkt-brand"><span className="mkt-brand__mark" aria-hidden="true"><Icon name="pulse" size={18} /></span>MyDay</span>
             <span>© {new Date().getFullYear()} MyDay. Made with care.</span>
           </div>
+          <nav className="lp-footer__links" aria-label="Policies">
+            <a href="/privacy">Privacy policy</a>
+            <a href="/terms">Terms of use</a>
+            <a href="/delete-account">Delete your account</a>
+          </nav>
           <p className="lp-footer__note">{DISCLAIMER}</p>
         </div>
       </footer>

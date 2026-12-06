@@ -27,3 +27,13 @@
 
 /manifest.webmanifest
   Content-Type: application/manifest+json
+
+# Android app link verification (Play Store TWA). Must be served as JSON, no redirect.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+
+# Digital Asset Links for the Google Play app (Trusted Web Activity). Android
+# fetches this to verify the app owns the site; it must be served as JSON.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

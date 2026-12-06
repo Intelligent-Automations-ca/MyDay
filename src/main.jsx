@@ -20,6 +20,7 @@ import './styles/screens/appointments.css';
 import './styles/screens/diary.css';
 import './styles/screens/health.css';
 import './styles/screens/reports.css';
+import './styles/screens/legal.css';
 // Rules shared by several screens, carried over from the old stylesheets.
 import './styles/shared.css';
 
