@@ -5,9 +5,8 @@
 // Order (safe to retry; every step is idempotent and the auth user is removed
 // last, so a failure part-way leaves a still-working account to try again):
 //   1. remove uploaded files (avatar + medicine photos) from storage
-//   2. remove guardian devices this user registered as a guardian of others
-//      (myday_guardian_accounts -> myday_guardian_devices; the account link
-//      cascades, the device row does not)
+//   2. where this user was a guardian of someone else, delete that patient's
+//      myday_guardians link (cascades to its devices and account links)
 //   3. delete every user-owned row, children before parents. Most of these
 //      would also cascade from auth.users; deleting explicitly means nothing
 //      depends on cascade behaviour of a table added later by a migration.
