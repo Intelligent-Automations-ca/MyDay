@@ -25,7 +25,7 @@ export default function Reports() {
   const [include, setInclude] = useState({ medicines: true, health: true, diary: false });
   const days = RANGES.find((r) => r.id === range).days;
   const { from, to } = rangeDates(days, localDateStr());
-  const windowMinutes = profile?.alert_window_minutes ?? 60;
+  const windowMinutes = profile?.alert_window_minutes ?? 120;
 
   const { data, loading, error, reload } = useAsync(async () => {
     const fromTs = new Date(`${from}T00:00:00`).toISOString();

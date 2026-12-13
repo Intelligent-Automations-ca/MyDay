@@ -8,14 +8,14 @@ import { useAsync } from '../hooks/useAsync.js';
 import { Card, Button, Avatar, Skeleton, SkeletonCard, Modal, Toggle } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { MedCalendar, WeekStrip } from '../components/MedCalendar.jsx';
-import { DoseRow } from '../components/DoseRow.jsx';
+import { DoseRow, RecordAll } from '../components/DoseRow.jsx';
 import { getNotificationPrefs, todaysDoses, upcomingAppointments, pastAppointments, playedTodayCount, listGuardians, listMedications, listContacts, listDiary, saveDiary, deleteDiary } from '../lib/db.js';
 import { prettyTime, prettyDate, localDateStr, present } from '../lib/format.js';
 import { telHref } from '../lib/contacts.js';
 import { countdownLabel } from '../lib/appointments.js';
 import { MOODS, normalizeLayout, moveWidget, toggleWidget, todaysMood, widgetInfo, DEFAULT_LAYOUT, groupDoses } from '../lib/homeWidgets.js';
 import { profileCompleteness } from '../lib/appearance.js';
-import { summarise, doseState, sortForDisplay } from '../lib/doseState.js';
+import { summarise, doseState, sortForDisplay, recordable } from '../lib/doseState.js';
 import { deliveryStatus } from '../lib/notifications.js';
 import { pushSupported } from '../lib/push.js';
 import { platformTag } from '../lib/guardian.js';
@@ -53,7 +53,7 @@ export default function Home() {
   // counters, the glance chip and the calendar cannot drift apart. They used
   // to be computed separately here, which is how "0 of 3 taken" ended up
   // sitting above three cards that all said "Missed".
-  const windowMinutes = profile?.alert_window_minutes ?? 60;
+  const windowMinutes = profile?.alert_window_minutes ?? 120;
   const opts = { windowMinutes };
   const s = summarise(doses, opts);
   const { total, taken } = s;
@@ -112,7 +112,7 @@ export default function Home() {
                 <span className="sr-only">My calendar: </span>Month <Icon name="chevron" size={18} />
               </button>
             </div>
-            <WeekStrip windowMinutes={windowMinutes} meds={meds} refreshKey={doses} onMore={() => setCalOpen(true)}
+            <WeekStrip windowMinutes={windowMinutes} meds={meds} refreshKey={doses}
               onPick={(day) => navigate('/medication', { state: { view: 'calendar', day } })} />
           </section>
         );
@@ -435,7 +435,6 @@ function FeelingWidget({ diary }) {
           <Icon name="info" size={24} />
         </button>
       </div>
-      <p className="mood-card__hint">A moment to check in with yourself.</p>
       {tip && <p className="muted mood-card__d" id="mood-tip">One tap saves it to your health diary. You can add details there.</p>}
       <div className="mood-grid" role="group" aria-labelledby="mood-q">
         {MOODS.map((m) => (
@@ -599,9 +598,13 @@ function NextMedicine({ doses, summary: s, opts, actions }) {
         </button>
       </div>
       {next ? (
-        <ul className="drows nextmed__row">
-          <DoseRow key={next.id} dose={next} actions={actions} windowMinutes={opts.windowMinutes} />
-        </ul>
+        <>
+          <ul className="drows nextmed__row">
+            <DoseRow key={next.id} dose={next} actions={actions} windowMinutes={opts.windowMinutes} />
+          </ul>
+          {/* Several to record at once: one tap for all of them. */}
+          <RecordAll doses={recordable(doses, opts)} actions={actions} windowMinutes={opts.windowMinutes} />
+        </>
       ) : s.total ? (
         <p className="nextmed__done"><span className="nextmed__tick" aria-hidden="true"><Icon name="check" size={20} stroke={2.8} /></span> {s.headline}</p>
       ) : (

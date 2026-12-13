@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useUI } from '../context/UIContext.jsx';
 import { markDoseTaken, markDoseSkipped, undoDose, logAsNeededDose } from '../lib/db.js';
 import { prettyTime, prettyClock } from '../lib/format.js';
+import { doseState, takenTimeFor } from '../lib/doseState.js';
 
 // Logging a dose, the same way from every screen.
 //
@@ -49,6 +50,44 @@ export function useDoseActions(onChange) {
       ui.toast(e.message || 'Could not save. Nothing was recorded.', 'bad');
       onChange?.();
     } finally { unlock(dose.id); }
+  }, [onChange, ui]);
+
+  // "Record all": every dose that is due or past due, in one tap. A dose
+  // still in its window is recorded at now; one whose window has passed is
+  // recorded at its scheduled time (the same default Review dose shows).
+  // One toast with one Undo for the lot. Each write is idempotent, so a
+  // retry can never double up, and a failure names exactly what was NOT saved.
+  const takeAll = useCallback(async (doses, opts = {}) => {
+    const list = (doses || []).filter((d) => lock(d.id));
+    if (!list.length) return;
+    const done = [];
+    const failed = [];
+    try {
+      for (const d of list) {
+        const at = doseState(d, opts) === 'missed' ? takenTimeFor(d) : null;
+        try {
+          const r = await markDoseTaken(d.id, at);
+          if (r?.outcome !== 'already_taken') done.push(d);
+        } catch { failed.push(d); }
+      }
+    } finally { list.forEach((d) => unlock(d.id)); }
+    onChange?.();
+    const n = done.length;
+    const undoAll = n ? {
+      label: 'Undo',
+      onAction: async () => {
+        let bad = 0;
+        for (const d of done) { try { await undoDose(d.id); } catch { bad++; } }
+        onChange?.();
+        ui.toast(bad ? `Could not undo ${bad} of them.` : 'Undone. Those doses are no longer marked taken.', bad ? 'bad' : 'info');
+      },
+    } : null;
+    if (failed.length) {
+      const names = failed.map((d) => `${d.medication?.name || 'Medicine'} ${prettyTime(d.scheduled_time)}`).join(', ');
+      ui.toast(`Recorded ${n} of ${list.length}. Nothing was recorded for: ${names}.`, 'bad', undoAll);
+    } else {
+      ui.toast(`Recorded ${n} dose${n === 1 ? '' : 's'} as taken.`, 'good', undoAll);
+    }
   }, [onChange, ui]);
 
   // "Not today" is a settled decision, so it offers Undo rather than a
@@ -118,5 +157,5 @@ export function useDoseActions(onChange) {
     finally { unlock(dose.id); }
   }, [onChange, ui]);
 
-  return { take, skip, takeAsNeeded, undo, pending };
+  return { take, takeAll, skip, takeAsNeeded, undo, pending };
 }

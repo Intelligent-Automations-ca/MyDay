@@ -471,6 +471,25 @@ button.drow__btn:active { opacity: 0.6; }
 .drow__flag--ontime { background: var(--success-soft); color: var(--success); }
 .drow__flag--due { background: var(--primary-soft); color: var(--primary-text); }
 .drow__flag--skipped { background: var(--surface-2); color: var(--ink-soft); }
+.drow__flag--upcoming { background: var(--surface-2); color: var(--ink-soft); }
+/* Less scrolling: the scheduled time and its status tag share one line,
+   and wrap only when there is no room (large text, narrow phones). */
+.drow__info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.drow__info .drow__flags { margin-top: 0; }
+/* Review dose: the time it was taken and one Submit button, side by side
+   when they fit, stacked when they do not. */
+.drow__review { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.drow__review-l { flex: 1 1 100%; font-size: var(--fs-subhead); font-weight: 600; color: var(--ink-soft); }
+.drow__review-time {
+  flex: 1 1 140px; min-width: 0; min-height: var(--tap-lg); padding: 0 var(--sp-3);
+  border: 1.5px solid var(--line-strong, var(--line)); border-radius: var(--r-ctl);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-headline); font-weight: 600;
+}
+.drow__review-time:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.drow__submit { flex: 1 1 140px; }
+/* Record all: one wide button under the next dose (Home) or above the day. */
+.record-all { width: 100%; margin-top: var(--sp-3); }
+.stack > .record-all { margin-top: 0; }
 .drow__chev { flex: none; color: var(--ink-soft); transform: rotate(90deg); transition: transform var(--dur) var(--ease-out); }
 .drow__chev.is-open { transform: rotate(-90deg); }
 .drow__act { flex: none; }
@@ -521,6 +540,8 @@ button.drow__btn:active { opacity: 0.6; }
   .drow__more { order: 3; }
   .drow__take, .drow__done { width: 100%; }
   .drow__done { flex-direction: row; justify-content: center; }
+  /* The time and its tag use the full width so they fit on one line. */
+  .drow__info { padding-left: 0; }
 }
 @media (max-width: 379px) {
   .drow__info { padding-left: 0; }

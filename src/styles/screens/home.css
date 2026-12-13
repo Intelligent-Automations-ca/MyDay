@@ -222,6 +222,7 @@ html:is([data-text='xlarge'], [data-text='huge']) .today .nextmed .drow__info { 
   .today .tmed .drow__act { padding-left: 56px; }
   .today .tmed :is(.drow__take, .drow__done) { width: auto; }
   .today .tmed .drow__done { padding: 6px 14px; }
+  .today .tmed .drow__info { padding-left: 0; }
 }
 @media (max-width: 379px) {
   .today .tmed .drow__info, .today .tmed .drow__act { padding-left: 0; }
@@ -486,4 +487,19 @@ html[data-contrast='1'] .w-edit__arrow:not(:disabled) { box-shadow: inset 0 0 0 
   .today .hm-visit__date { display: none; }
   .today .sos-btn > svg { display: none; }
   .today .sos-btn { padding: 8px 12px; gap: 10px; }
+}
+
+/* ---------- less scrolling (Dec 2026) ----------
+   Seniors found Today too long to get through. Same content, less height:
+   tighter gaps between cards on a phone, shorter mood buttons, and the
+   time-of-day groups closer together. Tap targets stay at least 48px. */
+.today .mood { min-height: 64px; padding: 6px 4px; gap: 2px; }
+.today .mood__ic { width: 28px; height: 28px; }
+.today .mood__ic svg { width: 24px; height: 24px; }
+.today .mood-card__head { margin-bottom: var(--sp-3); }
+.today .tmed__group + .tmed__group { margin-top: var(--sp-3); }
+.today .record-all { min-height: var(--tap-lg); }
+@media (max-width: 1023px) {
+  .today .today-grid { gap: var(--sp-4); }
+  .today :is(.today-main, .today-side) { gap: var(--sp-4); }
 }

@@ -109,6 +109,8 @@ test('Reminders shows three separate answers and never asks for permission by it
   await expect(card).toContainText('MyDay reminders: On');
   await expect(card).toContainText('This device:');
   await expect(card).toContainText('Test alert: Not checked');
+  // The breakdown is folded to keep the page short; open it to reach the switch.
+  await card.getByText('Show details').click();
   await expect(card.getByRole('switch', { name: /MyDay reminders/ })).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.__asked)).toBe(0);
   // Switching MyDay reminders off says so in words, not only by the switch.
