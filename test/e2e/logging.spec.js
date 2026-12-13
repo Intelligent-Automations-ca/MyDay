@@ -28,9 +28,8 @@ test('stock goes down once on taken and comes back on undo', async ({ browser })
   // The 8:00 AM dose is past its window: it is reviewed and recorded with the real time.
   const review = page.getByRole('button', { name: /^Review dose: Synthetic Metformin, 8:00 AM/ });
   await review.click();
-  await page.getByRole('button', { name: 'I took it — record the time' }).click();
-  await page.getByLabel('Type a time').fill('08:05');
-  await page.getByRole('button', { name: 'Use 8:05 AM' }).click();
+  await page.getByLabel('Taken at').fill('08:05');
+  await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page.locator('.toast').first()).toContainText('Recorded: Synthetic Metformin');
   expect(met.stock_quantity).toBe(29);
   await page.locator('.toast').first().getByRole('button', { name: 'Undo' }).click();
@@ -39,13 +38,12 @@ test('stock goes down once on taken and comes back on undo', async ({ browser })
   await context.close();
 });
 
-test('"I took it earlier" records the actual time, separate from the scheduled time', async ({ browser }) => {
+test('Review dose records the actual time, separate from the scheduled time', async ({ browser }) => {
   const { page, mock, context } = await openApp(browser, { path: '/medication' });
   const row = page.locator('.drow', { hasText: 'Synthetic Metformin' }).filter({ hasText: '8:00 AM' });
   await row.getByRole('button', { name: /^Review dose/ }).click();
-  await row.getByRole('button', { name: 'I took it — record the time' }).click();
-  await page.getByLabel('Type a time').fill('08:12');
-  await page.getByRole('button', { name: 'Use 8:12 AM' }).click();
+  await row.getByLabel('Taken at').fill('08:12');
+  await row.getByRole('button', { name: 'Submit' }).click();
   await expect(page.locator('.toast').first()).toContainText('8:00 AM dose, taken at 8:12');
   const call = rpcCalls(mock, 'myday_take_dose')[0];
   expect(new Date(call.body.p_taken_at).toISOString()).toBe(new Date('2026-10-07T08:12:00-04:00').toISOString());
@@ -107,5 +105,36 @@ test('Copy opens a review and saves nothing until confirmed', async ({ browser }
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.locator('.toast').first()).toContainText('Synthetic Vitamin D (copy) added: 1000 IU');
   expect(mock.db.myday_medications.length).toBe(before + 1);
+  await context.close();
+});
+
+test('Review dose then Submit records it at the scheduled time in two taps', async ({ browser }) => {
+  const { page, mock, context } = await openApp(browser, { path: '/medication' });
+  const row = page.locator('.drow', { hasText: 'Synthetic Metformin' }).filter({ hasText: '8:00 AM' });
+  await row.getByRole('button', { name: /^Review dose/ }).click();
+  await row.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.locator('.toast').first()).toContainText('8:00 AM dose, taken at 8:00');
+  const call = rpcCalls(mock, 'myday_take_dose')[0];
+  expect(new Date(call.body.p_taken_at).toISOString()).toBe(new Date('2026-10-07T08:00:00-04:00').toISOString());
+  await context.close();
+});
+
+test('Record all records every due and past-due dose at once, with one Undo', async ({ browser }) => {
+  const { page, mock, context } = await openApp(browser, { path: '/medication' });
+  const today = () => mock.db.myday_doses.filter((d) => d.dose_date === '2026-10-07' && !d.as_needed);
+  await page.getByRole('button', { name: 'Record all 2 as taken' }).click();
+  await expect(page.locator('.toast').first()).toContainText('Recorded 2 doses as taken.');
+  const met = today().find((d) => d.medication_id === 'm-met' && d.scheduled_time === '08:00');
+  const vitd = today().find((d) => d.medication_id === 'm-vitd');
+  expect(met.status).toBe('taken');
+  expect(vitd.status).toBe('taken');
+  // The past-window dose is recorded at its scheduled time, not "now".
+  expect(new Date(met.taken_at).toISOString()).toBe(new Date('2026-10-07T08:00:00-04:00').toISOString());
+  // Upcoming evening doses are left alone.
+  expect(today().filter((d) => d.status === 'taken')).toHaveLength(2);
+  await expect(page.getByRole('button', { name: /^Record all/ })).toHaveCount(0);
+  await page.locator('.toast').first().getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Record all 2 as taken' })).toBeVisible();
+  expect(met.status).toBe('pending');
   await context.close();
 });

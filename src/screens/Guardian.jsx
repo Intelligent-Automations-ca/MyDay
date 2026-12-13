@@ -170,7 +170,7 @@ export function Dashboard({ onUnlinked, accountLinkId = null, accountToken = nul
   }
 
   const d = state.data;
-  const windowMinutes = d.patient?.alert_window_minutes ?? 60;
+  const windowMinutes = d.patient?.alert_window_minutes ?? 120;
   const opts = { windowMinutes };
   const todaySummary = summarise(d.today?.doses || [], opts);
 

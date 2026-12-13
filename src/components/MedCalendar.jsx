@@ -61,7 +61,7 @@ export function dayLabel(dateIso, agg, planned = 0) {
  *                countsByDay(). The guardian dashboard passes this in (it has
  *                no Supabase session), so both render the same marks.
  */
-export function MedCalendar({ selected, onPick, counts, windowMinutes = 60, meds = null, inlineKey = false, compact = false, refreshKey }) {
+export function MedCalendar({ selected, onPick, counts, windowMinutes = 120, meds = null, inlineKey = false, compact = false, refreshKey }) {
   const today = localDateStr(deviceTimezone());
   const [cursor, setCursor] = useState(() => {
     // Open on the selected day's month when one is given, so a guardian
@@ -223,7 +223,7 @@ function CalLegend({ planned }) {
  * Home shows this week, and Today shows the last seven days, so checking how
  * the week went no longer means switching tabs.
  */
-export function WeekStrip({ start, days = 7, onPick, windowMinutes = 60, meds = null, onMore, moreLabel = 'Show the whole month', refreshKey }) {
+export function WeekStrip({ start, days = 7, onPick, windowMinutes = 120, meds = null, onMore, moreLabel = 'Show the whole month', refreshKey }) {
   const today = localDateStr(deviceTimezone());
   const first = useMemo(() => {
     if (start) return start;

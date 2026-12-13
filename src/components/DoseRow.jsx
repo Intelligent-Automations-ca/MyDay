@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { TimePicker } from './MedicineWizard.jsx';
 import { prettyTime, prettyClock } from '../lib/format.js';
-import { doseState, canMarkTaken, unlocksAt, doseTiming, lateWords, STATE_UI } from '../lib/doseState.js';
+import { doseState, canMarkTaken, unlocksAt, doseTiming, lateWords, takenTimeFor, STATE_UI } from '../lib/doseState.js';
 import { medIcon } from '../lib/medIcon.js';
 
 // Fixed choices, not a text box. "I already took it" is recorded as taken
@@ -16,9 +16,12 @@ const SKIP_REASONS = ['Doctor said to stop', 'I felt unwell', 'I ran out'];
 //
 // The wording records what happened; it never tells anyone to take a
 // medicine. A dose in its window offers "Record as taken". A dose whose window
-// has passed says "Dose not recorded" and offers "Review dose", which opens
-// the row to record the real time it was taken, or "Not today" — never a
-// prompt to take it late. A recorded dose can be removed if it was a mistake.
+// has passed says "Dose not recorded" and offers "Review dose": two taps in
+// all. Review opens a short box with the time it was taken (the scheduled
+// time, ready to change) and one Submit button, plus a small "Not today" —
+// never a prompt to take it late. A recorded dose can be removed if it was a
+// mistake. A dose that is not due yet carries a small "Upcoming" tag, not a
+// button, so a long day of medicines stays short on screen.
 //
 // Everything that is not "mark as taken" — "I took it earlier", "Not today",
 // the instructions, why a later dose cannot be marked yet — sits one tap
@@ -32,6 +35,8 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [earlier, setEarlier] = useState(false);
+  // Review dose: the time it was taken, starting at the scheduled time.
+  const [reviewAt, setReviewAt] = useState(() => String(dose.scheduled_time || '').slice(0, 5));
   const m = dose.medication || {};
   const st = doseState(dose, { windowMinutes });
   const ui = STATE_UI[st];
@@ -48,7 +53,7 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
   // Colour plus an icon plus a word, never colour alone: the states that need
   // noticing get a chip of their own under the time.
   const prn = !!dose.as_needed;
-  const flag = !prn && ['missed', 'overdue', 'due', 'skipped'].includes(st);
+  const flag = !prn && ['missed', 'overdue', 'due', 'skipped', 'upcoming'].includes(st);
   const timing = doseTiming(dose, { windowMinutes });
   // "Record as taken" is too long to sit beside the name; it goes under the times.
   const actBelow = !!lateMark && !settled;
@@ -120,16 +125,9 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
         <Icon name={busy ? 'clock' : 'check'} size={20} /> {busy ? 'Saving…' : 'Record as taken'}
       </button>
     );
-  } else if (expandable && !settled) {
-    // Not open to marking yet: the quieter outline button opens the row,
-    // which says when it will be.
-    action = (
-      <button type="button" className="drow__take drow__take--later" aria-expanded={open} aria-controls={detailsId}
-        aria-label={`Upcoming: ${name}, ${time} dose — not due yet, show when`} onClick={() => setOpen((v) => !v)}>
-        <Icon name="clock" size={20} /> Upcoming
-      </button>
-    );
   }
+  // Not due yet: no button. The "Upcoming" tag says so, and tapping the
+  // medicine opens the row, which says when it can be recorded.
 
   return (
     <li className={`drow drow--${ui.tone}${open ? ' is-open' : ''}`}>
@@ -148,14 +146,23 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
           {st === 'skipped' && (
             <p className="drow__note">{dose.skip_reason ? `Not today: ${dose.skip_reason}` : 'Marked as not needed today'}</p>
           )}
-          {st === 'missed' && (
-            <p className="drow__note drow__note--review">
-              No dose was recorded for {time}. If you already took it, record the time you took it.
-              If you are unsure what to do about a dose, ask your pharmacist or doctor.
-            </p>
-          )}
           {m.instructions && <p className="drow__note">{m.instructions}</p>}
           {m.note && <p className="drow__note">{m.note}</p>}
+          {st === 'missed' && !asking && (
+            // Review dose: check the time, Submit, done.
+            <form className="drow__review" onSubmit={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              actions.take(dose, takenTimeFor(dose, reviewAt || null));
+            }}>
+              <label className="drow__review-l" htmlFor={`taken-at-${dose.id}`}>Taken at</label>
+              <input type="time" id={`taken-at-${dose.id}`} className="drow__review-time" value={reviewAt}
+                onChange={(e) => setReviewAt(e.target.value)} />
+              <button type="submit" className="drow__take drow__submit" disabled={busy}>
+                <Icon name={busy ? 'clock' : 'check'} size={20} stroke={2.6} /> {busy ? 'Saving…' : 'Submit'}
+              </button>
+            </form>
+          )}
           {!settled && !markable && (
             // A status, not an instruction, so it never looks like a stuck button.
             <div className="dose__locked" role="status">
@@ -168,9 +175,9 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
           )}
           {!settled && !asking && (
             <div className="drow__opts">
-              {markable && (
+              {markable && st !== 'missed' && (
                 <button type="button" className="dose__skip" disabled={busy} onClick={() => setEarlier(true)}>
-                  <Icon name="clock" size={18} /> {st === 'missed' ? 'I took it — record the time' : 'I took it earlier'}
+                  <Icon name="clock" size={18} /> I took it earlier
                 </button>
               )}
               <button type="button" className="dose__skip" disabled={busy} onClick={() => setAsking(true)}>
@@ -210,10 +217,17 @@ export function DoseRow({ dose, actions, windowMinutes, simple, readOnly, lateMa
   );
 }
 
-// The chosen clock time on the dose's own day, never later than now.
-function takenTimeFor(dose, hhmm) {
-  const [y, mo, d] = dose.dose_date.split('-').map(Number);
-  const [h, m] = hhmm.split(':').map(Number);
-  const at = new Date(y, mo - 1, d, h, m, 0, 0).getTime();
-  return new Date(Math.min(at, Date.now())).toISOString();
+// One button for a day with several doses to record: due, past due and not
+// recorded, all at once, with one Undo. Shown only when there are two or more,
+// so a single dose keeps its own button and nothing is duplicated.
+export function RecordAll({ doses, actions, windowMinutes }) {
+  const n = doses?.length || 0;
+  if (n < 2 || !actions?.takeAll) return null;
+  const busy = doses.some((d) => actions.pending.has(d.id));
+  return (
+    <button type="button" className="drow__take record-all" disabled={busy}
+      onClick={() => actions.takeAll(doses, { windowMinutes })}>
+      <Icon name={busy ? 'clock' : 'check'} size={20} stroke={2.6} /> {busy ? 'Saving…' : `Record all ${n} as taken`}
+    </button>
+  );
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   doseState, summarise, dayMark, dayMarkFromCounts, headlineFor, adherence, sortForDisplay,
-  canMarkTaken, unlocksAt, doseTiming, lateWords,
+  canMarkTaken, unlocksAt, doseTiming, lateWords, DEFAULT_WINDOW_MINUTES,
 } from '../src/lib/doseState.js';
 
 const NOW = Date.parse('2026-09-17T12:00:00Z');
@@ -19,7 +19,14 @@ test('pending doses grade by how far past due they are', () => {
   assert.equal(doseState(dose(120), { now: NOW }), 'upcoming', 'two hours away');
   assert.equal(doseState(dose(20), { now: NOW }), 'due', 'inside the due-soon window');
   assert.equal(doseState(dose(-20), { now: NOW }), 'overdue', 'past due, inside the grace window');
-  assert.equal(doseState(dose(-90), { now: NOW }), 'missed', 'past the 60-minute window');
+  assert.equal(doseState(dose(-90), { now: NOW }), 'overdue', 'inside the default two-hour window');
+  assert.equal(doseState(dose(-150), { now: NOW }), 'missed', 'past the default two-hour window');
+});
+
+test('the default missed-dose window is two hours', () => {
+  assert.equal(DEFAULT_WINDOW_MINUTES, 120);
+  assert.equal(doseState(dose(-119), { now: NOW }), 'overdue');
+  assert.equal(doseState(dose(-121), { now: NOW }), 'missed');
 });
 
 test('the missed threshold follows the user window', () => {
@@ -43,7 +50,7 @@ test('an unreadable due_at never becomes missed on its own', () => {
 test('summarise counts agree with the states it reports', () => {
   const doses = [
     dose(-500, 'taken'), dose(-400, 'taken'),
-    dose(-90),   // missed
+    dose(-150),  // missed
     dose(-10),   // overdue
     dose(15),    // due
     dose(300),   // upcoming
@@ -86,8 +93,8 @@ test('the headline leads with the state, not a score', () => {
 
 test('a mixed day is partial, not wholly missed', () => {
   // The exact case that made the calendar contradict the Home header.
-  assert.equal(dayMark([dose(-500, 'taken'), dose(-400, 'taken'), dose(-90)], { now: NOW }), 'partial');
-  assert.equal(dayMark([dose(-90), dose(-95)], { now: NOW }), 'missed');
+  assert.equal(dayMark([dose(-500, 'taken'), dose(-400, 'taken'), dose(-150)], { now: NOW }), 'partial');
+  assert.equal(dayMark([dose(-150), dose(-155)], { now: NOW }), 'missed');
   assert.equal(dayMark([dose(-500, 'taken')], { now: NOW }), 'taken');
   assert.equal(dayMark([dose(300)], { now: NOW }), 'pending');
   assert.equal(dayMark([], { now: NOW }), 'none');
@@ -103,7 +110,7 @@ test('dayMarkFromCounts matches dayMark', () => {
 });
 
 test('adherence ignores doses that are still in the future', () => {
-  const rows = [dose(-500, 'taken'), dose(-400, 'taken'), dose(-90), dose(600)];
+  const rows = [dose(-500, 'taken'), dose(-400, 'taken'), dose(-150), dose(600)];
   const a = adherence(rows, { now: NOW });
   assert.equal(a.taken, 2);
   assert.equal(a.total, 3, 'the upcoming dose is not a miss yet');
@@ -121,7 +128,7 @@ test('display order puts what needs doing first', () => {
   const due = dose(15);
   const upcoming = dose(300);
   const taken = dose(-500, 'taken');
-  const missed = dose(-90);
+  const missed = dose(-150);
   const out = sortForDisplay([taken, upcoming, missed, due, overdue], { now: NOW });
   assert.deepEqual(out.map((d) => doseState(d, { now: NOW })),
     ['overdue', 'due', 'missed', 'upcoming', 'taken']);
@@ -224,4 +231,21 @@ test('lateness reads as minutes, then hours and minutes', () => {
   assert.equal(lateWords(45), '45 min');
   assert.equal(lateWords(120), '2h');
   assert.equal(lateWords(336), '5h 36m');
+});
+
+test('takenTimeFor uses the dose day and never a future time', async () => {
+  const { takenTimeFor } = await import('../src/lib/doseState.js');
+  const d = { dose_date: '2026-09-17', scheduled_time: '08:00:00' };
+  const later = new Date(2026, 8, 17, 23, 0).getTime();
+  assert.equal(takenTimeFor(d, '08:15', later), new Date(2026, 8, 17, 8, 15).toISOString());
+  assert.equal(takenTimeFor(d, null, later), new Date(2026, 8, 17, 8, 0).toISOString(), 'defaults to the scheduled time');
+  const early = new Date(2026, 8, 17, 7, 0).getTime();
+  assert.equal(takenTimeFor(d, '08:15', early), new Date(early).toISOString(), 'clamped to now');
+});
+
+test('recordable picks due, past-due and missed doses only, in time order', async () => {
+  const { recordable } = await import('../src/lib/doseState.js');
+  const missed = dose(-150); const overdue = dose(-10); const due = dose(15);
+  const out = recordable([dose(300), due, dose(-500, 'taken'), overdue, dose(-60, 'skipped'), missed, { ...dose(-10), as_needed: true }], { now: NOW });
+  assert.deepEqual(out, [missed, overdue, due]);
 });

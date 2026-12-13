@@ -41,8 +41,10 @@ test('a dose past its window says "Dose not recorded" and offers a review, not "
   await expect(row.locator('.drow__flag')).toContainText('Dose not recorded');
   await expect(page.locator('main')).not.toContainText(/Take (this|these)/);
   await row.getByRole('button', { name: /Review dose: Synthetic Metformin, 8:00 AM/ }).click();
-  await expect(row.getByText(/No dose was recorded for 8:00 AM/)).toBeVisible();
-  await expect(row.getByRole('button', { name: 'I took it — record the time' })).toBeVisible();
+  // Review is two taps: the time is already filled in with the scheduled time.
+  await expect(row.getByLabel('Taken at')).toHaveValue('08:00');
+  await expect(row.getByRole('button', { name: 'Submit' })).toBeVisible();
+  await expect(row.getByText(/No dose was recorded for/)).toHaveCount(0);
   await context.close();
 });
 

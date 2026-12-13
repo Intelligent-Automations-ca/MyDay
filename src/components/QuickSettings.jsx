@@ -109,7 +109,7 @@ export function QuickSettings({ onClose }) {
   const { installed } = useInstallPrompt();
   const subscribed = useSubscribed();
   const online = useOnline();
-  const day = useToday(profile?.alert_window_minutes ?? 60);
+  const day = useToday(profile?.alert_window_minutes ?? 120);
   const [watching, setWatching] = useState([]);
   useDialog(ref, { onEscape: onClose });
   useEffect(() => { listAccountGuardians().then((w) => setWatching(w || [])).catch(() => {}); }, []);

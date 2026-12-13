@@ -5,9 +5,8 @@ test('a morning completion survives reopening and evening has its own dose', asy
   const { page, mock, context } = await openApp(browser, { path: '/medication' });
   const morning = page.getByRole('button', { name: /^Review dose: Synthetic Metformin, 8:00 AM/ });
   await morning.click();
-  await page.getByRole('button', { name: 'I took it — record the time' }).click();
-  await page.getByLabel('Type a time').fill('08:10');
-  await page.getByRole('button', { name: 'Use 8:10 AM' }).click();
+  await page.getByLabel('Taken at').fill('08:10');
+  await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page.locator('.toast').first()).toContainText('Recorded: Synthetic Metformin');
   const recorded = mock.db.myday_doses.find((d) => d.medication_id === 'm-met' && d.dose_date === '2026-10-07' && d.scheduled_time === '08:00');
   const timestamp = recorded.taken_at;

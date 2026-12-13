@@ -19,8 +19,8 @@ export const DOSE_STATES = ['missed', 'overdue', 'due', 'upcoming', 'taken', 'sk
 export const DUE_SOON_MINUTES = 30;
 
 // The user's missed-dose window (myday_profiles.alert_window_minutes) decides
-// when pending becomes missed. 60 matches the column default.
-export const DEFAULT_WINDOW_MINUTES = 60;
+// when pending becomes missed. 120 (two hours) matches the column default.
+export const DEFAULT_WINDOW_MINUTES = 120;
 
 const MINUTE = 60_000;
 
@@ -282,4 +282,29 @@ export function adherence(doses, opts = {}) {
     total: settled.length,
     pct: settled.length ? Math.round((taken / settled.length) * 100) : null,
   };
+}
+
+/**
+ * The moment a dose was taken, from a clock time ("08:05") on the dose's own
+ * day, never later than now: a dose cannot be recorded as taken in the future.
+ * Used by Review dose and by Record all, which record a dose whose window has
+ * passed at its scheduled time unless the person changes it.
+ */
+export function takenTimeFor(dose, hhmm, now = Date.now()) {
+  const [y, mo, d] = String(dose?.dose_date || '').split('-').map(Number);
+  const [h, m] = String(hhmm || dose?.scheduled_time || '').split(':').map(Number);
+  const at = new Date(y, mo - 1, d, h, m, 0, 0).getTime();
+  if (!Number.isFinite(at)) return new Date(now).toISOString();
+  return new Date(Math.min(at, now)).toISOString();
+}
+
+/**
+ * The doses a "Record all" button acts on: scheduled doses that are due, past
+ * due, or past their window, in the order they were due. Never a dose that is
+ * still upcoming, already recorded, or marked "Not today".
+ */
+export function recordable(doses, opts = {}) {
+  return sortForDisplay((doses || []).filter((d) => !d?.as_needed), opts)
+    .filter((d) => ['due', 'overdue', 'missed'].includes(doseState(d, opts)))
+    .sort((a, b) => new Date(a.due_at) - new Date(b.due_at));
 }

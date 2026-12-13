@@ -190,10 +190,14 @@ test('the Medicines page records a dose with Record as taken, and the reminders 
   await page.getByRole('button', { name: 'Record as taken: Synthetic Vitamin D, 9:00 AM dose' }).click();
   const row = page.locator('.drow', { hasText: 'Synthetic Vitamin D' });
   await expect(row.locator('.drow__done')).toHaveText('Taken');
-  // A later dose cannot be marked yet; its outline button says when it can.
+  // A later dose cannot be marked yet: no button, an "Upcoming" tag, and
+  // tapping the medicine says when it can be.
   const later = page.locator('.drow', { hasText: 'Synthetic Metformin' }).filter({ hasText: '8:00 PM' });
-  await later.getByRole('button', { name: /not due yet/ }).click();
+  await expect(later.locator('.drow__flag--upcoming')).toHaveText('Upcoming');
+  await expect(later.locator('.drow__take')).toHaveCount(0);
+  await later.locator('button.drow__btn').click();
   await expect(later.getByRole('status')).toContainText('Available at 7:30 PM');
+  await page.locator('.remind-card').getByText('Show details').click();
   const sw = page.getByRole('switch', { name: 'Reminders' });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await sw.click();

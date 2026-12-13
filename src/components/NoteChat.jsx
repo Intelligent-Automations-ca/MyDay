@@ -42,7 +42,7 @@ export function NoteChat({ entry, general, recent = [], onClose, onSaved }) {
   // and "did I miss one?" is often why someone feels off.
   async function loadDoses() {
     if (doses.current) return doses.current;
-    const opts = { windowMinutes: profile?.alert_window_minutes ?? 60 };
+    const opts = { windowMinutes: profile?.alert_window_minutes ?? 120 };
     try {
       const list = await todaysDoses();
       doses.current = list.map((d) => ({

@@ -265,14 +265,14 @@ export function AlertsSettings({ reveal }) {
 
       {/* ---- missed dose ---- */}
       <Collapsible id="ns-missed" defaultOpen={false} icon="clock" title="Missed doses"
-        summary={`Missed after ${ALERT_WINDOWS.find((w) => w.value === (profile?.alert_window_minutes ?? 60))?.label || `${profile?.alert_window_minutes ?? 60} min`} · ${prefs.repeat_every_minutes ? `repeat every ${prefs.repeat_every_minutes} min` : 'no repeats'}`}>
+        summary={`Missed after ${ALERT_WINDOWS.find((w) => w.value === (profile?.alert_window_minutes ?? 120))?.label || `${profile?.alert_window_minutes ?? 120} min`} · ${prefs.repeat_every_minutes ? `repeat every ${prefs.repeat_every_minutes} min` : 'no repeats'}`}>
         <p className="muted" id="ns-window-label" style={{ margin: '0 0 10px' }}>
-          The default is {profile?.alert_window_minutes ?? 60} minutes after a scheduled dose. A medicine with its own missed-dose window uses that instead.
+          The default is {profile?.alert_window_minutes ?? 120} minutes after a scheduled dose. A medicine with its own missed-dose window uses that instead.
           {meds.data?.some((m) => m.alert_window_override != null) && ' Some medicines have their own window; see their medicine details.'}
           {' '}Guardian alerts use each guardian connection's delay or fixed time, independently of this setting. Alerts are checked every 5 minutes; enabling a toggle does not confirm receipt.
         </p>
         <SegmentedControl label="How long after a dose is due before it counts as missed"
-          value={profile?.alert_window_minutes ?? 60}
+          value={profile?.alert_window_minutes ?? 120}
           onChange={async (v) => {
             try { await updateProfile({ alert_window_minutes: Number(v) }); }
             catch { ui.toast('Could not save.', 'bad'); }

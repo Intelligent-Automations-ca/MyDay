@@ -7,7 +7,7 @@ import { useDoseActions } from '../hooks/useDoseActions.js';
 import { Card, Button, EmptyState, HeroEmpty, SegmentedControl, SkeletonCard, Input, Modal, Field, Toggle } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { MedCalendar } from '../components/MedCalendar.jsx';
-import { DoseRow } from '../components/DoseRow.jsx';
+import { DoseRow, RecordAll } from '../components/DoseRow.jsx';
 import { MedicineWizard, TimePicker } from '../components/MedicineWizard.jsx';
 import { MedicineBatch } from '../components/MedicineBatch.jsx';
 import { MedicineInsights } from '../components/MedicineInsights.jsx';
@@ -23,7 +23,7 @@ import { pushSupported } from '../lib/push.js';
 import { platformTag } from '../lib/guardian.js';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
 import { prettyTime, prettyClock, prettyDate, localDateStr } from '../lib/format.js';
-import { summarise, adherence, STATE_UI } from '../lib/doseState.js';
+import { summarise, adherence, recordable, STATE_UI } from '../lib/doseState.js';
 import { medIcon } from '../lib/medIcon.js';
 import { DoseHistory } from '../components/DoseHistory.jsx';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +38,7 @@ export default function Medication() {
   const ui = useUI();
   const { profile, user } = useApp();
   // The person's own missed-dose window decides when pending becomes missed.
-  const windowMinutes = profile?.alert_window_minutes ?? 60;
+  const windowMinutes = profile?.alert_window_minutes ?? 120;
   const location = useLocation();
   const navigate = useNavigate();
   const openedFromToday = useRef(false);
@@ -272,7 +272,6 @@ function TodayView({ state, meds, actions, onAdd, onHistory, onManage, windowMin
 
   return (
     <div className="stack" ref={boxRef}>
-      <p className="page-intro">Record each dose and see your history at a glance.</p>
       {!wide && (
         <SegmentedControl className="segmented--accent" label="Show your medicines as" value={mode} onChange={setMode} options={[
           { value: 'list', label: 'Today', icon: 'list' },
@@ -373,6 +372,7 @@ function TodayList({ state, meds, actions, onAdd, windowMinutes, heading }) {
         ? <DayHeading heading={heading} taken={summary.taken} total={summary.total - summary.skipped} />
         : !!scheduled.length && <DoseRing summary={summary} label="doses taken today" isToday />}
       {heading && summary.missed > 0 && <p className="today__headline is-missed dayhead__note" aria-live="polite">{summary.headline}</p>}
+      <RecordAll doses={recordable(scheduled, { windowMinutes })} actions={actions} windowMinutes={windowMinutes} />
       {byPartOfDay(rows, (d) => d.scheduled_time).map((p) => (
         <DayPart key={p.id} {...p} listLabel={`Today's ${p.label.toLowerCase()} doses`}>
           {p.items.map((d) => <DoseRow key={d.id} dose={d} actions={actions} windowMinutes={windowMinutes} />)}
@@ -613,15 +613,20 @@ function RemindersCard() {
     catch { setPrefs(before); ui.toast('Could not save that setting.', 'bad'); }
   }
   const ICON = { ok: 'check', warn: 'alert', info: 'info' };
+  // The one line that needs attention leads; the full breakdown folds away,
+  // so this setup card is three lines tall instead of a screenful.
+  const lead = lines.find((l) => l.state === 'warn') || lines[0];
   return (
     <Card className="remind-card">
       <div className="remind-card__row">
         <span className="remind-card__ic" aria-hidden="true"><Icon name="bell" size={22} /></span>
         <div className="remind-card__main">
           <h3 className="remind-card__t" id="remind-t">Reminders</h3>
-          <div className="remind-card__d">What MyDay is set to do, and whether this device can show it.</div>
+          <div className="remind-card__d">{lead ? <>{lead.title}: <b>{lead.value}</b></> : 'What MyDay is set to do, and whether this device can show it.'}</div>
         </div>
       </div>
+      <details className="remind-more">
+      <summary className="remind-more__s"><Icon name="info" size={18} /> Show details</summary>
       <ul className="remind-list">
         {lines.map((l) => (
           <li key={l.id} className={`remind-line remind-line--${l.state}`}>
@@ -636,6 +641,7 @@ function RemindersCard() {
           </li>
         ))}
       </ul>
+      </details>
       {next && (
         <Button variant={next.reason === 'test' ? 'ghost' : undefined} icon={next.reason === 'test' ? 'bell' : 'chevron'}
           onClick={() => navigate('/profile', { state: { open: 'alerts' } })}>
