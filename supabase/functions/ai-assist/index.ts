@@ -48,7 +48,7 @@ const PROVIDERS: Provider[] = [];
   const gm = Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash';
   if (g) PROVIDERS.push({ name: 'gemini', key: g, url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: gm, logModel: safeModel(gm) });
   const o = Deno.env.get('OPENAI_API_KEY') || '';
-  const om = Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini';
+  const om = Deno.env.get('OPENAI_MODEL') || 'gpt-6-luna';
   if (o) PROVIDERS.push({ name: 'openai', key: o, url: 'https://api.openai.com/v1/chat/completions', model: om, logModel: safeModel(om) });
 }
 
@@ -365,6 +365,9 @@ function callProvider(p: Provider, messages: unknown[], schemaName: string, sche
       // Gemini "thinking" tokens count against the limit, so keep thinking
       // low and leave headroom or the JSON answer gets cut off.
       ...(gemini ? { reasoning_effort: 'low' } : {}),
+      // gpt-6 models reason by default, which spends the token budget before the
+      // JSON answer; MyDay's jobs are short, so turn reasoning off.
+      ...(!gemini && p.model.startsWith('gpt-6') ? { reasoning_effort: 'none' } : {}),
       max_completion_tokens: gemini ? maxTokens + 2048 : maxTokens,
       response_format: { type: 'json_schema', json_schema: { name: schemaName, strict: true, schema } },
     }),
