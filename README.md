@@ -251,7 +251,7 @@ supabase secrets set GEMINI_MODEL=gemini-2.5-flash  # optional; must support ima
 
 # or OpenAI
 supabase secrets set OPENAI_API_KEY=sk-...
-supabase secrets set OPENAI_MODEL=gpt-4o-mini       # optional
+supabase secrets set OPENAI_MODEL=gpt-6-luna        # optional
 
 supabase functions deploy ai-assist
 ```
