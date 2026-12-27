@@ -169,7 +169,7 @@ const THEMES = ['light', 'ocean', 'sky', 'sage', 'lavender', 'rose', 'peach', 's
 for (const theme of THEMES) {
   test(`axe: ${theme} theme`, async ({ browser }, info) => {
     const results = [];
-    for (const path of ['/', '/medication', '/profile/notifications', '/profile']) {
+    for (const path of ['/', '/medication', '/appointments', '/profile/notifications', '/profile']) {
       const { page, context } = await openApp(browser, { path, theme, width: 390, height: 844 });
       await page.waitForSelector('main .stack');
       await page.waitForTimeout(500);
@@ -187,24 +187,70 @@ for (const theme of THEMES) {
   });
 }
 
-test('Appointments: Quick add fills the reason, a row opens its actions, and Past lists earlier visits', async ({ browser }) => {
+test('Appointments: the next visit is one big card, with one Add button and past visits a tap away', async ({ browser }) => {
   const { page, mock, context } = await openApp(browser, { path: '/appointments' });
   const u = mock.db.myday_profiles[0].user_id;
-  mock.db.myday_appointments.push({ id: 'a-past', user_id: u, appt_date: '2026-09-28', appt_time: '11:00', doctor_name: null, location: 'Vision Centre', reason: 'Eye Exam' });
+  mock.db.myday_appointments.push(
+    { id: 'a-past', user_id: u, appt_date: '2026-09-28', appt_time: '11:00', doctor_name: null, location: 'Vision Centre', reason: 'Eye Exam' },
+    { id: 'a-later', user_id: u, appt_date: '2026-10-20', appt_time: '14:00', doctor_name: null, location: 'Riverside Lab', reason: 'Lab test' },
+  );
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'Upcoming' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: 'Dentist', exact: true }).click();
-  const form = page.getByRole('dialog', { name: 'Add an appointment' });
-  await expect(form.getByLabel('Reason')).toHaveValue('Dentist check-up');
-  await page.keyboard.press('Escape');
-  await expect(form).toHaveCount(0);
-  await page.getByRole('list', { name: 'Upcoming appointments' }).getByRole('button', { name: /Dr\. Synthetic/ }).click();
+  const next = page.getByRole('region', { name: 'Next appointment' });
+  for (const words of ['In 3 days', 'Saturday, October 10', '10:30 AM', 'Dr. Synthetic', 'Test Clinic']) await expect(next).toContainText(words);
+  await expect(next.getByRole('link', { name: 'Directions' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Later appointments' }).getByRole('button')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Add/ })).toHaveCount(1);
+  await next.getByRole('button', { name: 'See or change details' }).click();
   const sheet = page.getByRole('dialog', { name: 'Dr. Synthetic' });
-  for (const name of ['Directions', 'Add to calendar']) await expect(sheet.getByRole('link', { name }).or(sheet.getByRole('button', { name }))).toBeVisible();
-  await expect(sheet.getByRole('button', { name: 'Edit' })).toBeVisible();
+  for (const name of ['Add to calendar', 'Edit', 'Remove']) await expect(sheet.getByRole('button', { name })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'See all' }).click();
-  await expect(page.getByRole('radio', { name: 'Past' })).toHaveAttribute('aria-checked', 'true');
+  await expect(sheet).toHaveCount(0);
+  await page.getByRole('button', { name: 'See past appointments' }).click();
   await expect(page.getByRole('list', { name: 'Past appointments' })).toContainText('Eye Exam');
+  await page.getByRole('button', { name: 'Back to coming up' }).click();
+  await expect(next).toBeVisible();
+  await context.close();
+});
+
+test('Adding an appointment asks one question at a time, and never guesses the day', async ({ browser }) => {
+  const { page, mock, context } = await openApp(browser, { path: '/appointments' });
+  await page.getByRole('button', { name: 'Add appointment' }).click();
+  const form = page.getByRole('dialog', { name: 'Add an appointment' });
+  await form.getByRole('button', { name: 'Dentist' }).click();
+  await expect(form.getByRole('heading', { name: 'When is it?' })).toBeFocused();
+  await form.getByRole('button', { name: 'Next' }).click();
+  await expect(form).toContainText('Please choose the day.');
+  await form.getByLabel('Day').fill('2026-10-08');
+  await expect(form).toContainText('Thursday, October 8');
+  await form.getByLabel('Time (if you know it)').fill('09:15');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await form.getByLabel('Who are you seeing? (optional)').fill('Dr. Molar');
+  // Going back keeps what was entered.
+  await form.getByRole('button', { name: 'Back' }).click();
+  await expect(form.getByLabel('Day')).toHaveValue('2026-10-08');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await expect(form.getByLabel('Who are you seeing? (optional)')).toHaveValue('Dr. Molar');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('region', { name: 'Next appointment' })).toContainText('Dr. Molar');
+  expect(mock.db.myday_appointments.at(-1)).toMatchObject({ appt_date: '2026-10-08', appt_time: '09:15', doctor_name: 'Dr. Molar', reason: 'Dentist check-up' });
+  // "Something else" wants a few words before moving on.
+  await page.getByRole('button', { name: 'Add appointment' }).click();
+  await form.getByRole('button', { name: 'Something else' }).click();
+  await form.getByRole('button', { name: 'Next' }).click();
+  await expect(form).toContainText('Please type what it is for.');
+  await form.getByLabel('Type what it is for').fill('Physio');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await expect(form.getByRole('heading', { name: 'When is it?' })).toBeVisible();
+  await context.close();
+});
+
+test('Settings fits one ordinary phone screen, down to Delete account', async ({ browser }) => {
+  const { page, context } = await openApp(browser, { path: '/profile', width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: /^Health profile/ })).toBeVisible();
+  const { last, nav } = await page.evaluate(() => ({
+    last: document.querySelector('.delete-account-link').getBoundingClientRect().bottom,
+    nav: document.querySelector('.bottom-nav').getBoundingClientRect().top,
+  }));
+  expect(last).toBeLessThanOrEqual(nav);
   await context.close();
 });

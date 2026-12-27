@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useUI } from '../context/UIContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
-import { Card, Button, Modal, Field, Input, Textarea, SkeletonCard, SegmentedControl } from '../components/ui.jsx';
+import { Card, Button, Modal, Field, Input, Textarea, SkeletonCard } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { upcomingAppointments, pastAppointments, saveAppointment, deleteAppointment, listContacts } from '../lib/db.js';
 import { prettyDate, prettyTime, localDateStr } from '../lib/format.js';
@@ -16,7 +16,7 @@ export default function Appointments() {
   const location = useLocation();
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(null);
-  const [tab, setTab] = useState('upcoming');
+  const [showPast, setShowPast] = useState(false);
   const { data, loading, error, reload } = useAsync(async () => {
     const [next, before] = await Promise.all([upcomingAppointments(), pastAppointments().catch(() => [])]);
     return [...next, ...before];
@@ -44,74 +44,80 @@ export default function Appointments() {
     </ul>
   );
 
+  const [next, ...later] = upcoming;
+  const show = (pastView) => { setShowPast(pastView); window.scrollTo(0, 0); };
+
   return (
     <div className="stack visits">
-      <p className="page-intro">Keep track of your upcoming and past appointments.</p>
-      <SegmentedControl className="segmented--accent" label="Show appointments" value={tab} onChange={setTab} options={[
-        { value: 'upcoming', label: 'Upcoming', icon: 'calendar' },
-        { value: 'past', label: 'Past', icon: 'history' },
-      ]} />
-
-      {tab === 'upcoming' ? (
+      {showPast ? (
         <>
-          <section className="stack" aria-labelledby="visits-up">
-            <div className="section-head"><h3 id="visits-up">Upcoming appointments</h3></div>
-            {upcoming.length ? list(upcoming, 'Upcoming appointments') : (
-              <div className="vempty">
-                <p>Nothing booked yet.</p>
-              </div>
-            )}
-            <Button icon="plus" size="lg" onClick={() => setEditing({})}>Add appointment</Button>
+          <Button variant="soft" icon="back" onClick={() => show(false)}>Back to coming up</Button>
+          <section className="stack" aria-labelledby="visits-past">
+            <h2 className="visits__h" id="visits-past">Past appointments</h2>
+            {list(past, 'Past appointments')}
           </section>
-          <QuickAdd onPick={setEditing} />
-          {!!past.length && (
-            <section className="stack" aria-labelledby="visits-past">
-              <div className="section-head">
-                <h3 id="visits-past">Past appointments</h3>
-                <button type="button" className="section-head__link" onClick={() => { setTab('past'); window.scrollTo(0, 0); }}>See all</button>
-              </div>
-              {list(past.slice(0, 2), 'Recent past appointments')}
-            </section>
-          )}
         </>
       ) : (
-        <section className="stack" aria-labelledby="visits-all-past">
-          <div className="section-head"><h3 id="visits-all-past">Past appointments</h3></div>
-          {past.length ? list(past, 'Past appointments') : (
-            <div className="vempty"><p>Visits you have been to will be kept here.</p></div>
+        <>
+          {next ? (
+            <NextVisit appt={next} contacts={contacts.data || []} onOpen={() => setOpen(next)} />
+          ) : (
+            <div className="vempty">
+              <p className="vempty__t">No appointments coming up</p>
+              <p>Tap the button below to add one.</p>
+            </div>
           )}
-        </section>
+          {!!later.length && (
+            <section className="stack" aria-labelledby="visits-later">
+              <h2 className="visits__h" id="visits-later">Later</h2>
+              {list(later, 'Later appointments')}
+            </section>
+          )}
+          <Button icon="plus" size="lg" onClick={() => setEditing({})}>Add appointment</Button>
+          {!!past.length && (
+            <button type="button" className="visits__past" onClick={() => show(true)}>
+              <span>See past appointments</span> <Icon name="chevron" size={22} />
+            </button>
+          )}
+        </>
       )}
 
       {open && <ApptDetail appt={open} contacts={contacts.data || []} onClose={() => setOpen(null)}
         onEdit={() => { setEditing(open); setOpen(null); }} onRemove={() => remove(open)} />}
-      {editing && <ApptForm appt={editing.id ? editing : null} draft={editing.id ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
+      {editing && (editing.id
+        ? <ApptForm appt={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />
+        : <ApptWizard onClose={() => setEditing(null)} onSaved={() => { setEditing(null); show(false); reload(); }} />)}
     </div>
   );
 }
 
-// One-tap starting points that open the form with the reason already typed,
-// so a routine visit is a date and a tap rather than typing from scratch.
-const QUICK = [
-  { label: 'Doctor visit', reason: 'Doctor visit', icon: 'stethoscope', tint: 'blue' },
-  { label: 'Lab test', reason: 'Lab test', icon: 'flask', tint: 'violet' },
-  { label: 'Pharmacy pickup', reason: 'Pharmacy pickup', icon: 'pill', tint: 'red' },
-  { label: 'Dentist', reason: 'Dentist check-up', icon: 'tooth', tint: 'blue' },
-  { label: 'Eye exam', reason: 'Eye exam', icon: 'eye', tint: 'violet' },
-  { label: 'Other', reason: '', icon: 'more', tint: 'grey' },
-];
-function QuickAdd({ onPick }) {
+// The next visit, big: which day, what time, who and where, in full words,
+// with the two things people need on the day right on the card.
+function NextVisit({ appt: a, contacts, onOpen }) {
+  const tel = telHref(contactForAppointment(a, contacts)?.phone);
+  const maps = directionsUrl(a.location);
   return (
-    <section className="stack" aria-labelledby="visits-quick">
-      <div className="section-head"><h3 id="visits-quick">Quick add</h3></div>
-      <div className="vquick">
-        {QUICK.map((t) => (
-          <button key={t.label} type="button" className={`vquick__b vtint--${t.tint}`} onClick={() => onPick({ reason: t.reason })}>
-            <span className="vquick__ic" aria-hidden="true"><Icon name={t.icon} size={26} stroke={t.icon === 'more' ? 4 : 2.2} /></span>
-            <span className="vquick__t">{t.label}</span>
-          </button>
-        ))}
-      </div>
+    <section className="vnext" aria-labelledby="visits-next">
+      <h2 className="vnext__label" id="visits-next">Next appointment</h2>
+      <p className="vnext__count">{countdownLabel(a.appt_date)}</p>
+      <p className="vnext__date">{prettyDate(a.appt_date)}</p>
+      {a.appt_time && <p className="vnext__time">{prettyTime(a.appt_time)}</p>}
+      <p className="vnext__who">{apptTitle(a)}</p>
+      {a.doctor_name && a.reason && <p className="vnext__line">{a.reason}</p>}
+      {a.location && <p className="vnext__line">{a.location}</p>}
+      {(tel || maps) && (
+        <div className="appt__actions vnext__actions">
+          {tel && <a className="appt__act" href={tel}><Icon name="phone" size={22} /><span>Call</span></a>}
+          {maps && (
+            <a className="appt__act" href={maps} target="_blank" rel="noreferrer noopener">
+              <Icon name="pin" size={22} /><span>Directions</span>
+            </a>
+          )}
+        </div>
+      )}
+      <button type="button" className="vnext__more" onClick={onOpen}>
+        <span>See or change details</span> <Icon name="chevron" size={22} />
+      </button>
     </section>
   );
 }
@@ -261,29 +267,138 @@ function ApptDetail({ appt: a, contacts, onClose, onEdit, onRemove }) {
   );
 }
 
-function ApptForm({ appt, draft, onClose, onSaved }) {
+// The first step of adding: what the visit is for. "Something else" asks for
+// it in the person's own words.
+const PURPOSES = [
+  { label: 'Doctor visit', reason: 'Doctor visit', icon: 'stethoscope', tint: 'blue' },
+  { label: 'Lab test', reason: 'Lab test', icon: 'flask', tint: 'violet' },
+  { label: 'Dentist', reason: 'Dentist check-up', icon: 'tooth', tint: 'blue' },
+  { label: 'Eye exam', reason: 'Eye exam', icon: 'eye', tint: 'violet' },
+  { label: 'Pharmacy pickup', reason: 'Pharmacy pickup', icon: 'pill', tint: 'red' },
+];
+const STEPS = ['What is it for?', 'When is it?', 'Who and where?'];
+
+// Adding a visit, one question at a time. The day starts empty on purpose: a
+// pre-filled "today" is easy to save by accident.
+function ApptWizard({ onClose, onSaved }) {
   const ui = useUI();
-  const editing = !!appt;
-  const [date, setDate] = useState(appt?.appt_date || localDateStr());
-  const [time, setTime] = useState(appt?.appt_time || '');
-  const [doctor, setDoctor] = useState(appt?.doctor_name || '');
-  const [loc, setLoc] = useState(appt?.location || '');
-  const [reason, setReason] = useState(appt?.reason || draft?.reason || '');
-  const [notes, setNotes] = useState(appt?.notes || '');
+  const [step, setStep] = useState(0);
+  const [other, setOther] = useState(false);
+  const [reason, setReason] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [doctor, setDoctor] = useState('');
+  const [loc, setLoc] = useState('');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const headRef = useRef(null);
+  const shown = useRef(0);
+  // A new step is a new question: start keyboard and screen reader users on it.
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    headRef.current?.focus();
+  }, [step]);
+
+  const goTo = (n) => { setError(''); setStep(n); };
+  function next() {
+    if (step === 0 && !reason.trim()) { setError('Please type what it is for.'); return; }
+    if (step === 1 && !date) { setError('Please choose the day.'); return; }
+    goTo(step + 1);
+  }
+  async function save() {
+    setBusy(true);
+    try {
+      await saveAppointment({ appt_date: date, appt_time: time, doctor_name: doctor.trim(), location: loc.trim(), reason: reason.trim(), notes: notes.trim() });
+      ui.toast('Appointment added.');
+      onSaved();
+    } catch { ui.toast('Could not save.', 'bad'); setBusy(false); }
+  }
+
+  const passed = date && daysUntil(date) < 0;
+  const footer = (step > 0 || other) && (
+    <div className="btn-row">
+      {step > 0 && <Button variant="ghost" disabled={busy} onClick={() => goTo(step - 1)}>Back</Button>}
+      {step < 2
+        ? <Button onClick={next}>Next</Button>
+        : <Button disabled={busy} icon={busy ? 'clock' : undefined} onClick={save}>{busy ? 'Saving…' : 'Save'}</Button>}
+    </div>
+  );
+
+  return (
+    <Modal title="Add an appointment" onClose={onClose} footer={footer || undefined}>
+      <p className="vwiz__step">Step {step + 1} of {STEPS.length}</p>
+      <h3 className="vwiz__q" ref={headRef} tabIndex={-1}>{STEPS[step]}</h3>
+
+      {step === 0 && (
+        <>
+          <div className="vwiz__list">
+            {PURPOSES.map((t) => (
+              <button key={t.label} type="button" aria-pressed={!other && reason === t.reason}
+                className={`vwiz__b vtint--${t.tint}`}
+                onClick={() => { setOther(false); setReason(t.reason); goTo(1); }}>
+                <span className="vwiz__ic" aria-hidden="true"><Icon name={t.icon} size={26} stroke={2.2} /></span>
+                <span>{t.label}</span>
+              </button>
+            ))}
+            <button type="button" className="vwiz__b vtint--grey" aria-pressed={other}
+              onClick={() => { if (!other) { setOther(true); setReason(''); } setError(''); }}>
+              <span className="vwiz__ic" aria-hidden="true"><Icon name="more" size={26} stroke={4} /></span>
+              <span>Something else</span>
+            </button>
+          </div>
+          {other && (
+            <Field label="Type what it is for" error={error}>
+              <Input value={reason} autoFocus onChange={(e) => { setReason(e.target.value); setError(''); }} placeholder="e.g. Physio" maxLength={80} />
+            </Field>
+          )}
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <Field label="Day" error={error}><Input type="date" value={date} onChange={(e) => { setDate(e.target.value); setError(''); }} /></Field>
+          {date && <p className="vwiz__say" role="status">{prettyDate(date)}{passed ? '. This day has already passed.' : ''}</p>}
+          <Field label="Time (if you know it)"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <p className="vwiz__say">{reason.trim()}: {prettyDate(date)}{time ? ` at ${prettyTime(time)}` : ''}</p>
+          <Field label="Who are you seeing? (optional)"><Input value={doctor} onChange={(e) => setDoctor(e.target.value)} placeholder="e.g. Dr. Patel" maxLength={60} /></Field>
+          <Field label="Where is it? (optional)"><Input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="e.g. Riverside Clinic" maxLength={80} /></Field>
+          <Field label="Notes (optional)" hint="Questions to ask, what to bring."><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+// Changing a saved visit: everything on one page, already filled in.
+function ApptForm({ appt, onClose, onSaved }) {
+  const ui = useUI();
+  const [date, setDate] = useState(appt.appt_date || localDateStr());
+  const [time, setTime] = useState(appt.appt_time || '');
+  const [doctor, setDoctor] = useState(appt.doctor_name || '');
+  const [loc, setLoc] = useState(appt.location || '');
+  const [reason, setReason] = useState(appt.reason || '');
+  const [notes, setNotes] = useState(appt.notes || '');
   const [busy, setBusy] = useState(false);
 
   async function save() {
     if (!date) { ui.toast('Please choose a date.', 'bad'); return; }
     setBusy(true);
     try {
-      await saveAppointment({ id: appt?.id, appt_date: date, appt_time: time, doctor_name: doctor.trim(), location: loc.trim(), reason: reason.trim(), notes: notes.trim() });
-      ui.toast(editing ? 'Appointment updated.' : 'Appointment added.');
+      await saveAppointment({ id: appt.id, appt_date: date, appt_time: time, doctor_name: doctor.trim(), location: loc.trim(), reason: reason.trim(), notes: notes.trim() });
+      ui.toast('Appointment updated.');
       onSaved();
     } catch { ui.toast('Could not save.', 'bad'); setBusy(false); }
   }
 
   return (
-    <Modal title={editing ? 'Edit appointment' : 'Add an appointment'} onClose={onClose}>
+    <Modal title="Edit appointment" onClose={onClose}>
       <Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
       <Field label="Time (optional)"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
       <Field label="Doctor"><Input value={doctor} onChange={(e) => setDoctor(e.target.value)} placeholder="e.g. Dr. Patel" maxLength={60} /></Field>
@@ -292,7 +407,7 @@ function ApptForm({ appt, draft, onClose, onSaved }) {
       <Field label="Notes (optional)" hint="Questions to ask, what to bring."><Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
       <div className="btn-row" style={{ marginTop: 8 }}>
         <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button disabled={busy} icon={busy ? 'clock' : undefined} onClick={save}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Add appointment'}</Button>
+        <Button disabled={busy} icon={busy ? 'clock' : undefined} onClick={save}>{busy ? 'Saving…' : 'Save changes'}</Button>
       </div>
     </Modal>
   );

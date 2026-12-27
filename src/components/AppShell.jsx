@@ -31,11 +31,10 @@ const BACK = {
   '/medication/ask': { to: '/medication', label: 'Medicines' },
 };
 
-// Each main page has one "Add" beside the profile chip, never floating over
-// the content. Home's opens a short menu of everything that can be added.
+// Main pages have one "Add" beside the profile chip, never floating over the
+// content. Appointments has its own big Add button in the page instead. Home's opens a short menu of everything that can be added.
 const ADD_FOR = {
   '/medication': { label: 'Add', aria: 'Add a medicine', to: '/medication', add: 'med' },
-  '/appointments': { label: 'Add', aria: 'Add an appointment', to: '/appointments', add: 'appt' },
   '/updates': { label: 'Add note', aria: 'Add health note', to: '/updates', add: 'diary' },
 };
 // The profile chip sits under the title on the everyday pages.
