@@ -52,9 +52,9 @@ export const TOPICS = [
     id: 'visits', icon: 'calendar', title: 'Appointments',
     like: 'Like the calendar on your fridge, but it reminds you before you need to leave.',
     steps: [
-      'Open Appointments and tap + Add at the top. The Quick add buttons there fill in the reason for you.',
-      'Tap an appointment in the list to call, get directions, add it to your phone’s calendar, change it or remove it.',
-      'Type who you are seeing, the day and the time.',
+      'Open Appointments and tap “Add appointment”. MyDay asks one question at a time.',
+      'Choose what it is for, then the day and time, then who you are seeing and where.',
+      'Your next appointment shows at the top. Tap “See or change details” to add it to your phone’s calendar, change it or remove it.',
       'MyDay reminds you before the visit.',
     ],
     go: '/appointments', state: { add: 'appt' }, goLabel: 'Add an appointment now',

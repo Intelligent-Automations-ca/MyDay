@@ -200,13 +200,13 @@ test('Reports totals match the records, name the denominator, and nothing is sen
 
 test('an appointment keeps its optional notes', async ({ browser }) => {
   const { page, context, mock } = await openApp(browser, { path: '/appointments' });
-  await page.getByRole('button', { name: /Dr\. Synthetic/ }).click();
+  await page.getByRole('button', { name: 'See or change details' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Edit' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit appointment' });
   await dialog.getByLabel('Notes (optional)').fill('Bring the blood pressure log.');
   await dialog.getByRole('button', { name: 'Save changes' }).click();
   await expect.poll(() => mock.db.myday_appointments[0].notes).toBe('Bring the blood pressure log.');
-  await page.getByRole('button', { name: /Dr\. Synthetic/ }).click();
+  await page.getByRole('button', { name: 'See or change details' }).click();
   await expect(page.getByRole('dialog')).toContainText('Bring the blood pressure log.');
   await context.close();
 });

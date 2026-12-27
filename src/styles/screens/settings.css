@@ -313,3 +313,44 @@ html[data-contrast='1'] .install-card, html[data-contrast='1'] .guardian__device
   border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--fs-subhead); font-weight: 600; color: var(--danger); text-decoration: underline;
 }
+
+/* ---------- the Settings list, compact: every row on one phone screen ----------
+   Owner's choice: keep every line and make it smaller, rather than drop any.
+   Rows stay 44px tall to tap, and the Text size setting still scales it all.
+   Phones only; tablets and laptops have the room already. */
+@media (max-width: 767px) {
+  .app-shell:has(.settings-home) .topbar { display: flex; align-items: center; gap: var(--sp-1); padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .app-shell:has(.settings-home) .topbar__title { font-size: 24px; }
+  .settings-home { gap: 6px; }
+  .settings-home .me-card { flex-direction: row; align-items: center; gap: var(--sp-3); padding: 6px var(--sp-4); }
+  .settings-home .avatar { width: 48px !important; height: 48px !important; font-size: 19px !important; }
+  .settings-home .avatar-edit__btn { right: -18px; bottom: -18px; }
+  .settings-home .avatar-edit__btn::before { inset: 12px; }
+  .settings-home .me-card__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: center; }
+  .settings-home .me-card__name { grid-column: 1; font-size: 17px; }
+  .settings-home .me-card__sub { grid-column: 1; font-size: 14px; }
+  .settings-home .me-card__edit { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; margin: 0; font-size: 14px; }
+  .settings-home .rd-group { margin: 2px var(--sp-4) -4px; font-size: 14px; line-height: 1.2; }
+  .settings-home .rd-row { min-height: 44px; padding-top: 3px; padding-bottom: 3px; }
+  .settings-home .rd-row__ic { width: 30px; height: 30px; }
+  .settings-home .rd-row__ic svg { width: 19px; height: 19px; }
+  .settings-home .rd-list > li + li::before { left: 60px; }
+  .settings-home .rd-row__main { gap: 0; }
+  .settings-home .rd-row__t { font-size: 16px; line-height: 1.2; }
+  .settings-home .rd-row__d { font-size: 14px; line-height: 1.25; }
+  .settings-home .rd-row__v { font-size: 14px; }
+  .settings-home .btn { min-height: 44px; font-size: 15px; }
+  .settings-home .delete-account-link { min-height: 44px; margin-top: 0; padding: 0 16px; font-size: 14px; }
+  .content:has(.settings-home) { padding-top: 0; padding-bottom: calc(var(--nav-h) + 4px + env(safe-area-inset-bottom)); }
+  /* "Larger touch targets" still wins. */
+  html[data-buttons='large'] .settings-home :is(.rd-row, .btn, .me-card__edit, .delete-account-link) { min-height: var(--tap); }
+}
+/* Narrow phones and big text: the button goes under the name, not beside it. */
+@media (max-width: 359px) {
+  .settings-home .me-card__main { display: flex; align-items: flex-start; }
+}
+@media (max-width: 767px) {
+  html:is([data-text='xlarge'], [data-text='huge']) .settings-home .me-card__main { display: flex; align-items: flex-start; }
+  html:is([data-text='xlarge'], [data-text='huge']) .settings-home .rd-row { gap: var(--sp-2); padding-left: var(--sp-3); padding-right: var(--sp-2); }
+  html:is([data-text='xlarge'], [data-text='huge']) .settings-home .rd-list > li + li::before { left: 50px; }
+}

@@ -5,7 +5,7 @@ import { openApp } from './harness.js';
 
 const VIEWPORTS = [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [390, 400]];
 const TEXT = ['normal', 'huge'];
-const PAGES = ['/', '/medication', '/updates', '/profile'];
+const PAGES = ['/', '/medication', '/appointments', '/updates', '/profile'];
 
 async function settle(page) {
   await page.waitForSelector('main .stack');
@@ -95,7 +95,7 @@ for (const [w, h] of VIEWPORTS) {
 // (no "Bigger buttons"). WCAG 2.5.5 asks for 44x44; calendar day cells (the
 // month grid and the Medicine week strip, 37x60 at 320px) are the one
 // documented exception (2.5.8's 24px minimum still holds).
-for (const path of ['/medication', '/updates', '/profile', '/']) {
+for (const path of ['/medication', '/appointments', '/updates', '/profile', '/']) {
   test(`hit areas at 320px on ${path}`, async ({ browser }) => {
     const { page, context } = await openApp(browser, { width: 320, height: 568, path });
     await settle(page);
